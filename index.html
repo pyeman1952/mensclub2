@@ -855,24 +855,90 @@ function buildPOG(){
   });
 }
 
+// ── Skill prize presets ───────────────────────────────────────────────────────
+const SKILL_PRESETS = [
+  '',
+  'LP, Sponsored by Speer Golf — credit in bar',
+  'LP, Sponsored by Speer Golf — credit in Pro Shop',
+  'LP, Beer and Burger Sponsored by Tillicum Lounge (Becky and Mark)',
+  'KP, Sponsored by Subway',
+  'KP 2nd shot, Flight A Sponsored by Speer Golf',
+  'KP 2nd shot, Flight B Sponsored by Speer Golf',
+  'KP 2nd shot, Flight C Sponsored by Speer Golf',
+  '__custom__',
+];
+const SKILL_PRESET_OPTS = SKILL_PRESETS.map(p=>
+  p===''       ? `<option value="">— select prize —</option>` :
+  p==='__custom__' ? `<option value="__custom__">Custom…</option>` :
+                 `<option value="${p}">${p}</option>`
+).join('');
+
+function onSkillPresetChange(sel){
+  const uid = sel.dataset.uid;
+  const customEl = document.getElementById(`sp-prize-${uid}`);
+  if(!customEl) return;
+  if(sel.value === '__custom__'){
+    customEl.style.display='';
+    customEl.focus();
+  } else {
+    customEl.style.display='none';
+    customEl.value = sel.value; // keep value in sync for data collection
+  }
+}
+
+// Returns the effective prize string for a skill row uid
+function getSkillPrize(uid){
+  const sel = document.getElementById(`sp-preset-${uid}`);
+  if(!sel) return (document.getElementById(`sp-prize-${uid}`)?.value||'').trim();
+  if(sel.value === '__custom__') return (document.getElementById(`sp-prize-${uid}`)?.value||'').trim();
+  return sel.value;
+}
+// Restores prize into the select/custom field for a skill row uid
+function setSkillPrize(uid, prize){
+  const sel = document.getElementById(`sp-preset-${uid}`);
+  const customEl = document.getElementById(`sp-prize-${uid}`);
+  if(!sel){ if(customEl) customEl.value=prize||''; return; }
+  if(prize && SKILL_PRESETS.includes(prize)){
+    sel.value = prize;
+    if(customEl){ customEl.style.display='none'; customEl.value=''; }
+  } else if(prize){
+    sel.value = '__custom__';
+    if(customEl){ customEl.style.display=''; customEl.value=prize; }
+  } else {
+    sel.value = '';
+    if(customEl){ customEl.style.display='none'; customEl.value=''; }
+  }
+}
+
 // ── Build skill tbody ─────────────────────────────────────────────────────────
 const PREF_OPTS_SK=['Cash','Bar','Pro Shop','Cheque'].map(p=>`<option>${p}</option>`).join('');
 // skillExtraRows[h] = number of extra rows added for hole h (beyond the first)
 const skillExtraRows={};
-function addSkillRow(h, isFirst){
+function addSkillRow(h, isFirst, savedPrize){
   const tbody=document.getElementById('skill-tbody');
   const rowIdx=isFirst?0:(skillExtraRows[h]=(skillExtraRows[h]||0)+1, skillExtraRows[h]);
   const uid=`${h}-${rowIdx}`;
+  // Determine whether savedPrize matches a preset or needs custom field
+  const isPreset = savedPrize && SKILL_PRESETS.includes(savedPrize);
+  const showCustom = savedPrize && !isPreset;
+  const selectVal  = showCustom ? '__custom__' : (savedPrize||'');
   const tr=document.createElement('tr');
   tr.id=`sk-row-${uid}`;
   tr.dataset.hole=h;
   tr.innerHTML=`
     <td style="font-weight:600;color:var(--gd);">${isFirst?h:''}</td>
     <td><input type="text" id="sp-name-${uid}" placeholder="Winner" style="width:100%;"></td>
-    <td><input type="text" id="sp-prize-${uid}" placeholder="Prize description" style="width:100%;"></td>
+    <td style="min-width:0;">
+      <select id="sp-preset-${uid}" data-uid="${uid}" onchange="onSkillPresetChange(this)" style="width:100%;font-size:12px;margin-bottom:3px;">${SKILL_PRESET_OPTS}</select>
+      <input type="text" id="sp-prize-${uid}" placeholder="Custom prize description" style="width:100%;display:${showCustom?'':'none'};" value="${showCustom?(savedPrize||''):''}">
+    </td>
     <td><input type="number" id="sp-cash-${uid}" placeholder="0" min="0" step="0.01" style="width:68px;text-align:right;"></td>
     <td>${isFirst?`<button type="button" onclick="addSkillRow(${h},false)" style="background:none;border:none;color:var(--ac);font-size:16px;cursor:pointer;padding:0 4px;" title="Add another prize for hole ${h}">+</button>`:
       `<button type="button" onclick="this.closest('tr').remove()" style="background:none;border:none;color:#c00;font-size:16px;cursor:pointer;padding:0 4px;" title="Remove">×</button>`}</td>`;
+  // Set preset select value after DOM insertion
+  const presetSel = tr.querySelector(`#sp-preset-${uid}`);
+  if(presetSel && selectVal) presetSel.value = selectVal;
+
   // Insert after last row with same hole
   const existingRows=[...tbody.querySelectorAll(`tr[data-hole="${h}"]`)];
   if(existingRows.length){
@@ -1529,7 +1595,7 @@ function saveDraft(){
     const uid=tr.id.replace('sk-row-','');
     const h=parseInt(tr.dataset.hole);
     const n=(document.getElementById(`sp-name-${uid}`)?.value||'').trim();
-    const pr=(document.getElementById(`sp-prize-${uid}`)?.value||'').trim();
+    const pr=getSkillPrize(uid);
     const cash=parseFloat(document.getElementById(`sp-cash-${uid}`)?.value)||0;
     const pref=(document.getElementById(`sp-pref-${uid}`)?.value||'').trim();
     if(n||pr) spRows.push({hole:h,winner:n,prize:pr,cash,pref});
@@ -1607,7 +1673,7 @@ function loadDraft(){
         if(i>0) addSkillRow(h,false); // add extra row
         const uid=i===0?`${h}-0`:`${h}-${skillExtraRows[h]||i}`;
         const n=document.getElementById(`sp-name-${uid}`); if(n) n.value=r.winner||'';
-        const p=document.getElementById(`sp-prize-${uid}`); if(p) p.value=r.prize||'';
+        setSkillPrize(uid, r.prize||'');
         const c=document.getElementById(`sp-cash-${uid}`); if(c) c.value=r.cash||'';
         const pf=document.getElementById(`sp-pref-${uid}`); if(pf) pf.value=r.pref||'';
       });
@@ -1992,7 +2058,7 @@ async function loadCommittedWeek(){
         if(i>0) addSkillRow(h,false);
         const uid=i===0?`${h}-0`:`${h}-${skillExtraRows[h]||i}`;
         const n=document.getElementById(`sp-name-${uid}`); if(n) n.value=r.winner||'';
-        const p=document.getElementById(`sp-prize-${uid}`); if(p) p.value=r.prize||'';
+        setSkillPrize(uid, r.prize||'');
         const c=document.getElementById(`sp-cash-${uid}`); if(c) c.value=r.cash||'';
         const pf=document.getElementById(`sp-pref-${uid}`); if(pf) pf.value=r.pref||'';
       });
@@ -2144,7 +2210,7 @@ async function generatePayout(previewOnly=false){
     const uid=tr.id.replace('sk-row-','');
     const h=parseInt(tr.dataset.hole);
     const n=(document.getElementById(`sp-name-${uid}`)?.value||'').trim();
-    const pr=(document.getElementById(`sp-prize-${uid}`)?.value||'').trim();
+    const pr=getSkillPrize(uid);
     const cash=parseFloat(document.getElementById(`sp-cash-${uid}`)?.value)||0;
     const pref=(document.getElementById(`sp-pref-${uid}`)?.value||'').trim();
     if(n||pr) skillData.push({hole:h,winner:n,prize:pr,cash,pref});
