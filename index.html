@@ -885,6 +885,12 @@ function onSkillPresetChange(sel){
     customEl.value = sel.value; // keep value in sync for data collection
   }
 }
+function clearSkillPrize(uid){
+  const sel = document.getElementById(`sp-preset-${uid}`);
+  const customEl = document.getElementById(`sp-prize-${uid}`);
+  if(sel){ sel.value = ''; }
+  if(customEl){ customEl.style.display='none'; customEl.value=''; }
+}
 
 // Returns the effective prize string for a skill row uid
 function getSkillPrize(uid){
@@ -929,7 +935,10 @@ function addSkillRow(h, isFirst, savedPrize){
     <td style="font-weight:600;color:var(--gd);">${isFirst?h:''}</td>
     <td><input type="text" id="sp-name-${uid}" placeholder="Winner" style="width:100%;"></td>
     <td style="min-width:0;">
-      <select id="sp-preset-${uid}" data-uid="${uid}" onchange="onSkillPresetChange(this)" style="width:100%;font-size:12px;margin-bottom:3px;">${SKILL_PRESET_OPTS}</select>
+      <div style="display:flex;gap:4px;align-items:center;margin-bottom:3px;">
+        <select id="sp-preset-${uid}" data-uid="${uid}" onchange="onSkillPresetChange(this)" style="flex:1;font-size:12px;">${SKILL_PRESET_OPTS}</select>
+        <button type="button" onclick="clearSkillPrize('${uid}')" title="Clear prize" style="background:none;border:1px solid #ccc;border-radius:3px;color:#888;font-size:12px;cursor:pointer;padding:1px 5px;white-space:nowrap;">✕</button>
+      </div>
       <input type="text" id="sp-prize-${uid}" placeholder="Custom prize description" style="width:100%;display:${showCustom?'':'none'};" value="${showCustom?(savedPrize||''):''}">
     </td>
     <td><input type="number" id="sp-cash-${uid}" placeholder="0" min="0" step="0.01" style="width:68px;text-align:right;"></td>
