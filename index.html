@@ -647,7 +647,8 @@ const FLIGHTS     = ['A','B','C','D'];
 // ── localStorage helpers ──────────────────────────────────────────────────────
 const LS = {
   get:(k,d={})=>{ try{ const v=localStorage.getItem(k); return v!=null?JSON.parse(v):d; }catch(e){return d;} },
-  set:(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+  set:(k,v)=>{ if(typeof demoMode!=='undefined'&&demoMode) return; // no writes in demo mode
+               try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
 };
 
 // ── State ─────────────────────────────────────────────────────────────────────
@@ -1533,6 +1534,7 @@ function clearEntries(){
 
 // ── Save / Load Draft ─────────────────────────────────────────────────────────
 function saveDraft(){
+  if(demoMode){alert('Demo mode — drafts cannot be saved.');return;}
   const d={};
   // Header fields
   ['t-week','t-name','t-date','t-notes','t-total','t-skins','t-pog'].forEach(id=>{
@@ -3833,7 +3835,13 @@ function init(){
   initNetPasteListeners();
   initSkinsPasteListeners();
   initDragGross();
-  if(sessionOK()) document.getElementById('pin-overlay').classList.add('unlocked');
+  // Auto-activate demo mode via ?demo=1 URL parameter — bypasses PIN entirely
+  if(new URLSearchParams(location.search).get('demo')==='1'){
+    document.getElementById('pin-overlay').classList.add('unlocked');
+    applyDemoMode();
+  } else if(sessionOK()){
+    document.getElementById('pin-overlay').classList.add('unlocked');
+  }
   document.getElementById('db-dot').className='dot live';
   document.getElementById('db-msg').textContent='Saved on this device';
   syncFromGitHub(); // pull latest weeks + season from GitHub in background
