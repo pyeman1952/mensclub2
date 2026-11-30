@@ -3442,14 +3442,13 @@ function calcSkinsPOGFromCSV(players){
       const w = netTied[0];
       skinsWinners[h] = { name:w.name, flight:w.flight, score:String(w.gross)+'N', type:'N' };
     } else {
-      // Tied on net — check for unique gross among tied players
-      const minGross = Math.min(...netTied.map(p=>p.gross));
-      const grossTied = netTied.filter(p=>p.gross===minGross);
-      if(grossTied.length === 1){
-        const w = grossTied[0];
+      // Net tie — check if exactly one player achieved it naturally (gross === net, no stroke used)
+      const natural = netTied.filter(p=>p.gross === p.net);
+      if(natural.length === 1){
+        const w = natural[0];
         skinsWinners[h] = { name:w.name, flight:w.flight, score:String(w.gross)+'G', type:'G' };
       }
-      // else — tie, pot carries to next week
+      // else — all natural, none natural, or multiple natural → pot carries
     }
   });
 
