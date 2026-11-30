@@ -315,13 +315,7 @@ table.pt tr:last-child td{border-bottom:1px solid var(--bdr);}
     <div class="card s2" id="import-card">
       <h2>Import from Scoring Software <em>pre-fills form fields — all results remain editable</em></h2>
       <div class="cb">
-        <!-- Demo mode: one-click sample loader -->
-        <div id="demo-sample-bar" style="display:none;margin-bottom:14px;padding:12px 14px;background:#FFF8E7;border:2px solid #C9A84C;border-radius:var(--rad);display:none;align-items:center;gap:14px;flex-wrap:wrap;">
-          <span style="font-size:13px;font-weight:700;color:#7A5800;">👁 Demo Mode</span>
-          <span style="font-size:12px;color:#7A5800;flex:1;">No file needed — click to load a sample week with 28 players across 4 flights.</span>
-          <button onclick="loadDemoSample()" style="padding:9px 20px;font-size:13px;font-weight:700;background:#C9A84C;color:#1A1A1A;border:none;border-radius:var(--rad);cursor:pointer;white-space:nowrap;">⛳ Load Sample Week</button>
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;">
+        <div style="display:grid;grid-template-columns:1fr;gap:16px;align-items:start;">
           <div>
             <div style="font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;">📄 Scores CSV</div>
             <label style="display:block;border:2px dashed var(--bdr);border-radius:var(--rad);padding:14px 12px;cursor:pointer;text-align:center;font-size:12px;color:var(--mut);transition:border-color .15s;" id="csv-drop-label">
@@ -332,32 +326,10 @@ table.pt tr:last-child td{border-bottom:1px solid var(--bdr);}
             </label>
             <div id="csv-status" style="font-size:11px;color:var(--gm);margin-top:5px;min-height:16px;"></div>
           </div>
-          <div>
-            <div style="font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;">🏌️ Skins/POG HTML</div>
-            <label style="display:block;border:2px dashed var(--bdr);border-radius:var(--rad);padding:14px 12px;cursor:pointer;text-align:center;font-size:12px;color:var(--mut);transition:border-color .15s;" id="html-drop-label">
-              <div style="font-size:22px;margin-bottom:4px;">⬆️</div>
-              <div>Click to choose <strong>Week_*_Pots.html</strong></div>
-              <div style="margin-top:4px;font-size:11px;">Skins winners · POG winners (gold cells)</div>
-              <input type="file" id="import-html" accept=".html,.htm,text/html" style="display:none;" onchange="handleImportFileChange()">
-            </label>
-            <div id="html-status" style="font-size:11px;color:var(--gm);margin-top:5px;min-height:16px;"></div>
-          </div>
         </div>
         <div style="margin-top:12px;display:flex;align-items:center;gap:12px;">
           <button id="import-btn" onclick="runImport()" style="padding:9px 20px;font-size:13px;font-weight:700;background:var(--gm);color:#fff;border:none;border-radius:var(--rad);cursor:pointer;opacity:.4;pointer-events:none;" disabled>⬇ Pre-fill from Files</button>
           <span id="import-msg" style="font-size:12px;color:var(--mut);"></span>
-        </div>
-        <div style="margin-top:10px;padding:10px 12px;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:var(--rad);display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-          <span style="font-size:12px;font-weight:700;color:#1D4ED8;">📋 Roster Upload</span>
-          <span style="font-size:11px;color:#1E40AF;">Save all player names from a CSV to a past week (for the Player Stats picker) without changing any results.</span>
-          <select id="roster-week-select" style="font-size:12px;padding:5px 8px;border:1px solid #BFDBFE;border-radius:4px;background:#fff;color:#1A1A1A;">
-            <option value="">— select week —</option>
-          </select>
-          <label style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;background:#1D4ED8;color:#fff;border-radius:var(--rad);font-size:12px;font-weight:700;cursor:pointer;">
-            📂 Choose CSV
-            <input type="file" id="roster-csv-input" accept=".csv,text/csv" style="display:none;" onchange="handleRosterFileSelected()">
-          </label>
-          <span id="roster-msg" style="font-size:12px;color:var(--mut);"></span>
         </div>
         <div id="import-preview" style="display:none;margin-top:10px;padding:10px 12px;background:var(--gl);border:1px solid #95D5B2;border-radius:var(--rad);font-size:12px;line-height:1.7;"></div>
       </div>
@@ -2594,9 +2566,6 @@ function applyDemoMode(){
   ['btn-publish-pots','btn-fix-public','btn-clear','btn-save-draft','btn-load-draft'].forEach(id=>{
     const el=document.getElementById(id); if(el) el.style.display='none';
   });
-  // Show demo sample loader bar on import tab
-  const sampleBar=document.getElementById('demo-sample-bar');
-  if(sampleBar) sampleBar.style.display='flex';
   // Style the commit button as demo-only (greyed, labelled)
   const commitBtn=document.getElementById('btn-commit');
   if(commitBtn){
