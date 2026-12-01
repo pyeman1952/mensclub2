@@ -3339,14 +3339,14 @@ function parseScoresCSV(text){
     return a.gross - b.gross;
   });
 
-  // Top 6 per flight (A, B, C)
+  // Top 8 per flight (A, B, C)
   const netWinners = [];
   const usedNames = new Set();
   const byFltCount = {A:0,B:0,C:0};
   for(const p of netSorted){
     if(!['A','B','C'].includes(p.flight)) continue;
     if(usedNames.has(p.name)) continue;
-    if((byFltCount[p.flight]||0) >= 6) continue;
+    if((byFltCount[p.flight]||0) >= 8) continue;
     byFltCount[p.flight] = (byFltCount[p.flight]||0) + 1;
     netWinners.push({ pos:byFltCount[p.flight], flight:p.flight, name:p.name, gross:p.gross, hcp:p.hcp, net:p.net });
     usedNames.add(p.name);
