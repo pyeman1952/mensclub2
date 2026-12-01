@@ -3043,7 +3043,14 @@ function syncFromGitHub(manual=false){
 // ── Drag-and-drop: Gross (per-flight) ────────────────────────────────────────
 function initDragGross(){
   document.querySelectorAll('.gr-flight-tbody').forEach(tbody=>{
-    tbody.querySelectorAll('tr[data-gkey]').forEach(tr=>{ tr.draggable=true; });
+    tbody.querySelectorAll('tr[data-gkey]').forEach(tr=>{
+      tr.draggable=false;
+      const handle=tr.querySelector('.drag-handle');
+      if(handle){
+        handle.addEventListener('mousedown',()=>{ tr.draggable=true; });
+        handle.addEventListener('mouseup',  ()=>{ tr.draggable=false; });
+      }
+    });
     tbody.addEventListener('dragstart',e=>{
       const tr=e.target.closest('tr[data-gkey]');
       if(!tr) return;
@@ -3082,7 +3089,58 @@ function renumberGrossFlight(tbody){
   });
 }
 
-// ── Drag-and-drop: Net ───────────────────────────────────────────────────────
+// ── Drag-and-drop: Net (flight-based tbodies) ────────────────────────────────
+function initDragNetFlight(){
+  document.querySelectorAll('.nf-flight-tbody').forEach(tbody=>{
+    // Only make row draggable while the handle is held — prevents inputs from breaking
+    tbody.querySelectorAll('tr[data-nkey]').forEach(tr=>{
+      tr.draggable=false;
+      const handle=tr.querySelector('.drag-handle');
+      if(handle){
+        handle.addEventListener('mousedown', ()=>{ tr.draggable=true; });
+        handle.addEventListener('mouseup',   ()=>{ tr.draggable=false; });
+      }
+    });
+    tbody.addEventListener('dragstart',e=>{
+      const tr=e.target.closest('tr[data-nkey]');
+      if(!tr) return;
+      tbody._drag=tr; tr.classList.add('dragging');
+      e.dataTransfer.effectAllowed='move';
+      e.dataTransfer.setData('text/plain',''); // required for Firefox
+    });
+    tbody.addEventListener('dragend',e=>{
+      const tr=e.target.closest('tr[data-nkey]');
+      if(tr) tr.classList.remove('dragging');
+      tbody.querySelectorAll('tr').forEach(r=>r.classList.remove('drag-over'));
+      renumberNetFlight(tbody);
+      tbody._drag=null;
+    });
+    tbody.addEventListener('dragover',e=>{
+      e.preventDefault();
+      if(!tbody._drag) return;
+      const tr=e.target.closest('tr[data-nkey]');
+      if(!tr||tr===tbody._drag) return;
+      tbody.querySelectorAll('tr').forEach(r=>r.classList.remove('drag-over'));
+      tr.classList.add('drag-over');
+      const rows=Array.from(tbody.querySelectorAll('tr'));
+      const srcIdx=rows.indexOf(tbody._drag);
+      const tgtIdx=rows.indexOf(tr);
+      if(srcIdx<tgtIdx) tbody.insertBefore(tbody._drag,tr.nextSibling);
+      else              tbody.insertBefore(tbody._drag,tr);
+    });
+    tbody.addEventListener('drop',e=>e.preventDefault());
+  });
+}
+function renumberNetFlight(tbody){
+  const sfx=n=>n===1?'st':n===2?'nd':n===3?'rd':'th';
+  Array.from(tbody.querySelectorAll('tr[data-nkey]')).forEach((tr,i)=>{
+    const p=i+1;
+    const posEl=tr.querySelector('[id^="nf-pos-"]');
+    if(posEl) posEl.textContent=`${p}${sfx(p)}`;
+  });
+}
+
+// ── Drag-and-drop: Net (legacy single tbody) ─────────────────────────────────
 function initDragNet(){
   const tbody=document.getElementById('net-tbody');
   if(!tbody) return;
@@ -3806,6 +3864,7 @@ function init(){
   initNetPasteListeners();
   initSkinsPasteListeners();
   initDragGross();
+  initDragNetFlight();
   // Auto-activate demo mode via ?demo=1 URL parameter — bypasses PIN entirely
   if(new URLSearchParams(location.search).get('demo')==='1'){
     document.getElementById('pin-overlay').classList.add('unlocked');
