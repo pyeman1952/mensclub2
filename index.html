@@ -214,8 +214,8 @@ table.pt tr:last-child td{border-bottom:1px solid var(--bdr);}
 <body>
 
 <!-- DEMO MODE BANNER -->
-<div id="demo-banner" style="display:none;position:fixed;top:0;left:0;right:0;z-index:8000;background:#C9A84C;color:#1A1A1A;padding:7px 16px;font-size:12px;font-weight:700;align-items:center;gap:10px;justify-content:center;letter-spacing:.03em;">
-  👁 DEMO MODE — Import &amp; drag functions are live. Changes cannot be saved or published.
+<div id="demo-banner" style="display:none;position:fixed;top:0;left:0;right:0;z-index:8000;background:#C9A84C;color:#1A1A1A;padding:7px 16px;font-size:12px;font-weight:700;justify-content:center;align-items:center;gap:10px;letter-spacing:.03em;">
+  👁 DEMO MODE — Import &amp; preview functions are live. Changes cannot be saved or published.
 </div>
 
 <!-- PIN OVERLAY -->
@@ -2557,29 +2557,31 @@ const sessionOK=()=>{ try{return localStorage.getItem('pin_session')===new Date(
 
 function applyDemoMode(){
   demoMode = true;
-  // Show demo banner and shift shell down to avoid overlap
-  const banner = document.getElementById('demo-banner');
-  if(banner) banner.style.display='flex';
-  const shell = document.querySelector('.shell');
-  if(shell) shell.style.marginTop='34px';
-  // Hide publish/admin buttons — keep btn-commit visible so the full workflow is demonstrable
-  ['btn-publish-pots','btn-fix-public','btn-clear','btn-save-draft','btn-load-draft'].forEach(id=>{
-    const el=document.getElementById(id); if(el) el.style.display='none';
-  });
-  // Style the commit button as demo-only (greyed, labelled)
-  const commitBtn=document.getElementById('btn-commit');
-  if(commitBtn){
-    commitBtn.style.opacity='0.6';
-    commitBtn.title='Demo mode — preview is available but results cannot be saved or published.';
-  }
-  // Hide admin sidebar nav items
-  ['change-pin'].forEach(tab=>{
-    const el=document.querySelector(`.tbtn[data-tab="${tab}"]`); if(el) el.style.display='none';
-  });
-  // Hide Edit POG & Skins nav item
-  document.querySelectorAll('.tbtn').forEach(btn=>{
-    if(btn.dataset.tab==='opening-balances') btn.style.display='none';
-  });
+  setTimeout(()=>{
+    // Show demo banner and shift shell down to avoid overlap
+    const banner = document.getElementById('demo-banner');
+    if(banner){ banner.style.cssText = banner.style.cssText.replace('display:none',''); banner.style.display='flex'; }
+    const shell = document.querySelector('.shell');
+    if(shell) shell.style.marginTop='34px';
+    // Hide publish/admin buttons — keep btn-commit visible so the full workflow is demonstrable
+    ['btn-publish-pots','btn-fix-public','btn-clear','btn-save-draft','btn-load-draft'].forEach(id=>{
+      const el=document.getElementById(id); if(el) el.style.display='none';
+    });
+    // Style the commit button as demo-only (greyed, labelled)
+    const commitBtn=document.getElementById('btn-commit');
+    if(commitBtn){
+      commitBtn.style.opacity='0.6';
+      commitBtn.title='Demo mode — preview is available but results cannot be saved or published.';
+    }
+    // Hide admin sidebar nav items
+    ['change-pin','balances'].forEach(tab=>{
+      const el=document.querySelector(`.tbtn[data-tab="${tab}"]`); if(el) el.style.display='none';
+    });
+    // Hide Edit POG & Skins nav item (data-tab may vary)
+    document.querySelectorAll('.tbtn').forEach(btn=>{
+      if(btn.dataset.tab==='opening-balances'||btn.dataset.tab==='balances') btn.style.display='none';
+    });
+  },0);
   // Load weeks from public GitHub JSON so dropdowns populate on any device
   if(!weeksLog.length){
     fetch('https://raw.githubusercontent.com/pyeman1952/mensclub2/main/payout-data.json?cb='+Date.now())
