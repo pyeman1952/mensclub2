@@ -3089,54 +3089,68 @@ function renumberGrossFlight(tbody){
   });
 }
 
-// ── Drag-and-drop: Net (flight-based tbodies) ────────────────────────────────
+// ── Drag-and-drop: Net flight tbodies (pointer-based, works in all browsers) ──
 function initDragNetFlight(){
-  document.querySelectorAll('.nf-flight-tbody').forEach(tbody=>{
-    // Only make row draggable while the handle is held — prevents inputs from breaking
-    tbody.querySelectorAll('tr[data-nkey]').forEach(tr=>{
-      tr.draggable=false;
-      const handle=tr.querySelector('.drag-handle');
-      if(handle){
-        handle.addEventListener('mousedown', ()=>{ tr.draggable=true; });
-        handle.addEventListener('mouseup',   ()=>{ tr.draggable=false; });
-      }
-    });
-    tbody.addEventListener('dragstart',e=>{
-      const tr=e.target.closest('tr[data-nkey]');
-      if(!tr) return;
-      tbody._drag=tr; tr.classList.add('dragging');
-      e.dataTransfer.effectAllowed='move';
-      e.dataTransfer.setData('text/plain',''); // required for Firefox
-    });
-    tbody.addEventListener('dragend',e=>{
-      const tr=e.target.closest('tr[data-nkey]');
-      if(tr) tr.classList.remove('dragging');
-      tbody.querySelectorAll('tr').forEach(r=>r.classList.remove('drag-over'));
-      renumberNetFlight(tbody);
-      tbody._drag=null;
-    });
-    tbody.addEventListener('dragover',e=>{
-      e.preventDefault();
-      if(!tbody._drag) return;
-      const tr=e.target.closest('tr[data-nkey]');
-      if(!tr||tr===tbody._drag) return;
-      tbody.querySelectorAll('tr').forEach(r=>r.classList.remove('drag-over'));
-      tr.classList.add('drag-over');
-      const rows=Array.from(tbody.querySelectorAll('tr'));
-      const srcIdx=rows.indexOf(tbody._drag);
-      const tgtIdx=rows.indexOf(tr);
-      if(srcIdx<tgtIdx) tbody.insertBefore(tbody._drag,tr.nextSibling);
-      else              tbody.insertBefore(tbody._drag,tr);
-    });
-    tbody.addEventListener('drop',e=>e.preventDefault());
-  });
-}
-function renumberNetFlight(tbody){
   const sfx=n=>n===1?'st':n===2?'nd':n===3?'rd':'th';
-  Array.from(tbody.querySelectorAll('tr[data-nkey]')).forEach((tr,i)=>{
-    const p=i+1;
-    const posEl=tr.querySelector('[id^="nf-pos-"]');
-    if(posEl) posEl.textContent=`${p}${sfx(p)}`;
+  document.querySelectorAll('.nf-flight-tbody').forEach(tbody=>{
+    let dragging=null, placeholder=null;
+
+    tbody.querySelectorAll('tr[data-nkey]').forEach(tr=>{
+      const handle=tr.querySelector('.drag-handle');
+      if(!handle) return;
+
+      handle.addEventListener('pointerdown',e=>{
+        e.preventDefault();
+        dragging=tr;
+        handle.setPointerCapture(e.pointerId);
+        tr.style.opacity='0.4';
+
+        // Insert a placeholder row of the same height
+        placeholder=document.createElement('tr');
+        placeholder.style.cssText=`height:${tr.offsetHeight}px;background:var(--gl);outline:2px dashed var(--gm);outline-offset:-2px;`;
+        tbody.insertBefore(placeholder,tr.nextSibling);
+      });
+
+      handle.addEventListener('pointermove',e=>{
+        if(!dragging||dragging!==tr) return;
+        // Find which row the pointer is over
+        const rows=Array.from(tbody.querySelectorAll('tr[data-nkey]'));
+        const y=e.clientY;
+        let target=null;
+        for(const r of rows){
+          if(r===dragging) continue;
+          const rect=r.getBoundingClientRect();
+          if(y>=rect.top && y<=rect.bottom){ target=r; break; }
+        }
+        if(target){
+          const rect=target.getBoundingClientRect();
+          const mid=rect.top+rect.height/2;
+          if(y<mid) tbody.insertBefore(placeholder,target);
+          else      tbody.insertBefore(placeholder,target.nextSibling);
+        }
+      });
+
+      handle.addEventListener('pointerup',e=>{
+        if(!dragging||dragging!==tr) return;
+        // Drop: move the actual row to where placeholder is
+        tbody.insertBefore(dragging,placeholder);
+        placeholder.remove();
+        dragging.style.opacity='';
+        dragging=null; placeholder=null;
+        // Renumber
+        Array.from(tbody.querySelectorAll('tr[data-nkey]')).forEach((r,i)=>{
+          const p=i+1;
+          const posEl=r.querySelector('[id^="nf-pos-"]');
+          if(posEl) posEl.textContent=`${p}${sfx(p)}`;
+        });
+      });
+
+      handle.addEventListener('pointercancel',()=>{
+        if(dragging===tr){ dragging.style.opacity=''; }
+        if(placeholder) placeholder.remove();
+        dragging=null; placeholder=null;
+      });
+    });
   });
 }
 
