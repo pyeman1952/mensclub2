@@ -3178,8 +3178,8 @@ function loadDemoSample(){
 const _importStore = { csv: null, html: null };
 
 function handleImportFileChange(){
-  const csvFile  = document.getElementById('import-csv').files[0];
-  const htmlFile = document.getElementById('import-html').files[0];
+  const csvFile  = document.getElementById('import-csv')?.files[0];
+  const htmlFile = document.getElementById('import-html')?.files[0];
   const csvSt    = document.getElementById('csv-status');
   const htmlSt   = document.getElementById('html-status');
 
@@ -3195,8 +3195,8 @@ function handleImportFileChange(){
   if(htmlFile){
     reads.push(new Promise(res=>{
       const r=new FileReader();
-      r.onload=e=>{ _importStore.html=e.target.result; htmlSt.textContent='✓ '+htmlFile.name; htmlSt.style.color='var(--gm)'; res(); };
-      r.onerror=()=>{ htmlSt.textContent='⚠ Could not read file'; htmlSt.style.color='var(--red)'; res(); };
+      r.onload=e=>{ _importStore.html=e.target.result; if(htmlSt){ htmlSt.textContent='✓ '+htmlFile.name; htmlSt.style.color='var(--gm)'; } res(); };
+      r.onerror=()=>{ if(htmlSt){ htmlSt.textContent='⚠ Could not read file'; htmlSt.style.color='var(--red)'; } res(); };
       r.readAsText(htmlFile);
     }));
   }
