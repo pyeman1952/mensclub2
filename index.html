@@ -3048,7 +3048,21 @@ function initPointerDrag(tbodySelector, rowSelector, onDrop){
   // activeTbody tracks which tbody owns the current drag
   let activeTbody=null, dragging=null, ghost=null, offsetY=0;
 
+  function lockScroll(){
+    document.querySelectorAll('.content').forEach(el=>{
+      el.dataset.savedOverflow=el.style.overflow||'';
+      el.style.overflow='hidden';
+    });
+  }
+  function unlockScroll(){
+    document.querySelectorAll('.content').forEach(el=>{
+      el.style.overflow=el.dataset.savedOverflow||'';
+      delete el.dataset.savedOverflow;
+    });
+  }
+
   function cleanup(){
+    unlockScroll();
     if(ghost){ ghost.remove(); ghost=null; }
     if(dragging){ dragging.style.opacity=''; dragging.classList.remove('dragging'); dragging=null; }
     if(activeTbody){
@@ -3112,7 +3126,8 @@ function initPointerDrag(tbodySelector, rowSelector, onDrop){
         tbody.insertBefore(ph,tr.nextSibling);
         tr.style.opacity='0.1';
         tr.classList.add('dragging');
-        // NO setPointerCapture — we use document-level listeners instead
+        lockScroll(); // freeze scroll containers so pointer events reach window
+        // NO setPointerCapture — we use window-level listeners instead
       });
     });
   });
