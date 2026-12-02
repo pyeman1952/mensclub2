@@ -3040,41 +3040,20 @@ function syncFromGitHub(manual=false){
     }).catch(()=>{});
 }
 
-// ── Drag-and-drop shared pointer helper ──────────────────────────────────────
-// Works on any tbody whose rows have .drag-handle cells.
-// rowSelector: CSS selector to match draggable rows (e.g. 'tr[data-gkey]')
-// onDrop: callback(tbody) called after a successful reorder
+// ── Drag-and-drop shared mouse helper ────────────────────────────────────────
+// Uses mousedown/mousemove/mouseup — never intercepted by scroll containers.
 function initPointerDrag(tbodySelector, rowSelector, onDrop){
-  // activeTbody tracks which tbody owns the current drag
   let activeTbody=null, dragging=null, ghost=null, offsetY=0;
 
-  function lockScroll(){
-    document.querySelectorAll('.content').forEach(el=>{
-      el.dataset.savedOverflow=el.style.overflow||'';
-      el.style.overflow='hidden';
-    });
-  }
-  function unlockScroll(){
-    document.querySelectorAll('.content').forEach(el=>{
-      el.style.overflow=el.dataset.savedOverflow||'';
-      delete el.dataset.savedOverflow;
-    });
-  }
-
   function cleanup(){
-    unlockScroll();
     if(ghost){ ghost.remove(); ghost=null; }
     if(dragging){ dragging.style.opacity=''; dragging.classList.remove('dragging'); dragging=null; }
-    if(activeTbody){
-      activeTbody.querySelectorAll('.drag-placeholder').forEach(el=>el.remove());
-      activeTbody=null;
-    }
+    if(activeTbody){ activeTbody.querySelectorAll('.drag-placeholder').forEach(el=>el.remove()); activeTbody=null; }
+    document.body.style.userSelect='';
   }
 
-  // Window-level move/up: fires even inside scrollable containers
-  window.addEventListener('pointermove',e=>{
+  document.addEventListener('mousemove',e=>{
     if(!dragging||!ghost||!activeTbody) return;
-    e.preventDefault(); // prevent scroll during drag
     ghost.style.top=(e.clientY-offsetY)+'px';
     const ph=activeTbody.querySelector('.drag-placeholder');
     if(!ph) return;
@@ -3087,9 +3066,9 @@ function initPointerDrag(tbodySelector, rowSelector, onDrop){
     if(!target) activeTbody.insertBefore(ph, activeTbody.querySelector(rowSelector));
     else if(insertAfter) activeTbody.insertBefore(ph, target.nextSibling);
     else activeTbody.insertBefore(ph, target);
-  },{passive:false});
+  });
 
-  window.addEventListener('pointerup',e=>{
+  document.addEventListener('mouseup',e=>{
     if(!dragging||!activeTbody) return;
     const ph=activeTbody.querySelector('.drag-placeholder');
     if(ph) activeTbody.insertBefore(dragging,ph);
@@ -3098,18 +3077,17 @@ function initPointerDrag(tbodySelector, rowSelector, onDrop){
     if(onDrop) onDrop(tb);
   });
 
-  window.addEventListener('pointercancel', cleanup);
-
-  // pointerdown on each handle starts the drag
   document.querySelectorAll(tbodySelector).forEach(tbody=>{
     tbody.querySelectorAll(rowSelector).forEach(tr=>{
       const handle=tr.querySelector('.drag-handle');
       if(!handle) return;
       handle.style.cursor='grab';
-      handle.addEventListener('pointerdown',e=>{
+      handle.addEventListener('mousedown',e=>{
+        if(e.button!==0) return; // left button only
         e.preventDefault();
         dragging=tr;
         activeTbody=tbody;
+        document.body.style.userSelect='none'; // prevent text selection during drag
         const rect=tr.getBoundingClientRect();
         offsetY=e.clientY-rect.top;
 
@@ -3126,8 +3104,6 @@ function initPointerDrag(tbodySelector, rowSelector, onDrop){
         tbody.insertBefore(ph,tr.nextSibling);
         tr.style.opacity='0.1';
         tr.classList.add('dragging');
-        lockScroll(); // freeze scroll containers so pointer events reach window
-        // NO setPointerCapture — we use window-level listeners instead
       });
     });
   });
