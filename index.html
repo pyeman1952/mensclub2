@@ -3040,117 +3040,103 @@ function syncFromGitHub(manual=false){
     }).catch(()=>{});
 }
 
-// ── Drag-and-drop: Gross (per-flight) ────────────────────────────────────────
-function initDragGross(){
-  document.querySelectorAll('.gr-flight-tbody').forEach(tbody=>{
-    tbody.querySelectorAll('tr[data-gkey]').forEach(tr=>{
-      tr.draggable=false;
+// ── Drag-and-drop shared pointer helper ──────────────────────────────────────
+// Works on any tbody whose rows have .drag-handle cells.
+// rowSelector: CSS selector to match draggable rows (e.g. 'tr[data-gkey]')
+// onDrop: callback(tbody) called after a successful reorder
+function initPointerDrag(tbodySelector, rowSelector, onDrop){
+  document.querySelectorAll(tbodySelector).forEach(tbody=>{
+    let dragging=null, ghost=null, offsetY=0;
+
+    function cleanup(){
+      if(ghost){ ghost.remove(); ghost=null; }
+      if(dragging){ dragging.style.opacity=''; dragging.classList.remove('dragging'); dragging=null; }
+      tbody.querySelectorAll('.drag-placeholder').forEach(el=>el.remove());
+    }
+
+    // pointerdown on each handle starts the drag
+    tbody.querySelectorAll(rowSelector).forEach(tr=>{
       const handle=tr.querySelector('.drag-handle');
-      if(handle){
-        handle.addEventListener('mousedown',()=>{ tr.draggable=true; });
-        handle.addEventListener('mouseup',  ()=>{ tr.draggable=false; });
+      if(!handle) return;
+      handle.style.cursor='grab';
+      handle.addEventListener('pointerdown',e=>{
+        e.preventDefault();
+        e.stopPropagation();
+        dragging=tr;
+        const rect=tr.getBoundingClientRect();
+        offsetY=e.clientY-rect.top;
+
+        // ghost clone follows pointer
+        ghost=tr.cloneNode(true);
+        ghost.style.cssText=`position:fixed;left:${rect.left}px;top:${rect.top}px;`+
+          `width:${rect.width}px;opacity:0.9;pointer-events:none;z-index:9999;`+
+          `background:var(--wh);box-shadow:0 4px 16px rgba(0,0,0,.25);table-layout:fixed;`;
+        document.body.appendChild(ghost);
+
+        // placeholder stays in tbody to show drop position
+        const ph=document.createElement('tr');
+        ph.className='drag-placeholder';
+        ph.style.cssText=`height:${rect.height}px;background:var(--gl);`+
+          `outline:2px dashed var(--gm);outline-offset:-2px;`;
+        tbody.insertBefore(ph,tr.nextSibling);
+        tr.style.opacity='0.1';
+        tr.classList.add('dragging');
+        // capture so move/up fire even when pointer leaves the handle
+        handle.setPointerCapture(e.pointerId);
+      });
+    });
+
+    // move and up on the tbody (capture phase) so they always fire during a drag
+    tbody.addEventListener('pointermove',e=>{
+      if(!dragging||!ghost) return;
+      ghost.style.top=(e.clientY-offsetY)+'px';
+      const ph=tbody.querySelector('.drag-placeholder');
+      if(!ph) return;
+      const rows=Array.from(tbody.querySelectorAll(rowSelector)).filter(r=>r!==dragging);
+      let target=null, insertAfter=false;
+      for(const r of rows){
+        const rect=r.getBoundingClientRect();
+        if(e.clientY>=rect.top){ target=r; insertAfter=(e.clientY>rect.top+rect.height/2); }
       }
-    });
-    tbody.addEventListener('dragstart',e=>{
-      const tr=e.target.closest('tr[data-gkey]');
-      if(!tr) return;
-      tbody._drag=tr; tr.classList.add('dragging');
-      e.dataTransfer.effectAllowed='move';
-    });
-    tbody.addEventListener('dragend',e=>{
-      const tr=e.target.closest('tr[data-gkey]');
-      if(tr) tr.classList.remove('dragging');
-      tbody.querySelectorAll('tr').forEach(r=>r.classList.remove('drag-over'));
-      renumberGrossFlight(tbody);
-      tbody._drag=null;
-    });
-    tbody.addEventListener('dragover',e=>{
-      e.preventDefault();
-      if(!tbody._drag) return;
-      const tr=e.target.closest('tr[data-gkey]');
-      if(!tr||tr===tbody._drag) return;
-      tbody.querySelectorAll('tr').forEach(r=>r.classList.remove('drag-over'));
-      tr.classList.add('drag-over');
-      const rows=Array.from(tbody.querySelectorAll('tr'));
-      const srcIdx=rows.indexOf(tbody._drag);
-      const tgtIdx=rows.indexOf(tr);
-      if(srcIdx<tgtIdx) tbody.insertBefore(tbody._drag,tr.nextSibling);
-      else              tbody.insertBefore(tbody._drag,tr);
-    });
-    tbody.addEventListener('drop',e=>e.preventDefault());
+      if(!target) tbody.insertBefore(ph, tbody.querySelector(rowSelector));
+      else if(insertAfter) tbody.insertBefore(ph, target.nextSibling);
+      else tbody.insertBefore(ph, target);
+    },true);
+
+    tbody.addEventListener('pointerup',e=>{
+      if(!dragging) return;
+      const ph=tbody.querySelector('.drag-placeholder');
+      if(ph) tbody.insertBefore(dragging,ph);
+      cleanup();
+      if(onDrop) onDrop(tbody);
+    },true);
+
+    tbody.addEventListener('pointercancel',cleanup,true);
   });
+}
+
+function initDragGross(){
+  initPointerDrag('.gr-flight-tbody','tr[data-gkey]',renumberGrossFlight);
 }
 function renumberGrossFlight(tbody){
   const sfxMap=['','1st','2nd','3rd','4th'];
-  Array.from(tbody.querySelectorAll('tr')).forEach((tr,i)=>{
+  Array.from(tbody.querySelectorAll('tr[data-gkey]')).forEach((tr,i)=>{
     const key=tr.dataset.gkey;
     const posEl=document.getElementById(`gr-pos-${key}`);
     if(posEl) posEl.textContent=sfxMap[i+1]||`${i+1}th`;
   });
 }
 
-// ── Drag-and-drop: Net flight tbodies (pointer-based, works in all browsers) ──
+// ── Drag-and-drop: Net flight tbodies ────────────────────────────────────────
 function initDragNetFlight(){
+  initPointerDrag('.nf-flight-tbody','tr[data-nkey]',renumberNetFlight);
+}
+function renumberNetFlight(tbody){
   const sfx=n=>n===1?'st':n===2?'nd':n===3?'rd':'th';
-  document.querySelectorAll('.nf-flight-tbody').forEach(tbody=>{
-    let dragging=null, placeholder=null;
-
-    tbody.querySelectorAll('tr[data-nkey]').forEach(tr=>{
-      const handle=tr.querySelector('.drag-handle');
-      if(!handle) return;
-
-      handle.addEventListener('pointerdown',e=>{
-        e.preventDefault();
-        dragging=tr;
-        handle.setPointerCapture(e.pointerId);
-        tr.style.opacity='0.4';
-
-        // Insert a placeholder row of the same height
-        placeholder=document.createElement('tr');
-        placeholder.style.cssText=`height:${tr.offsetHeight}px;background:var(--gl);outline:2px dashed var(--gm);outline-offset:-2px;`;
-        tbody.insertBefore(placeholder,tr.nextSibling);
-      });
-
-      handle.addEventListener('pointermove',e=>{
-        if(!dragging||dragging!==tr) return;
-        // Find which row the pointer is over
-        const rows=Array.from(tbody.querySelectorAll('tr[data-nkey]'));
-        const y=e.clientY;
-        let target=null;
-        for(const r of rows){
-          if(r===dragging) continue;
-          const rect=r.getBoundingClientRect();
-          if(y>=rect.top && y<=rect.bottom){ target=r; break; }
-        }
-        if(target){
-          const rect=target.getBoundingClientRect();
-          const mid=rect.top+rect.height/2;
-          if(y<mid) tbody.insertBefore(placeholder,target);
-          else      tbody.insertBefore(placeholder,target.nextSibling);
-        }
-      });
-
-      handle.addEventListener('pointerup',e=>{
-        if(!dragging||dragging!==tr) return;
-        // Drop: move the actual row to where placeholder is
-        tbody.insertBefore(dragging,placeholder);
-        placeholder.remove();
-        dragging.style.opacity='';
-        dragging=null; placeholder=null;
-        // Renumber
-        Array.from(tbody.querySelectorAll('tr[data-nkey]')).forEach((r,i)=>{
-          const p=i+1;
-          const posEl=r.querySelector('[id^="nf-pos-"]');
-          if(posEl) posEl.textContent=`${p}${sfx(p)}`;
-        });
-      });
-
-      handle.addEventListener('pointercancel',()=>{
-        if(dragging===tr){ dragging.style.opacity=''; }
-        if(placeholder) placeholder.remove();
-        dragging=null; placeholder=null;
-      });
-    });
+  Array.from(tbody.querySelectorAll('tr[data-nkey]')).forEach((tr,i)=>{
+    const p=i+1;
+    const posEl=tr.querySelector('[id^="nf-pos-"]');
+    if(posEl) posEl.textContent=`${p}${sfx(p)}`;
   });
 }
 
