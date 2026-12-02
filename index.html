@@ -2082,8 +2082,17 @@ async function loadCommittedWeek(){
   recalcPools();
   // Restore pre-commit pot carry-overs so a re-commit doesn't double the pots
   // skinsPots[h].pot must equal the 'stored' value from when this week was first committed
-  skinsSrc.forEach(r=>{ if(r.hole&&skinsPots[r.hole]!==undefined) skinsPots[r.hole]={pot:r.stored||0,updatedAt:skinsPots[r.hole]?.updatedAt||null}; });
-  pogSrc.forEach(r=>{ if(r.hole&&pogPots[r.hole]!==undefined) pogPots[r.hole]={pot:r.stored||0,updatedAt:pogPots[r.hole]?.updatedAt||null}; });
+  skinsSrc.forEach(r=>{
+    if(!r.hole||skinsPots[r.hole]===undefined) return;
+    skinsPots[r.hole]={pot:r.stored||0,updatedAt:skinsPots[r.hole]?.updatedAt||null};
+    saveSkinsHole(r.hole);
+  });
+  pogSrc.forEach(r=>{
+    if(!r.hole||pogPots[r.hole]===undefined) return;
+    pogPots[r.hole]={pot:r.stored||0,updatedAt:pogPots[r.hole]?.updatedAt||null};
+    savePOGHole(r.hole);
+  });
+  refreshSkinsPotDisplayAll(); refreshPOGPotDisplayAll();
   // Store saved mwList so buildWeeklySummary() can restore pref dropdowns on Refresh
   window._loadedWeekMwList=wk.mwList||(jsonWk&&jsonWk.moneyWinners)||[];
   showTab('setup');
