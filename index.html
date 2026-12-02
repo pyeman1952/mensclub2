@@ -3045,35 +3045,65 @@ function syncFromGitHub(manual=false){
 // rowSelector: CSS selector to match draggable rows (e.g. 'tr[data-gkey]')
 // onDrop: callback(tbody) called after a successful reorder
 function initPointerDrag(tbodySelector, rowSelector, onDrop){
-  document.querySelectorAll(tbodySelector).forEach(tbody=>{
-    let dragging=null, ghost=null, offsetY=0;
+  // activeTbody tracks which tbody owns the current drag
+  let activeTbody=null, dragging=null, ghost=null, offsetY=0;
 
-    function cleanup(){
-      if(ghost){ ghost.remove(); ghost=null; }
-      if(dragging){ dragging.style.opacity=''; dragging.classList.remove('dragging'); dragging=null; }
-      tbody.querySelectorAll('.drag-placeholder').forEach(el=>el.remove());
+  function cleanup(){
+    if(ghost){ ghost.remove(); ghost=null; }
+    if(dragging){ dragging.style.opacity=''; dragging.classList.remove('dragging'); dragging=null; }
+    if(activeTbody){
+      activeTbody.querySelectorAll('.drag-placeholder').forEach(el=>el.remove());
+      activeTbody=null;
     }
+  }
 
-    // pointerdown on each handle starts the drag
+  // Document-level move/up: fires regardless of pointer capture or element boundaries
+  document.addEventListener('pointermove',e=>{
+    if(!dragging||!ghost||!activeTbody) return;
+    ghost.style.top=(e.clientY-offsetY)+'px';
+    const ph=activeTbody.querySelector('.drag-placeholder');
+    if(!ph) return;
+    const rows=Array.from(activeTbody.querySelectorAll(rowSelector)).filter(r=>r!==dragging);
+    let target=null, insertAfter=false;
+    for(const r of rows){
+      const rect=r.getBoundingClientRect();
+      if(e.clientY>=rect.top){ target=r; insertAfter=(e.clientY>rect.top+rect.height/2); }
+    }
+    if(!target) activeTbody.insertBefore(ph, activeTbody.querySelector(rowSelector));
+    else if(insertAfter) activeTbody.insertBefore(ph, target.nextSibling);
+    else activeTbody.insertBefore(ph, target);
+  });
+
+  document.addEventListener('pointerup',e=>{
+    if(!dragging||!activeTbody) return;
+    const ph=activeTbody.querySelector('.drag-placeholder');
+    if(ph) activeTbody.insertBefore(dragging,ph);
+    const tb=activeTbody;
+    cleanup();
+    if(onDrop) onDrop(tb);
+  });
+
+  document.addEventListener('pointercancel', cleanup);
+
+  // pointerdown on each handle starts the drag
+  document.querySelectorAll(tbodySelector).forEach(tbody=>{
     tbody.querySelectorAll(rowSelector).forEach(tr=>{
       const handle=tr.querySelector('.drag-handle');
       if(!handle) return;
       handle.style.cursor='grab';
       handle.addEventListener('pointerdown',e=>{
         e.preventDefault();
-        e.stopPropagation();
         dragging=tr;
+        activeTbody=tbody;
         const rect=tr.getBoundingClientRect();
         offsetY=e.clientY-rect.top;
 
-        // ghost clone follows pointer
         ghost=tr.cloneNode(true);
         ghost.style.cssText=`position:fixed;left:${rect.left}px;top:${rect.top}px;`+
           `width:${rect.width}px;opacity:0.9;pointer-events:none;z-index:9999;`+
-          `background:var(--wh);box-shadow:0 4px 16px rgba(0,0,0,.25);table-layout:fixed;`;
+          `background:var(--wh);box-shadow:0 4px 16px rgba(0,0,0,.25);`;
         document.body.appendChild(ghost);
 
-        // placeholder stays in tbody to show drop position
         const ph=document.createElement('tr');
         ph.className='drag-placeholder';
         ph.style.cssText=`height:${rect.height}px;background:var(--gl);`+
@@ -3081,37 +3111,9 @@ function initPointerDrag(tbodySelector, rowSelector, onDrop){
         tbody.insertBefore(ph,tr.nextSibling);
         tr.style.opacity='0.1';
         tr.classList.add('dragging');
-        // capture so move/up fire even when pointer leaves the handle
-        handle.setPointerCapture(e.pointerId);
+        // NO setPointerCapture — we use document-level listeners instead
       });
     });
-
-    // move and up on the tbody (capture phase) so they always fire during a drag
-    tbody.addEventListener('pointermove',e=>{
-      if(!dragging||!ghost) return;
-      ghost.style.top=(e.clientY-offsetY)+'px';
-      const ph=tbody.querySelector('.drag-placeholder');
-      if(!ph) return;
-      const rows=Array.from(tbody.querySelectorAll(rowSelector)).filter(r=>r!==dragging);
-      let target=null, insertAfter=false;
-      for(const r of rows){
-        const rect=r.getBoundingClientRect();
-        if(e.clientY>=rect.top){ target=r; insertAfter=(e.clientY>rect.top+rect.height/2); }
-      }
-      if(!target) tbody.insertBefore(ph, tbody.querySelector(rowSelector));
-      else if(insertAfter) tbody.insertBefore(ph, target.nextSibling);
-      else tbody.insertBefore(ph, target);
-    },true);
-
-    tbody.addEventListener('pointerup',e=>{
-      if(!dragging) return;
-      const ph=tbody.querySelector('.drag-placeholder');
-      if(ph) tbody.insertBefore(dragging,ph);
-      cleanup();
-      if(onDrop) onDrop(tbody);
-    },true);
-
-    tbody.addEventListener('pointercancel',cleanup,true);
   });
 }
 
