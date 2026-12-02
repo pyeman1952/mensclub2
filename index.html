@@ -1770,6 +1770,7 @@ function initGrossPasteListeners(){
 // GolfSoftware Net format: Flight\tName\tHcp\tNet-Out\tNet-In\tTotal
 // or 5-col without flight: Name\tHcp\tNet-Out\tNet-In\tTotal
 function initNetPasteListeners(){
+  if(!document.querySelector('#net-tbody')) return; // flight-based layout — no single net-tbody
   document.querySelector('#net-tbody').addEventListener('paste', e=>{
     const target = e.target;
     if(!target.matches('input[type="text"]')) return;
