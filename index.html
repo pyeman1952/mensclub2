@@ -57,7 +57,7 @@ html,body{height:100%;width:100%;font-family:system-ui,-apple-system,sans-serif;
 .s2{grid-column:1/-1;}
 
 /* ── Drag handles ── */
-.drag-handle{cursor:grab;color:var(--mut);font-size:13px;padding:0 4px;user-select:none;text-align:center;}
+.drag-handle{cursor:grab;color:var(--mut);font-size:13px;padding:0 4px;user-select:none;text-align:center;touch-action:none;}
 .drag-handle:active{cursor:grabbing;}
 tr.drag-over{outline:2px solid var(--gm);outline-offset:-2px;background:var(--gl);}
 tr.skin-winner{background:#e8f5e9;}
@@ -3057,9 +3057,10 @@ function initPointerDrag(tbodySelector, rowSelector, onDrop){
     }
   }
 
-  // Document-level move/up: fires regardless of pointer capture or element boundaries
-  document.addEventListener('pointermove',e=>{
+  // Window-level move/up: fires even inside scrollable containers
+  window.addEventListener('pointermove',e=>{
     if(!dragging||!ghost||!activeTbody) return;
+    e.preventDefault(); // prevent scroll during drag
     ghost.style.top=(e.clientY-offsetY)+'px';
     const ph=activeTbody.querySelector('.drag-placeholder');
     if(!ph) return;
@@ -3072,9 +3073,9 @@ function initPointerDrag(tbodySelector, rowSelector, onDrop){
     if(!target) activeTbody.insertBefore(ph, activeTbody.querySelector(rowSelector));
     else if(insertAfter) activeTbody.insertBefore(ph, target.nextSibling);
     else activeTbody.insertBefore(ph, target);
-  });
+  },{passive:false});
 
-  document.addEventListener('pointerup',e=>{
+  window.addEventListener('pointerup',e=>{
     if(!dragging||!activeTbody) return;
     const ph=activeTbody.querySelector('.drag-placeholder');
     if(ph) activeTbody.insertBefore(dragging,ph);
@@ -3083,7 +3084,7 @@ function initPointerDrag(tbodySelector, rowSelector, onDrop){
     if(onDrop) onDrop(tb);
   });
 
-  document.addEventListener('pointercancel', cleanup);
+  window.addEventListener('pointercancel', cleanup);
 
   // pointerdown on each handle starts the drag
   document.querySelectorAll(tbodySelector).forEach(tbody=>{
