@@ -1995,7 +1995,7 @@ async function loadCommittedWeek(){
   netSrc.forEach(row=>{
     const flt=(row.flt||'A').toUpperCase();
     const place=row.place||1;
-    if(place<1||place>6) return;
+    if(place<1||place>10) return;
     if(!['A','B','C'].includes(flt)) return;
     const key=`NF${flt}${place}`;
     const ni=document.getElementById(`nf-name-${key}`); if(ni) ni.value=(row.pname||row.n||'').replace(/\s*\[TIE\?\]/gi,'').trim();
@@ -2035,10 +2035,11 @@ async function loadCommittedWeek(){
   });
 
   // ── Skill shots ──
-  if(wk.skill && wk.skill.length){
+  const skillSrc=wk.skillData||wk.skill||[];
+  if(skillSrc.length){
     buildSkill(); // reset to 18 blank rows
     const byHole={};
-    wk.skill.forEach(r=>{ (byHole[r.hole]=byHole[r.hole]||[]).push(r); });
+    skillSrc.forEach(r=>{ (byHole[r.hole]=byHole[r.hole]||[]).push(r); });
     for(let h=1;h<=18;h++){
       const rows=byHole[h]||[]; if(!rows.length) continue;
       rows.forEach((r,i)=>{
