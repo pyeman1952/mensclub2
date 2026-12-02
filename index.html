@@ -3041,67 +3041,71 @@ function syncFromGitHub(manual=false){
     }).catch(()=>{});
 }
 
-// ── Drag-and-drop: click ☰ to pick up, click destination to drop ─────────────
-// No drag-while-held — just click to grab, click to place. Avoids all
-// mouse/pointer event interception issues with scroll containers.
+// ── Drag-and-drop: mousedown on ☰, drag to new position, release ─────────────
 function initPointerDrag(tbodySelector, rowSelector, onDrop){
-  let activeTbody=null, dragging=null;
+  let activeTbody=null, dragging=null, ghost=null, offsetY=0;
 
-  function cancelDrag(){
-    if(dragging){ dragging.style.outline=''; dragging.style.background=''; dragging=null; }
-    if(activeTbody){ activeTbody.querySelectorAll('tr[data-nkey],tr[data-gkey]').forEach(r=>{ r.style.outline=''; r.style.cursor=''; }); activeTbody=null; }
+  function cleanup(){
+    if(ghost){ ghost.remove(); ghost=null; }
+    if(dragging){ dragging.style.opacity=''; dragging.classList.remove('dragging'); dragging=null; }
+    if(activeTbody){ activeTbody.querySelectorAll('.drag-placeholder').forEach(el=>el.remove()); activeTbody=null; }
+    document.body.style.userSelect='';
   }
+
+  document.addEventListener('mousemove',e=>{
+    if(!dragging||!ghost||!activeTbody) return;
+    ghost.style.top=(e.clientY-offsetY)+'px';
+    const ph=activeTbody.querySelector('.drag-placeholder');
+    if(!ph) return;
+    const rows=Array.from(activeTbody.querySelectorAll(rowSelector)).filter(r=>r!==dragging);
+    let target=null, insertAfter=false;
+    for(const r of rows){
+      const rect=r.getBoundingClientRect();
+      if(e.clientY>=rect.top){ target=r; insertAfter=(e.clientY>rect.top+rect.height/2); }
+    }
+    if(!target) activeTbody.insertBefore(ph, activeTbody.querySelector(rowSelector));
+    else if(insertAfter) activeTbody.insertBefore(ph, target.nextSibling);
+    else activeTbody.insertBefore(ph, target);
+  });
+
+  document.addEventListener('mouseup',()=>{
+    if(!dragging||!activeTbody) return;
+    const ph=activeTbody.querySelector('.drag-placeholder');
+    if(ph) activeTbody.insertBefore(dragging,ph);
+    const tb=activeTbody;
+    cleanup();
+    if(onDrop) onDrop(tb);
+  });
 
   document.querySelectorAll(tbodySelector).forEach(tbody=>{
     tbody.querySelectorAll(rowSelector).forEach(tr=>{
       const handle=tr.querySelector('.drag-handle');
       if(!handle) return;
       handle.style.cursor='grab';
-
-      handle.addEventListener('click',e=>{
-        e.stopPropagation();
-
-        // If this row is already grabbed — cancel
-        if(dragging===tr){ cancelDrag(); return; }
-
-        // If another row is grabbed — drop dragging before this row
-        if(dragging && activeTbody===tbody){
-          tbody.insertBefore(dragging,tr);
-          const dropped=dragging;
-          cancelDrag();
-          if(onDrop) onDrop(tbody);
-          return;
-        }
-
-        // Pick up this row
-        cancelDrag();
+      handle.addEventListener('mousedown',e=>{
+        if(e.button!==0) return;
+        e.preventDefault();
         dragging=tr;
         activeTbody=tbody;
-        tr.style.outline='2px solid var(--gold)';
-        tr.style.background='var(--gold-l)';
+        document.body.style.userSelect='none';
+        const rect=tr.getBoundingClientRect();
+        offsetY=e.clientY-rect.top;
 
-        // Show drop cursors on all other rows
-        Array.from(tbody.querySelectorAll(rowSelector)).forEach(r=>{
-          if(r!==tr) r.style.cursor='copy';
-        });
-      });
+        ghost=tr.cloneNode(true);
+        ghost.style.cssText=`position:fixed;left:${rect.left}px;top:${rect.top}px;`+
+          `width:${rect.width}px;opacity:0.85;pointer-events:none;z-index:9999;`+
+          `background:var(--wh);box-shadow:0 4px 16px rgba(0,0,0,.25);`;
+        document.body.appendChild(ghost);
 
-      // Click on a non-handle cell also acts as drop target when dragging
-      tr.addEventListener('click',e=>{
-        if(!dragging || dragging===tr || activeTbody!==tbody) return;
-        if(e.target.closest('.drag-handle')) return; // handled above
-        tbody.insertBefore(dragging,tr);
-        const dropped=dragging;
-        cancelDrag();
-        if(onDrop) onDrop(tbody);
+        const ph=document.createElement('tr');
+        ph.className='drag-placeholder';
+        ph.style.cssText=`height:${rect.height}px;background:var(--gl);`+
+          `outline:2px dashed var(--gm);outline-offset:-2px;`;
+        tbody.insertBefore(ph,tr.nextSibling);
+        tr.style.opacity='0.1';
+        tr.classList.add('dragging');
       });
     });
-  });
-
-  // Click outside any tbody cancels
-  document.addEventListener('click',e=>{
-    if(!dragging) return;
-    if(!e.target.closest(tbodySelector)) cancelDrag();
   });
 }
 
