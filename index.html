@@ -969,12 +969,15 @@ function buildWeeklySummary(){
     const prize=parseFloat(document.getElementById(`gr-prize-${key}`)?.value)||0;
     add(name,'gross',prize);
   }
-  // Net winners
-  for(let p=1;p<=20;p++){
-    const name=(document.getElementById(`nn-${p}`)?.value||'').trim().replace(/\s*\[TIE\?\]/g,'');
-    const prize=parseFloat(document.getElementById(`npz-${p}`)?.value)||0;
-    add(name,'net',prize);
-  }
+  // Net winners — flight-based layout (NFA1–NFA10, NFB1–NFB10, NFC1–NFC10)
+  ['A','B','C'].forEach(flt=>{
+    for(let p=1;p<=10;p++){
+      const key=`NF${flt}${p}`;
+      const name=(document.getElementById(`nf-name-${key}`)?.value||'').trim().replace(/\s*\[TIE\?\]/g,'');
+      const prize=parseFloat(document.getElementById(`nf-prize-${key}`)?.value)||0;
+      add(name,'net',prize);
+    }
+  });
   // Skins — read actual payout from sk-pot-${h} (carry-over + weekly already calculated)
   for(let h=1;h<=18;h++){
     const name=(document.getElementById(`sk-name-${h}`)?.value||'').trim();
