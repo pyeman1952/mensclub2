@@ -2288,7 +2288,7 @@ async function generatePayout(previewOnly=false){
   if(!previewOnly){
     // Store pending commit data for confirmCommit() to finalize
     window._pendingCommit={weekKey,name,date,notes,cancelled,total,gnPool,skPool,pgPool,
-      fdata,netData,skinsData,pogData,skillData,meatData,ffWinner,ffAmount,ffPref,rdData,mwList,isOverwrite};
+      fdata,grossRows,netData,skinsData,pogData,skillData,meatData,ffWinner,ffAmount,ffPref,rdData,mwList,isOverwrite};
     refreshSkinsPotDisplayAll(); refreshPOGPotDisplayAll();
   }
 
