@@ -2996,13 +2996,15 @@ function manualSyncPots(){
 // ── Sync weeks + season from GitHub on load ───────────────────────────────────
 function syncFromGitHub(manual=false){
   const token=getGHToken();
-  if(!token) return;
+  // Always try raw URL first (no token needed, works even if token missing/expired)
+  const rawUrl=`https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/main/${GH_FILE}?cb=${Date.now()}`;
   const apiUrl=`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${GH_FILE}`;
-  fetch(apiUrl,{headers:{'Authorization':`token ${token}`,'Accept':'application/vnd.github.v3+json'}})
-    .then(r=>r.ok?r.json():null).then(j=>{
-      if(!j) return;
+
+  // Use raw URL (no auth needed) for reading weeks; use API only for publishing
+  fetch(rawUrl)
+    .then(r=>r.ok?r.json():null).then(data=>{
+      if(!data) return;
       try{
-        const data=JSON.parse(atob(j.content.replace(/\n/g,'')));
         // Merge GitHub weeks into local — GitHub is authoritative for published records
         // but keep any local-only weeks not yet published (don't replace entirely)
         const ghWeeks=data.weeks||[];
@@ -3058,8 +3060,15 @@ function syncFromGitHub(manual=false){
         if(activeTab==='season') renderLeaderboard(Object.entries(seasonData).map(([id,v])=>({id,...v})));
         if(activeTab==='flights') renderFlightReport();
         if(manual){ const dbMsg2=document.getElementById('db-msg'); if(dbMsg2&&!data.pots) dbMsg2.textContent='Synced from GitHub'; }
-      }catch(e){ console.warn('GitHub sync failed',e); }
-    }).catch(()=>{});
+      }catch(e){ console.warn('GitHub sync parse failed',e); }
+    }).catch(e=>{ console.warn('GitHub raw fetch failed',e); });
+}
+
+// ── Manual pot sync via API (needs token) ─────────────────────────────────────
+function manualSyncPotsFromAPI(){
+  const token=getGHToken();
+  if(!token){ alert('No token saved — enter your GitHub token first.'); return; }
+  syncFromGitHub(true);
 }
 
 // ── Drag-and-drop: mousedown on ☰, drag to new position, release ─────────────
