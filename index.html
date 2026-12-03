@@ -2100,23 +2100,50 @@ async function loadCommittedWeek(){
       if(pa[key]!==undefined){ pogPots[h]={pot:parseFloat(pa[key]?.pot)||0,updatedAt:pa[key]?.updatedAt||null}; savePOGHole(h); }
     });
   } else {
-    // Use JSON's stored values for this week — these are the pre-commit pot values
-    // saved when the week was originally committed. JSON is authoritative over localStorage
-    // which may have been corrupted by bad reload+recommit cycles.
-    const jsonSkins=(jsonWk&&(jsonWk.skins||jsonWk.skinsData))||null;
-    const jsonPog=(jsonWk&&(jsonWk.pog||jsonWk.pogData))||null;
-    const skinsPotSrc=jsonSkins||skinsSrc; // prefer JSON over localStorage
-    const pogPotSrc=jsonPog||pogSrc;
-    skinsPotSrc.forEach(r=>{
-      if(!r.hole||skinsPots[r.hole]===undefined) return;
-      skinsPots[r.hole]={pot:r.stored||0,updatedAt:skinsPots[r.hole]?.updatedAt||null};
-      saveSkinsHole(r.hole); // writes corrected value back to localStorage
-    });
-    pogPotSrc.forEach(r=>{
-      if(!r.hole||pogPots[r.hole]===undefined) return;
-      pogPots[r.hole]={pot:r.stored||0,updatedAt:pogPots[r.hole]?.updatedAt||null};
-      savePOGHole(r.hole); // writes corrected value back to localStorage
-    });
+    // No potsAfter snapshot available — fetch previous week from JSON and use its runPot values.
+    // runPot from previous week = stored going into this week. This is authoritative.
+    // We already have jsonWk (this week's JSON). Now fetch prev week's JSON data.
+    let restored=false;
+    try{
+      const rawUrl2=`https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/main/${GH_FILE}?cb=${Date.now()}`;
+      const rj=await fetch(rawUrl2);
+      if(rj.ok){
+        const jd=await rj.json();
+        const allJSONWeeks=(jd.weeks||[]).sort((a,b)=>new Date(a.recordedAt||a.date||0)-new Date(b.recordedAt||b.date||0));
+        const thisJSONIdx=allJSONWeeks.findIndex(w=>w.id===weekId);
+        const prevJSONWk=thisJSONIdx>0?allJSONWeeks[thisJSONIdx-1]:null;
+        if(prevJSONWk){
+          const prevSkins=prevJSONWk.skins||prevJSONWk.skinsData||[];
+          const prevPog=prevJSONWk.pog||prevJSONWk.pogData||[];
+          // runPot of previous week = pot balance going INTO this week
+          prevSkins.forEach(r=>{
+            if(!r.hole||skinsPots[r.hole]===undefined) return;
+            skinsPots[r.hole]={pot:r.runPot||0,updatedAt:null};
+            saveSkinsHole(r.hole);
+          });
+          prevPog.forEach(r=>{
+            if(!r.hole||pogPots[r.hole]===undefined) return;
+            pogPots[r.hole]={pot:r.runPot||0,updatedAt:null};
+            savePOGHole(r.hole);
+          });
+          restored=true;
+        }
+      }
+    }catch(e){ console.warn('Could not fetch prev week JSON for pot restore',e); }
+
+    if(!restored){
+      // Last resort: use stored values from this week's skins/POG rows
+      skinsSrc.forEach(r=>{
+        if(!r.hole||skinsPots[r.hole]===undefined) return;
+        skinsPots[r.hole]={pot:r.stored||0,updatedAt:skinsPots[r.hole]?.updatedAt||null};
+        saveSkinsHole(r.hole);
+      });
+      pogSrc.forEach(r=>{
+        if(!r.hole||pogPots[r.hole]===undefined) return;
+        pogPots[r.hole]={pot:r.stored||0,updatedAt:pogPots[r.hole]?.updatedAt||null};
+        savePOGHole(r.hole);
+      });
+    }
   }
   refreshSkinsPotDisplayAll(); refreshPOGPotDisplayAll();
   // Store saved mwList so buildWeeklySummary() can restore pref dropdowns on Refresh
