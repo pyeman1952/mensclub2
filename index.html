@@ -2080,14 +2080,16 @@ async function loadCommittedWeek(){
   }
 
   recalcPools();
-  // Restore pre-commit pot balances from the PREVIOUS week's potsAfter snapshot.
-  // This is the authoritative source: it's what the pots were at the end of the week before this one.
-  // Sort weeks by date and find the week immediately before the loaded week.
+  // Restore pre-commit pot balances — priority order:
+  // 1. Previous week's potsAfter snapshot (most reliable — new system)
+  // 2. JSON's runPot values for the loaded week (authoritative — JSON is source of truth)
+  // 3. localStorage stored values (fallback — may be corrupted from bad recommits)
   const allWeeks=[...weeksLog].sort((a,b)=>new Date(a.recordedAt||a.date||0)-new Date(b.recordedAt||b.date||0));
   const thisIdx=allWeeks.findIndex(w=>w.id===weekId);
   const prevWk=thisIdx>0?allWeeks[thisIdx-1]:null;
+
   if(prevWk && prevWk.potsAfter && Object.keys(prevWk.potsAfter).length>0){
-    // Use previous week's potsAfter as the starting point for this week
+    // Best: use previous week's potsAfter snapshot
     const pa=prevWk.potsAfter;
     SKINS_HOLES.forEach(h=>{
       const key=`sk_${h}`;
@@ -2098,16 +2100,22 @@ async function loadCommittedWeek(){
       if(pa[key]!==undefined){ pogPots[h]={pot:parseFloat(pa[key]?.pot)||0,updatedAt:pa[key]?.updatedAt||null}; savePOGHole(h); }
     });
   } else {
-    // Fallback: use stored values from the week's skins/POG rows (old behaviour)
-    skinsSrc.forEach(r=>{
+    // Use JSON's stored values for this week — these are the pre-commit pot values
+    // saved when the week was originally committed. JSON is authoritative over localStorage
+    // which may have been corrupted by bad reload+recommit cycles.
+    const jsonSkins=(jsonWk&&(jsonWk.skins||jsonWk.skinsData))||null;
+    const jsonPog=(jsonWk&&(jsonWk.pog||jsonWk.pogData))||null;
+    const skinsPotSrc=jsonSkins||skinsSrc; // prefer JSON over localStorage
+    const pogPotSrc=jsonPog||pogSrc;
+    skinsPotSrc.forEach(r=>{
       if(!r.hole||skinsPots[r.hole]===undefined) return;
       skinsPots[r.hole]={pot:r.stored||0,updatedAt:skinsPots[r.hole]?.updatedAt||null};
-      saveSkinsHole(r.hole);
+      saveSkinsHole(r.hole); // writes corrected value back to localStorage
     });
-    pogSrc.forEach(r=>{
+    pogPotSrc.forEach(r=>{
       if(!r.hole||pogPots[r.hole]===undefined) return;
       pogPots[r.hole]={pot:r.stored||0,updatedAt:pogPots[r.hole]?.updatedAt||null};
-      savePOGHole(r.hole);
+      savePOGHole(r.hole); // writes corrected value back to localStorage
     });
   }
   refreshSkinsPotDisplayAll(); refreshPOGPotDisplayAll();
