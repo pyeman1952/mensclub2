@@ -2080,18 +2080,36 @@ async function loadCommittedWeek(){
   }
 
   recalcPools();
-  // Restore pre-commit pot carry-overs so a re-commit doesn't double the pots
-  // skinsPots[h].pot must equal the 'stored' value from when this week was first committed
-  skinsSrc.forEach(r=>{
-    if(!r.hole||skinsPots[r.hole]===undefined) return;
-    skinsPots[r.hole]={pot:r.stored||0,updatedAt:skinsPots[r.hole]?.updatedAt||null};
-    saveSkinsHole(r.hole);
-  });
-  pogSrc.forEach(r=>{
-    if(!r.hole||pogPots[r.hole]===undefined) return;
-    pogPots[r.hole]={pot:r.stored||0,updatedAt:pogPots[r.hole]?.updatedAt||null};
-    savePOGHole(r.hole);
-  });
+  // Restore pre-commit pot balances from the PREVIOUS week's potsAfter snapshot.
+  // This is the authoritative source: it's what the pots were at the end of the week before this one.
+  // Sort weeks by date and find the week immediately before the loaded week.
+  const allWeeks=[...weeksLog].sort((a,b)=>new Date(a.recordedAt||a.date||0)-new Date(b.recordedAt||b.date||0));
+  const thisIdx=allWeeks.findIndex(w=>w.id===weekId);
+  const prevWk=thisIdx>0?allWeeks[thisIdx-1]:null;
+  if(prevWk && prevWk.potsAfter && Object.keys(prevWk.potsAfter).length>0){
+    // Use previous week's potsAfter as the starting point for this week
+    const pa=prevWk.potsAfter;
+    SKINS_HOLES.forEach(h=>{
+      const key=`sk_${h}`;
+      if(pa[key]!==undefined){ skinsPots[h]={pot:parseFloat(pa[key]?.pot)||0,updatedAt:pa[key]?.updatedAt||null}; saveSkinsHole(h); }
+    });
+    POG_HOLES.forEach(h=>{
+      const key=`pg_${h}`;
+      if(pa[key]!==undefined){ pogPots[h]={pot:parseFloat(pa[key]?.pot)||0,updatedAt:pa[key]?.updatedAt||null}; savePOGHole(h); }
+    });
+  } else {
+    // Fallback: use stored values from the week's skins/POG rows (old behaviour)
+    skinsSrc.forEach(r=>{
+      if(!r.hole||skinsPots[r.hole]===undefined) return;
+      skinsPots[r.hole]={pot:r.stored||0,updatedAt:skinsPots[r.hole]?.updatedAt||null};
+      saveSkinsHole(r.hole);
+    });
+    pogSrc.forEach(r=>{
+      if(!r.hole||pogPots[r.hole]===undefined) return;
+      pogPots[r.hole]={pot:r.stored||0,updatedAt:pogPots[r.hole]?.updatedAt||null};
+      savePOGHole(r.hole);
+    });
+  }
   refreshSkinsPotDisplayAll(); refreshPOGPotDisplayAll();
   // Store saved mwList so buildWeeklySummary() can restore pref dropdowns on Refresh
   window._loadedWeekMwList=wk.mwList||(jsonWk&&jsonWk.moneyWinners)||[];
@@ -2503,7 +2521,11 @@ function confirmCommit(){
     };
   });
   // Save week (replace if overwrite) — include all fields so reload restores everything
-  const _weekRec={id:pc.weekKey,name:pc.name,date:pc.date,players:parseInt(pc.total)||0,gnPool:pc.gnPool,skinsPool:pc.skPool,pogPool:pc.pgPool,cancelled:pc.cancelled,notes:pc.notes,recordedAt:new Date().toISOString(),grossRows:pc.grossRows,flights:pc.fdata,netData:pc.netData,net:pc.netData,skinsData:pc.skinsData,pogData:pc.pogData,skillData:pc.skillData,meatData:pc.meatData,ffWinner:pc.ffWinner,ffAmount:pc.ffAmount,ffPref:pc.ffPref,rdData:pc.rdData,mwList:pc.mwList};
+  // Snapshot pots AFTER this commit — used to restore correct starting pots on any browser
+  const _potsAfter={};
+  SKINS_HOLES.forEach(h=>{ _potsAfter[`sk_${h}`]=skinsPots[h]||{pot:0}; });
+  POG_HOLES.forEach(h=>{ _potsAfter[`pg_${h}`]=pogPots[h]||{pot:0}; });
+  const _weekRec={id:pc.weekKey,name:pc.name,date:pc.date,players:parseInt(pc.total)||0,gnPool:pc.gnPool,skinsPool:pc.skPool,pogPool:pc.pgPool,cancelled:pc.cancelled,notes:pc.notes,recordedAt:new Date().toISOString(),grossRows:pc.grossRows,flights:pc.fdata,netData:pc.netData,net:pc.netData,skinsData:pc.skinsData,pogData:pc.pogData,skillData:pc.skillData,meatData:pc.meatData,ffWinner:pc.ffWinner,ffAmount:pc.ffAmount,ffPref:pc.ffPref,rdData:pc.rdData,mwList:pc.mwList,potsAfter:_potsAfter};
   if(pc.isOverwrite){
     const idx=weeksLog.findIndex(w=>w.id===pc.weekKey);
     if(idx>=0) weeksLog[idx]=_weekRec; else weeksLog.push(_weekRec);
@@ -2783,10 +2805,14 @@ async function publishToGitHub(weekKey, name, date, notes, cancelled, total,
     weeks.sort((a,b)=>new Date(b.recordedAt)-new Date(a.recordedAt));
     if(weeks.length>26) weeks.length=26;
 
-    // Build pots snapshot
+    // Build pots snapshot (current state after this commit)
     const pots = {};
     SKINS_HOLES.forEach(h=>{ pots[`sk_${h}`]=skinsPots[h]||{pot:0}; });
     POG_HOLES.forEach(h=>{ pots[`pg_${h}`]=pogPots[h]||{pot:0}; });
+
+    // Also store potsAfter inside the week record so any browser can restore
+    // the correct pot state by reading the most recent committed week
+    weekRecord.potsAfter = JSON.parse(JSON.stringify(pots));
 
     // Rebuild season from all weeks in the push (idempotent — safe to re-commit)
     const builtSeason={};
@@ -3021,17 +3047,32 @@ function syncFromGitHub(manual=false){
           Object.assign(seasonData,data.season);
           saveSeason();
         }
-        // Pots are managed locally — only sync from GitHub on explicit manual sync
-        // to avoid overwriting restored pre-commit values after a load-week
-        if(manual && data.pots && typeof data.pots==='object'){
+        // Restore pots from most recent week's potsAfter snapshot (authoritative source)
+        // This runs on page load — ensures any browser gets correct post-commit pot balances
+        // On manual sync, still use this (raw JSON is always up to date)
+        const latestWkWithPots=weeksLog.find(w=>w.potsAfter&&Object.keys(w.potsAfter).length>0);
+        if(latestWkWithPots && latestWkWithPots.potsAfter){
+          const pa=latestWkWithPots.potsAfter;
+          SKINS_HOLES.forEach(h=>{
+            const key=`sk_${h}`;
+            if(pa[key]!==undefined){ skinsPots[h]={pot:parseFloat(pa[key]?.pot)||0,updatedAt:pa[key]?.updatedAt||new Date().toISOString()}; saveSkinsHole(h); }
+          });
+          POG_HOLES.forEach(h=>{
+            const key=`pg_${h}`;
+            if(pa[key]!==undefined){ pogPots[h]={pot:parseFloat(pa[key]?.pot)||0,updatedAt:pa[key]?.updatedAt||new Date().toISOString()}; savePOGHole(h); }
+          });
+          buildOpeningBalanceTables();
+          refreshSkinsPotDisplayAll();
+          refreshPOGPotDisplayAll();
+        } else if(manual && data.pots && typeof data.pots==='object'){
+          // Fallback: use top-level pots if no week has potsAfter yet (old data)
           let potsSynced=0;
           SKINS_HOLES.forEach(h=>{
             const key=`sk_${h}`;
             if(data.pots[key]!==undefined){
               const val=parseFloat(data.pots[key]?.pot)||0;
               skinsPots[h]={pot:val,updatedAt:data.pots[key]?.updatedAt||new Date().toISOString()};
-              saveSkinsHole(h);
-              potsSynced++;
+              saveSkinsHole(h); potsSynced++;
             }
           });
           POG_HOLES.forEach(h=>{
@@ -3039,27 +3080,23 @@ function syncFromGitHub(manual=false){
             if(data.pots[key]!==undefined){
               const val=parseFloat(data.pots[key]?.pot)||0;
               pogPots[h]={pot:val,updatedAt:data.pots[key]?.updatedAt||new Date().toISOString()};
-              savePOGHole(h);
-              potsSynced++;
+              savePOGHole(h); potsSynced++;
             }
           });
-          if(potsSynced>0){
-            buildOpeningBalanceTables();
-            refreshSkinsPotDisplayAll();
-            refreshPOGPotDisplayAll();
-          }
+          if(potsSynced>0){ buildOpeningBalanceTables(); refreshSkinsPotDisplayAll(); refreshPOGPotDisplayAll(); }
+        }
+        if(manual){
           const nowStr=new Date().toLocaleTimeString('en-CA',{hour:'2-digit',minute:'2-digit'});
           const statusEl=document.getElementById('ob-sync-status');
-          if(statusEl) statusEl.textContent=`Last synced: ${nowStr} (${potsSynced} pots)`;
+          if(statusEl) statusEl.textContent=`Last synced: ${nowStr}`;
           const dbMsg=document.getElementById('db-msg');
-          if(dbMsg){ dbMsg.textContent=potsSynced>0?`Pots synced (${potsSynced} holes)`:'Synced — no pots found'; }
+          if(dbMsg) dbMsg.textContent='Synced from GitHub';
         }
         populateWeekLoadSelect();
         // Refresh season/flights if currently visible
         const activeTab=document.querySelector('.tbtn.active[data-tab]')?.dataset?.tab;
         if(activeTab==='season') renderLeaderboard(Object.entries(seasonData).map(([id,v])=>({id,...v})));
         if(activeTab==='flights') renderFlightReport();
-        if(manual){ const dbMsg2=document.getElementById('db-msg'); if(dbMsg2&&!data.pots) dbMsg2.textContent='Synced from GitHub'; }
       }catch(e){ console.warn('GitHub sync parse failed',e); }
     }).catch(e=>{ console.warn('GitHub raw fetch failed',e); });
 }
