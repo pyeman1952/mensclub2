@@ -2171,10 +2171,10 @@ async function generatePayout(previewOnly=false){
       skinsPots[h]={pot:newPot,updatedAt:new Date().toISOString(),lastWinner:(paid||guest)?winner:null};
       saveSkinsHole(h);
     } else if(!previewOnly&&isOverwrite){
-      if(paid&&!guest){
-        skinsPots[h]={pot:0,updatedAt:new Date().toISOString(),lastWinner:winner||null};
-        saveSkinsHole(h);
-      }
+      // On overwrite treat same as fresh: advance all holes so pots stay correct
+      const newPot=(paid&&!guest)?0:runPot;
+      skinsPots[h]={pot:newPot,updatedAt:new Date().toISOString(),lastWinner:(paid||guest)?winner:null};
+      saveSkinsHole(h);
     }
   }
 
@@ -2194,10 +2194,10 @@ async function generatePayout(previewOnly=false){
       pogPots[h]={pot:newPot,updatedAt:new Date().toISOString(),lastWinner:(paid||guest)?winner:null};
       savePOGHole(h);
     } else if(!previewOnly&&isOverwrite){
-      if(paid&&!guest){
-        pogPots[h]={pot:0,updatedAt:new Date().toISOString(),lastWinner:winner||null};
-        savePOGHole(h);
-      }
+      // On overwrite treat same as fresh: advance all holes so pots stay correct
+      const newPot=(paid&&!guest)?0:runPot;
+      pogPots[h]={pot:newPot,updatedAt:new Date().toISOString(),lastWinner:(paid||guest)?winner:null};
+      savePOGHole(h);
     }
   }
 
@@ -2502,13 +2502,13 @@ function confirmCommit(){
       other:(document.getElementById(`mw-other-${i}`)?.value||'').trim()
     };
   });
-  // Save week (replace if overwrite)
+  // Save week (replace if overwrite) — include all fields so reload restores everything
+  const _weekRec={id:pc.weekKey,name:pc.name,date:pc.date,players:parseInt(pc.total)||0,gnPool:pc.gnPool,skinsPool:pc.skPool,pogPool:pc.pgPool,cancelled:pc.cancelled,notes:pc.notes,recordedAt:new Date().toISOString(),grossRows:pc.grossRows,flights:pc.fdata,netData:pc.netData,net:pc.netData,skinsData:pc.skinsData,pogData:pc.pogData,skillData:pc.skillData,meatData:pc.meatData,ffWinner:pc.ffWinner,ffAmount:pc.ffAmount,ffPref:pc.ffPref,rdData:pc.rdData,mwList:pc.mwList};
   if(pc.isOverwrite){
     const idx=weeksLog.findIndex(w=>w.id===pc.weekKey);
-    const rec={id:pc.weekKey,name:pc.name,date:pc.date,players:parseInt(pc.total)||0,gnPool:pc.gnPool,skinsPool:pc.skPool,pogPool:pc.pgPool,cancelled:pc.cancelled,notes:pc.notes,recordedAt:new Date().toISOString(),flights:pc.fdata,netData:pc.netData,net:pc.netData,skinsData:pc.skinsData,pogData:pc.pogData,rdData:pc.rdData,mwList:pc.mwList};
-    if(idx>=0) weeksLog[idx]=rec; else weeksLog.push(rec);
+    if(idx>=0) weeksLog[idx]=_weekRec; else weeksLog.push(_weekRec);
   } else {
-    saveWeek({id:pc.weekKey,name:pc.name,date:pc.date,players:parseInt(pc.total)||0,gnPool:pc.gnPool,skinsPool:pc.skPool,pogPool:pc.pgPool,cancelled:pc.cancelled,notes:pc.notes,recordedAt:new Date().toISOString(),flights:pc.fdata,netData:pc.netData,net:pc.netData,skinsData:pc.skinsData,pogData:pc.pogData,rdData:pc.rdData,mwList:pc.mwList});
+    saveWeek(_weekRec);
   }
   LS.set('weeks',weeksLog);
   populateWeekLoadSelect(); // keep dropdown in sync after commit
@@ -3003,15 +3003,25 @@ function syncFromGitHub(manual=false){
       if(!j) return;
       try{
         const data=JSON.parse(atob(j.content.replace(/\n/g,'')));
-        // GitHub is source of truth — replace local entirely
-        weeksLog=data.weeks||[]; LS.set('weeks',weeksLog);
+        // Merge GitHub weeks into local — GitHub is authoritative for published records
+        // but keep any local-only weeks not yet published (don't replace entirely)
+        const ghWeeks=data.weeks||[];
+        const localWeeks=LS.get('weeks',[]);
+        const merged={};
+        // Start with local weeks
+        localWeeks.forEach(w=>{ if(w.id) merged[w.id]=w; });
+        // Overlay GitHub weeks (GitHub version wins for any shared id)
+        ghWeeks.forEach(w=>{ if(w.id) merged[w.id]=w; });
+        weeksLog=Object.values(merged).sort((a,b)=>new Date(b.recordedAt||b.date||0)-new Date(a.recordedAt||a.date||0));
+        LS.set('weeks',weeksLog);
         if(data.season && Object.keys(data.season).length){
           Object.keys(seasonData).forEach(k=>delete seasonData[k]);
           Object.assign(seasonData,data.season);
           saveSeason();
         }
-        // Sync pot balances from published JSON → Opening Balances
-        if(data.pots && typeof data.pots==='object'){
+        // Pots are managed locally — only sync from GitHub on explicit manual sync
+        // to avoid overwriting restored pre-commit values after a load-week
+        if(manual && data.pots && typeof data.pots==='object'){
           let potsSynced=0;
           SKINS_HOLES.forEach(h=>{
             const key=`sk_${h}`;
@@ -3039,17 +3049,15 @@ function syncFromGitHub(manual=false){
           const nowStr=new Date().toLocaleTimeString('en-CA',{hour:'2-digit',minute:'2-digit'});
           const statusEl=document.getElementById('ob-sync-status');
           if(statusEl) statusEl.textContent=`Last synced: ${nowStr} (${potsSynced} pots)`;
-          if(manual){
-            const dbMsg=document.getElementById('db-msg');
-            if(dbMsg){ dbMsg.textContent=potsSynced>0?`Pots synced (${potsSynced} holes)`:'Synced — no pots found'; }
-          }
+          const dbMsg=document.getElementById('db-msg');
+          if(dbMsg){ dbMsg.textContent=potsSynced>0?`Pots synced (${potsSynced} holes)`:'Synced — no pots found'; }
         }
         populateWeekLoadSelect();
         // Refresh season/flights if currently visible
         const activeTab=document.querySelector('.tbtn.active[data-tab]')?.dataset?.tab;
         if(activeTab==='season') renderLeaderboard(Object.entries(seasonData).map(([id,v])=>({id,...v})));
         if(activeTab==='flights') renderFlightReport();
-        document.getElementById('db-msg').textContent='Synced from GitHub';
+        if(manual){ const dbMsg2=document.getElementById('db-msg'); if(dbMsg2&&!data.pots) dbMsg2.textContent='Synced from GitHub'; }
       }catch(e){ console.warn('GitHub sync failed',e); }
     }).catch(()=>{});
 }
