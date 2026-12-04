@@ -262,7 +262,9 @@ table.pt tr:last-child td{border-bottom:1px solid var(--bdr);}
 <!-- Sidebar -->
 <nav class="sidebar">
   <div class="nav-sec">Entry</div>
-  <button class="tbtn active" data-tab="setup" title="Enter player count, skins/POG buy-ins, and gross/net winners for the week.">Weekly Setup</button>
+  <button class="tbtn active" data-tab="setup" title="All-net format: 3 flights net, skins, POG.">Weekly Setup (All-Net)</button>
+  <button class="tbtn" data-tab="grossnet" title="4-flight gross + open net format used in summer.">Gross + Net Entry</button>
+  <button class="tbtn" data-tab="scramble" title="Team scramble format with optional skins/POG.">Scramble Entry</button>
   <button class="tbtn" id="btn-commit" title="Preview the full payout sheet, then confirm to publish results to the public page. Safe to re-run — will not double the leaderboard.">Preview &amp; Commit</button>
   <hr class="sdiv">
   <div class="nav-sec">Admin</div>
@@ -614,6 +616,152 @@ table.pt tr:last-child td{border-bottom:1px solid var(--bdr);}
       </div>
     </div>
 
+  </div>
+</div>
+
+<!-- ══ GROSS+NET ENTRY ════════════════════════════════════════════ -->
+<div id="panel-grossnet" class="panel hidden">
+  <div class="card s2" style="margin-bottom:14px;">
+    <h2>4-Flight Gross + Open Net Entry</h2>
+    <p style="font-size:12px;color:var(--mut);margin-bottom:14px;">For weeks using 4 flights of gross and an overall open net. Enter results then use Preview &amp; Commit to publish.</p>
+    <div class="g2" style="margin-bottom:12px;">
+      <div>
+        <label class="lbl">Week Date</label>
+        <input type="date" id="gn-date" class="ti" onchange="validateSunday(this)">
+      </div>
+      <div>
+        <label class="lbl">Week Name / Notes</label>
+        <input type="text" id="gn-name" class="ti" placeholder="e.g. Week 3 — Regular Golf">
+      </div>
+    </div>
+    <div class="g2" style="margin-bottom:12px;">
+      <div>
+        <label class="lbl">Players</label>
+        <input type="number" id="gn-players" class="ti" min="1" placeholder="e.g. 36">
+      </div>
+      <div>
+        <label class="lbl">Buy-in per player ($)</label>
+        <input type="number" id="gn-buyin" class="ti" min="0" step="0.01" placeholder="e.g. 10">
+      </div>
+    </div>
+    <div class="g2" style="margin-bottom:12px;">
+      <div>
+        <label class="lbl">Skins pool ($)</label>
+        <input type="number" id="gn-skins" class="ti" min="0" step="0.01" placeholder="e.g. 5">
+      </div>
+      <div>
+        <label class="lbl">POG pool ($)</label>
+        <input type="number" id="gn-pog" class="ti" min="0" step="0.01" placeholder="e.g. 5">
+      </div>
+    </div>
+  </div>
+
+  <!-- Gross winners by flight -->
+  <div class="card s2" style="margin-bottom:14px;">
+    <h2>Gross Winners — by Flight</h2>
+    <p style="font-size:11px;color:var(--mut);margin-bottom:10px;">Flight A = 0–5 hcp &nbsp;·&nbsp; B = 6–11 &nbsp;·&nbsp; C = 12–17 &nbsp;·&nbsp; D = 18+</p>
+    <div id="gn-gross-flights">
+      <!-- Rendered by buildGNGrossTable() -->
+    </div>
+  </div>
+
+  <!-- Net winners -->
+  <div class="card s2" style="margin-bottom:14px;">
+    <h2>Open Net Winners</h2>
+    <div id="gn-net-rows">
+      <!-- Rendered by buildGNNetRows() -->
+    </div>
+    <button class="sbtn sbtn-sm" onclick="gnAddNet()" style="margin-top:8px;">+ Add Row</button>
+  </div>
+
+  <!-- Skill / Draw -->
+  <div class="card s2" style="margin-bottom:14px;">
+    <h2>Skill &amp; Draw Prizes</h2>
+    <div id="gn-skill-rows"></div>
+    <button class="sbtn sbtn-sm" onclick="gnAddSkill()" style="margin-top:8px;">+ Add Skill Prize</button>
+  </div>
+
+  <div style="display:flex;gap:10px;margin-bottom:20px;">
+    <button class="sbtn sbtn-gold" onclick="gnPreviewCommit()">Preview &amp; Commit</button>
+    <button class="sbtn" onclick="gnClear()">Clear Form</button>
+  </div>
+</div>
+
+<!-- ══ SCRAMBLE ENTRY ══════════════════════════════════════════════ -->
+<div id="panel-scramble" class="panel hidden">
+  <div class="card s2" style="margin-bottom:14px;">
+    <h2>Scramble Entry</h2>
+    <p style="font-size:12px;color:var(--mut);margin-bottom:14px;">Team scramble — earnings split equally to all team members. Add teams, then optionally enter skins and/or POG results.</p>
+    <div class="g2" style="margin-bottom:12px;">
+      <div>
+        <label class="lbl">Event Date</label>
+        <input type="date" id="sc-date" class="ti" onchange="validateSunday(this)">
+      </div>
+      <div>
+        <label class="lbl">Event Name</label>
+        <input type="text" id="sc-name" class="ti" placeholder="e.g. Boxing Day Scramble">
+      </div>
+    </div>
+    <div class="g2" style="margin-bottom:12px;">
+      <div>
+        <label class="lbl">Buy-in per player ($)</label>
+        <input type="number" id="sc-buyin" class="ti" min="0" step="0.01" placeholder="e.g. 10">
+      </div>
+      <div style="display:flex;gap:16px;align-items:center;padding-top:22px;">
+        <label style="font-size:13px;display:flex;align-items:center;gap:6px;cursor:pointer;">
+          <input type="checkbox" id="sc-use-skins" onchange="scTogglePots()"> Skins pot
+        </label>
+        <label style="font-size:13px;display:flex;align-items:center;gap:6px;cursor:pointer;">
+          <input type="checkbox" id="sc-use-pog" onchange="scTogglePots()"> POG pot
+        </label>
+      </div>
+    </div>
+    <div id="sc-pot-row" class="g2" style="margin-bottom:12px;display:none;">
+      <div id="sc-skins-wrap" style="display:none;">
+        <label class="lbl">Skins pool ($)</label>
+        <input type="number" id="sc-skins" class="ti" min="0" step="0.01" placeholder="e.g. 5">
+      </div>
+      <div id="sc-pog-wrap" style="display:none;">
+        <label class="lbl">POG pool ($)</label>
+        <input type="number" id="sc-pog" class="ti" min="0" step="0.01" placeholder="e.g. 5">
+      </div>
+    </div>
+  </div>
+
+  <!-- Teams -->
+  <div class="card s2" style="margin-bottom:14px;">
+    <h2>Teams</h2>
+    <p style="font-size:11px;color:var(--mut);margin-bottom:10px;">Enter team score and prize. Players (4 or 5) are listed per team — prize is split equally.</p>
+    <div id="sc-teams">
+      <!-- Rendered by scBuildTeams() -->
+    </div>
+    <button class="sbtn sbtn-sm" onclick="scAddTeam()" style="margin-top:8px;">+ Add Team</button>
+  </div>
+
+  <!-- Skins (optional) -->
+  <div id="sc-skins-section" class="card s2" style="margin-bottom:14px;display:none;">
+    <h2>Skins Results</h2>
+    <div id="sc-skins-rows"></div>
+    <button class="sbtn sbtn-sm" onclick="scAddSkin()" style="margin-top:8px;">+ Add Skin</button>
+  </div>
+
+  <!-- POG (optional) -->
+  <div id="sc-pog-section" class="card s2" style="margin-bottom:14px;display:none;">
+    <h2>POG Results</h2>
+    <div id="sc-pog-rows"></div>
+    <button class="sbtn sbtn-sm" onclick="scAddPog()" style="margin-top:8px;">+ Add POG winner</button>
+  </div>
+
+  <!-- Skill / Draw -->
+  <div class="card s2" style="margin-bottom:14px;">
+    <h2>Skill &amp; Draw Prizes</h2>
+    <div id="sc-skill-rows"></div>
+    <button class="sbtn sbtn-sm" onclick="scAddSkill()" style="margin-top:8px;">+ Add Skill Prize</button>
+  </div>
+
+  <div style="display:flex;gap:10px;margin-bottom:20px;">
+    <button class="sbtn sbtn-gold" onclick="scPreviewCommit()">Preview &amp; Commit</button>
+    <button class="sbtn" onclick="scClear()">Clear Form</button>
   </div>
 </div>
 
@@ -1245,7 +1393,7 @@ function refreshHistPanel(){
 // ── Tab switching ─────────────────────────────────────────────────────────────
 function showTab(tab){
   if(tab==='change-pin'){showPinModal();return;}
-  ['setup','payout','season','pots','balances','flights'].forEach(t=>{
+  ['setup','payout','season','pots','balances','flights','grossnet','scramble'].forEach(t=>{
     document.getElementById(`panel-${t}`).classList.toggle('hidden',t!==tab);
   });
   document.querySelectorAll('.tbtn[data-tab]').forEach(b=>{
@@ -1254,6 +1402,8 @@ function showTab(tab){
   if(tab==='pots') refreshHistPanel();
   if(tab==='season') renderLeaderboard(Object.entries(seasonData).map(([id,v])=>({id,...v})));
   if(tab==='flights') renderFlightReport();
+  if(tab==='grossnet') gnInit();
+  if(tab==='scramble') scInit();
   if(tab==='balances'){
     buildOpeningBalanceTables();
     const t=getGHToken();
@@ -4075,6 +4225,456 @@ function init(){
   syncFromGitHub(); // pull latest weeks + season from GitHub in background
 }
 if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',init);}else{init();}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// GROSS + NET ENTRY
+// ══════════════════════════════════════════════════════════════════════════════
+const GN_FLIGHTS = ['A','B','C','D'];
+const GN_FLIGHT_LABELS = {A:'Flight A (0–5 hcp)',B:'Flight B (6–11)',C:'Flight C (12–17)',D:'Flight D (18+)'};
+let gnGrossRows = {A:[],B:[],C:[],D:[]};
+let gnNetRows = [];
+let gnSkillRows = [];
+let gnInited = false;
+
+function gnInit(){
+  if(gnInited) return;
+  gnInited = true;
+  gnBuildGrossTable();
+  gnBuildNetRows();
+  gnBuildSkillRows();
+}
+
+function gnBuildGrossTable(){
+  const wrap = document.getElementById('gn-gross-flights');
+  if(!wrap) return;
+  let html = '';
+  GN_FLIGHTS.forEach(f=>{
+    html += `<div style="margin-bottom:14px;">
+      <div style="font-weight:600;font-size:13px;color:var(--gd);margin-bottom:6px;">${GN_FLIGHT_LABELS[f]}</div>
+      <table style="width:100%;border-collapse:collapse;font-size:13px;">
+        <thead><tr>
+          <th style="text-align:left;padding:4px 6px;font-size:11px;color:var(--mut);">Place</th>
+          <th style="text-align:left;padding:4px 6px;font-size:11px;color:var(--mut);">Player Name</th>
+          <th style="text-align:left;padding:4px 6px;font-size:11px;color:var(--mut);">Gross Score</th>
+          <th style="text-align:left;padding:4px 6px;font-size:11px;color:var(--mut);">Prize ($)</th>
+          <th style="padding:4px 6px;"></th>
+        </tr></thead>
+        <tbody id="gn-gross-${f}"></tbody>
+      </table>
+      <button class="sbtn sbtn-sm" onclick="gnAddGross('${f}')" style="margin-top:6px;">+ Add Row</button>
+    </div>`;
+  });
+  wrap.innerHTML = html;
+  GN_FLIGHTS.forEach(f=>{ gnAddGross(f); gnAddGross(f); }); // start with 2 rows each
+}
+
+function gnAddGross(f){
+  const tbody = document.getElementById(`gn-gross-${f}`);
+  if(!tbody) return;
+  const idx = tbody.rows.length + 1;
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td style="padding:3px 6px;"><input type="number" min="1" value="${idx}" style="width:48px;" class="ti" placeholder="#"></td>
+    <td style="padding:3px 6px;"><input type="text" class="ti" placeholder="Last, First" style="min-width:140px;"></td>
+    <td style="padding:3px 6px;"><input type="number" class="ti" placeholder="e.g. 74" style="width:72px;"></td>
+    <td style="padding:3px 6px;"><input type="number" class="ti" placeholder="0.00" step="0.01" style="width:72px;"></td>
+    <td style="padding:3px 6px;"><button class="sbtn sbtn-sm" style="padding:2px 8px;" onclick="this.closest('tr').remove()">✕</button></td>`;
+  tbody.appendChild(tr);
+}
+
+function gnBuildNetRows(){
+  const wrap = document.getElementById('gn-net-rows');
+  if(!wrap) return;
+  wrap.innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:13px;">
+    <thead><tr>
+      <th style="text-align:left;padding:4px 6px;font-size:11px;color:var(--mut);">Place</th>
+      <th style="text-align:left;padding:4px 6px;font-size:11px;color:var(--mut);">Player Name</th>
+      <th style="text-align:left;padding:4px 6px;font-size:11px;color:var(--mut);">Net Score</th>
+      <th style="text-align:left;padding:4px 6px;font-size:11px;color:var(--mut);">Flight</th>
+      <th style="text-align:left;padding:4px 6px;font-size:11px;color:var(--mut);">Prize ($)</th>
+      <th style="padding:4px 6px;"></th>
+    </tr></thead>
+    <tbody id="gn-net-tbody"></tbody>
+  </table>`;
+  for(let i=0;i<5;i++) gnAddNet();
+}
+
+function gnAddNet(){
+  const tbody = document.getElementById('gn-net-tbody');
+  if(!tbody) return;
+  const idx = tbody.rows.length + 1;
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td style="padding:3px 6px;"><input type="number" min="1" value="${idx}" style="width:48px;" class="ti" placeholder="#"></td>
+    <td style="padding:3px 6px;"><input type="text" class="ti" placeholder="Last, First" style="min-width:140px;"></td>
+    <td style="padding:3px 6px;"><input type="number" class="ti" placeholder="e.g. 67" style="width:72px;"></td>
+    <td style="padding:3px 6px;"><select class="ti" style="width:72px;"><option value="">—</option>${GN_FLIGHTS.map(f=>`<option value="${f}">${f}</option>`).join('')}</select></td>
+    <td style="padding:3px 6px;"><input type="number" class="ti" placeholder="0.00" step="0.01" style="width:72px;"></td>
+    <td style="padding:3px 6px;"><button class="sbtn sbtn-sm" style="padding:2px 8px;" onclick="this.closest('tr').remove()">✕</button></td>`;
+  tbody.appendChild(tr);
+}
+
+function gnBuildSkillRows(){
+  const wrap = document.getElementById('gn-skill-rows');
+  if(!wrap) return;
+  wrap.innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:13px;">
+    <thead><tr>
+      <th style="text-align:left;padding:4px 6px;font-size:11px;color:var(--mut);">Contest</th>
+      <th style="text-align:left;padding:4px 6px;font-size:11px;color:var(--mut);">Winner</th>
+      <th style="text-align:left;padding:4px 6px;font-size:11px;color:var(--mut);">Prize ($)</th>
+      <th style="padding:4px 6px;"></th>
+    </tr></thead>
+    <tbody id="gn-skill-tbody"></tbody>
+  </table>`;
+}
+
+function gnAddSkill(){
+  const tbody = document.getElementById('gn-skill-tbody');
+  if(!tbody) return;
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td style="padding:3px 6px;"><input type="text" class="ti" placeholder="e.g. Closest to Pin" style="min-width:140px;"></td>
+    <td style="padding:3px 6px;"><input type="text" class="ti" placeholder="Last, First" style="min-width:140px;"></td>
+    <td style="padding:3px 6px;"><input type="number" class="ti" placeholder="0.00" step="0.01" style="width:72px;"></td>
+    <td style="padding:3px 6px;"><button class="sbtn sbtn-sm" style="padding:2px 8px;" onclick="this.closest('tr').remove()">✕</button></td>`;
+  tbody.appendChild(tr);
+}
+
+function gnCollect(){
+  const date = document.getElementById('gn-date').value;
+  const name = document.getElementById('gn-name').value.trim() || 'Regular Golf';
+  const players = parseInt(document.getElementById('gn-players').value)||0;
+  const buyin = parseFloat(document.getElementById('gn-buyin').value)||0;
+  const skPool = parseFloat(document.getElementById('gn-skins').value)||0;
+  const pgPool = parseFloat(document.getElementById('gn-pog').value)||0;
+  const gnPool = players * buyin;
+
+  const grossRows = [];
+  GN_FLIGHTS.forEach(f=>{
+    const tbody = document.getElementById(`gn-gross-${f}`);
+    if(!tbody) return;
+    Array.from(tbody.rows).forEach(tr=>{
+      const cells = tr.querySelectorAll('input,select');
+      const place = parseInt(cells[0].value)||null;
+      const pname = cells[1].value.trim();
+      const gross = cells[2].value.trim();
+      const prize = parseFloat(cells[3].value)||0;
+      if(pname) grossRows.push({place,pname,gross,score:'',hcp:'',cb:false,prize:prize.toFixed(2),flt:f});
+    });
+  });
+
+  const netRows = [];
+  const netTbody = document.getElementById('gn-net-tbody');
+  if(netTbody) Array.from(netTbody.rows).forEach(tr=>{
+    const cells = tr.querySelectorAll('input,select');
+    const place = parseInt(cells[0].value)||null;
+    const pname = cells[1].value.trim();
+    const score = cells[2].value.trim();
+    const flt   = cells[3].value;
+    const prize = parseFloat(cells[4].value)||0;
+    if(pname) netRows.push({place,pname,gross:'',score,hcp:'',cb:false,prize:prize.toFixed(2),flt});
+  });
+
+  const skillList = [];
+  const skillTbody = document.getElementById('gn-skill-tbody');
+  if(skillTbody) Array.from(skillTbody.rows).forEach(tr=>{
+    const cells = tr.querySelectorAll('input');
+    const contest = cells[0].value.trim();
+    const winner  = cells[1].value.trim();
+    const prize   = parseFloat(cells[2].value)||0;
+    if(winner) skillList.push({contest,winner,prize:prize.toFixed(2)});
+  });
+
+  // Build moneyWinners
+  const mwMap = {};
+  const addMW = (name,cat,amt,flt)=>{
+    if(!name||!amt) return;
+    const k = mwKey(name)||name;
+    if(!mwMap[k]) mwMap[k]={name:k,gross:0,net:0,skins:0,pog:0,skill:0,draw:0,total:0,flt:flt||''};
+    mwMap[k][cat]+= parseFloat(amt)||0;
+    mwMap[k].total+= parseFloat(amt)||0;
+    if(flt && !mwMap[k].flt) mwMap[k].flt=flt;
+  };
+  grossRows.forEach(r=>addMW(r.pname,'gross',r.prize,r.flt));
+  netRows.forEach(r=>addMW(r.pname,'net',r.prize,r.flt));
+  skillList.forEach(r=>addMW(r.winner,'skill',r.prize,''));
+  const moneyWinners = Object.values(mwMap).filter(m=>m.total>0);
+
+  const id = date ? date.replace(/-/g,'_') : `gn_${Date.now()}`;
+  return {
+    id, name, date: formatDateDisplay(date),
+    players, gnPool, skinsPool:skPool, pogPool:pgPool,
+    grossRows, net:netRows, skill:skillList, moneyWinners,
+    skins:[], pog:[], // skins/POG entered separately via balances tab
+    flights:{A:[],B:[],C:[],D:[]}, // grossRows used directly
+    cancelled:false, notes:''
+  };
+}
+
+function gnPreviewCommit(){
+  if(!document.getElementById('gn-date').value){ alert('Please select a date.'); return; }
+  const wk = gnCollect();
+  if(!confirm(`Ready to commit:\n• ${wk.grossRows.length} gross rows\n• ${wk.net.length} net rows\n• ${wk.moneyWinners.length} money winners\n\nThis will save the week and publish to GitHub. Continue?`)) return;
+  saveWeek(wk);
+  // Update season
+  wk.moneyWinners.forEach(mw=>{
+    const k=mwKey(mw.name)||mw.name;
+    if(!seasonData[k]) seasonData[k]={gross:0,net:0,skins:0,pog:0,skill:0,draw:0,total:0,weeks:0};
+    const s=seasonData[k];
+    s.gross+=(parseFloat(mw.gross)||0); s.net+=(parseFloat(mw.net)||0);
+    s.skins+=(parseFloat(mw.skins)||0); s.pog+=(parseFloat(mw.pog)||0);
+    s.skill+=(parseFloat(mw.skill)||0); s.draw+=(parseFloat(mw.draw)||0);
+    s.total+=(parseFloat(mw.total)||0); s.weeks+=1;
+  });
+  saveSeason();
+  publishToGitHub();
+  alert('Week saved and published!');
+}
+
+function gnClear(){
+  if(!confirm('Clear all gross+net entries?')) return;
+  gnInited = false;
+  document.getElementById('gn-date').value='';
+  document.getElementById('gn-name').value='';
+  document.getElementById('gn-players').value='';
+  document.getElementById('gn-buyin').value='';
+  document.getElementById('gn-skins').value='';
+  document.getElementById('gn-pog').value='';
+  gnInit();
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// SCRAMBLE ENTRY
+// ══════════════════════════════════════════════════════════════════════════════
+let scInited = false;
+let scTeamCount = 0;
+
+function scInit(){
+  if(scInited) return;
+  scInited = true;
+  scTeamCount = 0;
+  scAddTeam(); scAddTeam(); scAddTeam(); // start with 3 teams
+  scBuildSkillRows();
+}
+
+function scTogglePots(){
+  const useSkins = document.getElementById('sc-use-skins').checked;
+  const usePog   = document.getElementById('sc-use-pog').checked;
+  const potRow   = document.getElementById('sc-pot-row');
+  const skWrap   = document.getElementById('sc-skins-wrap');
+  const pgWrap   = document.getElementById('sc-pog-wrap');
+  const skSec    = document.getElementById('sc-skins-section');
+  const pgSec    = document.getElementById('sc-pog-section');
+  potRow.style.display  = (useSkins||usePog) ? '' : 'none';
+  skWrap.style.display  = useSkins ? '' : 'none';
+  pgWrap.style.display  = usePog   ? '' : 'none';
+  skSec.style.display   = useSkins ? '' : 'none';
+  pgSec.style.display   = usePog   ? '' : 'none';
+}
+
+function scAddTeam(){
+  scTeamCount++;
+  const wrap = document.getElementById('sc-teams');
+  if(!wrap) return;
+  const div = document.createElement('div');
+  div.id = `sc-team-${scTeamCount}`;
+  div.style.cssText = 'border:1px solid var(--bdr);border-radius:6px;padding:12px;margin-bottom:10px;background:var(--wh);';
+  div.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <strong style="font-size:13px;color:var(--gd);">Team ${scTeamCount}</strong>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <label style="font-size:12px;">Score: <input type="number" class="ti sc-score" placeholder="e.g. 58" style="width:70px;"></label>
+        <label style="font-size:12px;">Place: <input type="number" class="ti sc-place" min="1" placeholder="#" style="width:50px;"></label>
+        <label style="font-size:12px;">Prize ($): <input type="number" class="ti sc-prize" placeholder="0.00" step="0.01" style="width:72px;"></label>
+        <button class="sbtn sbtn-sm" style="padding:2px 8px;" onclick="document.getElementById('sc-team-${scTeamCount}').remove()">✕</button>
+      </div>
+    </div>
+    <div style="font-size:11px;color:var(--mut);margin-bottom:6px;">Players (one per line or comma-separated):</div>
+    <textarea class="ti sc-players" rows="2" style="width:100%;font-size:12px;" placeholder="Follis, Craig&#10;Koster, Greg&#10;Haigh, Iain&#10;Murray, Scott"></textarea>`;
+  wrap.appendChild(div);
+}
+
+function scAddSkin(){
+  const tbody = document.getElementById('sc-skins-rows');
+  if(!tbody) return;
+  const div = document.createElement('div');
+  div.style.cssText='display:flex;gap:8px;margin-bottom:6px;align-items:center;';
+  div.innerHTML=`<input type="number" class="ti" placeholder="Hole" style="width:60px;" min="1" max="18">
+    <input type="text" class="ti" placeholder="Winner name" style="flex:1;">
+    <input type="text" class="ti" placeholder="Score" style="width:70px;">
+    <input type="number" class="ti" placeholder="Payout $" step="0.01" style="width:80px;">
+    <button class="sbtn sbtn-sm" style="padding:2px 8px;" onclick="this.parentNode.remove()">✕</button>`;
+  tbody.appendChild(div);
+}
+
+function scAddPog(){
+  const wrap = document.getElementById('sc-pog-rows');
+  if(!wrap) return;
+  const div = document.createElement('div');
+  div.style.cssText='display:flex;gap:8px;margin-bottom:6px;align-items:center;';
+  div.innerHTML=`<input type="number" class="ti" placeholder="Hole" style="width:60px;" min="1" max="18">
+    <input type="text" class="ti" placeholder="Winner name" style="flex:1;">
+    <input type="text" class="ti" placeholder="Score" style="width:70px;">
+    <input type="number" class="ti" placeholder="Payout $" step="0.01" style="width:80px;">
+    <button class="sbtn sbtn-sm" style="padding:2px 8px;" onclick="this.parentNode.remove()">✕</button>`;
+  wrap.appendChild(div);
+}
+
+function scBuildSkillRows(){
+  const wrap = document.getElementById('sc-skill-rows');
+  if(!wrap) return;
+  wrap.innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:13px;">
+    <thead><tr>
+      <th style="text-align:left;padding:4px 6px;font-size:11px;color:var(--mut);">Contest</th>
+      <th style="text-align:left;padding:4px 6px;font-size:11px;color:var(--mut);">Winner</th>
+      <th style="text-align:left;padding:4px 6px;font-size:11px;color:var(--mut);">Prize ($)</th>
+      <th style="padding:4px 6px;"></th>
+    </tr></thead>
+    <tbody id="sc-skill-tbody"></tbody>
+  </table>`;
+}
+
+function scAddSkill(){
+  const tbody = document.getElementById('sc-skill-tbody');
+  if(!tbody) return;
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td style="padding:3px 6px;"><input type="text" class="ti" placeholder="e.g. Closest to Pin" style="min-width:140px;"></td>
+    <td style="padding:3px 6px;"><input type="text" class="ti" placeholder="Last, First" style="min-width:140px;"></td>
+    <td style="padding:3px 6px;"><input type="number" class="ti" placeholder="0.00" step="0.01" style="width:72px;"></td>
+    <td style="padding:3px 6px;"><button class="sbtn sbtn-sm" style="padding:2px 8px;" onclick="this.closest('tr').remove()">✕</button></td>`;
+  tbody.appendChild(tr);
+}
+
+function scCollect(){
+  const date   = document.getElementById('sc-date').value;
+  const name   = document.getElementById('sc-name').value.trim() || 'Scramble';
+  const buyin  = parseFloat(document.getElementById('sc-buyin').value)||0;
+  const useSkins = document.getElementById('sc-use-skins').checked;
+  const usePog   = document.getElementById('sc-use-pog').checked;
+  const skPool = useSkins ? (parseFloat(document.getElementById('sc-skins').value)||0) : 0;
+  const pgPool = usePog   ? (parseFloat(document.getElementById('sc-pog').value)||0) : 0;
+
+  // Collect teams
+  const teams = [];
+  let totalPlayers = 0;
+  document.querySelectorAll('#sc-teams > div[id^="sc-team-"]').forEach(teamDiv=>{
+    const score  = teamDiv.querySelector('.sc-score')?.value.trim();
+    const place  = parseInt(teamDiv.querySelector('.sc-place')?.value)||null;
+    const prize  = parseFloat(teamDiv.querySelector('.sc-prize')?.value)||0;
+    const rawPlayers = teamDiv.querySelector('.sc-players')?.value||'';
+    const players = rawPlayers.split(/[\n,]+/).map(p=>p.trim()).filter(Boolean);
+    if(players.length) { teams.push({score,place,prize,players}); totalPlayers+=players.length; }
+  });
+
+  // Build moneyWinners — split prize equally among team members
+  const mwMap = {};
+  const addMW = (name,cat,amt)=>{
+    if(!name||!amt) return;
+    const k = mwKey(name)||name;
+    if(!mwMap[k]) mwMap[k]={name:k,gross:0,net:0,skins:0,pog:0,skill:0,draw:0,total:0};
+    mwMap[k][cat]+= parseFloat(amt)||0;
+    mwMap[k].total+= parseFloat(amt)||0;
+  };
+  teams.forEach(t=>{
+    if(!t.prize||!t.players.length) return;
+    const share = (t.prize / t.players.length);
+    t.players.forEach(p=>addMW(p,'net', share));
+  });
+
+  // Skins
+  const skinsRows = [];
+  if(useSkins){
+    document.querySelectorAll('#sc-skins-rows > div').forEach(row=>{
+      const inputs = row.querySelectorAll('input');
+      const hole   = parseInt(inputs[0]?.value)||null;
+      const winner = inputs[1]?.value.trim();
+      const score  = inputs[2]?.value.trim();
+      const payout = parseFloat(inputs[3]?.value)||0;
+      if(hole&&winner) { skinsRows.push({hole,winner,score,payout,paid:true}); addMW(winner,'skins',payout); }
+    });
+  }
+
+  // POG
+  const pogRows = [];
+  if(usePog){
+    document.querySelectorAll('#sc-pog-rows > div').forEach(row=>{
+      const inputs = row.querySelectorAll('input');
+      const hole   = parseInt(inputs[0]?.value)||null;
+      const winner = inputs[1]?.value.trim();
+      const score  = inputs[2]?.value.trim();
+      const payout = parseFloat(inputs[3]?.value)||0;
+      if(hole&&winner) { pogRows.push({hole,winner,score,payout,paid:true}); addMW(winner,'pog',payout); }
+    });
+  }
+
+  // Skill
+  const skillList = [];
+  const skillTbody = document.getElementById('sc-skill-tbody');
+  if(skillTbody) Array.from(skillTbody.rows).forEach(tr=>{
+    const cells = tr.querySelectorAll('input');
+    const contest = cells[0].value.trim();
+    const winner  = cells[1].value.trim();
+    const prize   = parseFloat(cells[2].value)||0;
+    if(winner) { skillList.push({contest,winner,prize:prize.toFixed(2)}); addMW(winner,'skill',prize); }
+  });
+
+  const moneyWinners = Object.values(mwMap).filter(m=>m.total>0);
+  const id = date ? date.replace(/-/g,'_') : `sc_${Date.now()}`;
+
+  // Build net-style rows from teams (place 1 = winning team)
+  const netRows = [];
+  teams.forEach(t=>{
+    t.players.forEach(p=>{
+      const share = t.players.length ? (t.prize/t.players.length) : 0;
+      netRows.push({place:t.place,pname:p,score:t.score||'',gross:'',hcp:'',cb:false,prize:share.toFixed(2),flt:''});
+    });
+  });
+
+  return {
+    id, name, date:formatDateDisplay(date),
+    players:totalPlayers, gnPool:totalPlayers*buyin, skinsPool:skPool, pogPool:pgPool,
+    grossRows:[], net:netRows, skins:skinsRows, pog:pogRows, skill:skillList,
+    moneyWinners, flights:{A:[],B:[],C:[]},
+    cancelled:false, notes:'scramble',
+    teams: teams.map(t=>({place:t.place,score:t.score,prize:t.prize.toFixed(2),players:t.players}))
+  };
+}
+
+function scPreviewCommit(){
+  if(!document.getElementById('sc-date').value){ alert('Please select a date.'); return; }
+  const wk = scCollect();
+  const teamCount = document.querySelectorAll('#sc-teams > div[id^="sc-team-"]').length;
+  if(!confirm(`Ready to commit:\n• ${teamCount} teams / ${wk.players} players\n• ${wk.moneyWinners.length} money winners\n\nThis will save and publish to GitHub. Continue?`)) return;
+  saveWeek(wk);
+  wk.moneyWinners.forEach(mw=>{
+    const k=mwKey(mw.name)||mw.name;
+    if(!seasonData[k]) seasonData[k]={gross:0,net:0,skins:0,pog:0,skill:0,draw:0,total:0,weeks:0};
+    const s=seasonData[k];
+    s.gross+=(parseFloat(mw.gross)||0); s.net+=(parseFloat(mw.net)||0);
+    s.skins+=(parseFloat(mw.skins)||0); s.pog+=(parseFloat(mw.pog)||0);
+    s.skill+=(parseFloat(mw.skill)||0); s.draw+=(parseFloat(mw.draw)||0);
+    s.total+=(parseFloat(mw.total)||0); s.weeks+=1;
+  });
+  saveSeason();
+  publishToGitHub();
+  alert('Scramble saved and published!');
+}
+
+function scClear(){
+  if(!confirm('Clear all scramble entries?')) return;
+  scInited = false;
+  document.getElementById('sc-date').value='';
+  document.getElementById('sc-name').value='';
+  document.getElementById('sc-buyin').value='';
+  document.getElementById('sc-use-skins').checked=false;
+  document.getElementById('sc-use-pog').checked=false;
+  document.getElementById('sc-teams').innerHTML='';
+  document.getElementById('sc-skins-rows').innerHTML='';
+  document.getElementById('sc-pog-rows').innerHTML='';
+  scTogglePots();
+  scInit();
+}
 </script>
 </body>
 </html>
