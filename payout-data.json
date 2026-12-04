@@ -7120,7 +7120,7 @@
         {
           "hole": 10,
           "winner": "Alberti, Silvio",
-          "runPot": 50,
+          "runPot": 120,
           "payout": 50,
           "stored": 0,
           "weekly": 50,
@@ -7142,7 +7142,7 @@
         {
           "hole": 17,
           "winner": "Lychak, Dennis",
-          "runPot": 50,
+          "runPot": 365,
           "payout": 50,
           "stored": 0,
           "weekly": 50,
