@@ -509,8 +509,43 @@ function renderWeek(w){
 
 // ── Leaderboard ───────────────────────────────────────────────────────────────
 function renderLeaderboard(q=''){
-  const rows = Object.entries(appData.season||{})
-    .map(([id,v])=>({id,...v}))
+  // Build leaderboard by aggregating moneyWinners across all committed weeks
+  // This ensures all weeks are reflected even if the season snapshot is stale
+  const aggregated={};
+  (appData.weeks||[]).filter(w=>!w.cancelled).forEach(wk=>{
+    (wk.moneyWinners||[]).forEach(mw=>{
+      const key=normKey(mw.name||'');
+      if(!key) return;
+      if(!aggregated[key]){
+        aggregated[key]={name:mw.name,gross:0,net:0,skins:0,pog:0,skill:0,draw:0,total:0,weeks:0};
+      }
+      const a=aggregated[key];
+      a.gross+=(parseFloat(mw.gross)||0);
+      a.net+=(parseFloat(mw.net)||0);
+      a.skins+=(parseFloat(mw.skins)||0);
+      a.pog+=(parseFloat(mw.pog)||0);
+      a.skill+=(parseFloat(mw.skill)||0);
+      a.draw+=(parseFloat(mw.draw)||0);
+      a.total+=(parseFloat(mw.total)||0);
+      a.weeks+=(parseFloat(mw.weeks)||1);
+    });
+  });
+  // Also fold in draw winnings from season object (draw prizes not always in moneyWinners)
+  Object.entries(appData.season||{}).forEach(([rawName,sv])=>{
+    const key=normKey(rawName);
+    if(!key) return;
+    const draw=parseFloat(sv.draw)||0;
+    if(draw>0){
+      if(!aggregated[key]) aggregated[key]={name:rawName,gross:0,net:0,skins:0,pog:0,skill:0,draw:0,total:0,weeks:0};
+      // Only add draw if not already counted
+      if(!aggregated[key].draw){
+        aggregated[key].draw+=draw;
+        aggregated[key].total+=draw;
+      }
+    }
+  });
+  const rows = Object.values(aggregated)
+    .filter(r=>r.total>0)
     .filter(r=>!q||(r.name||'').toLowerCase().includes(q.toLowerCase()))
     .sort((a,b)=>(b.total||0)-(a.total||0));
   const fmt=n=>'$'+Number(n||0).toFixed(2);
@@ -928,12 +963,14 @@ function buildPlayerIndex(){
       const p=getP(r.pname); if(!p) return;
       const wr=getWk(p,wkId,wkDate,wkName,r.flt);
       wr.flt=r.flt||wr.flt;
+      // gross score may be in r.gross (grossRows format) or r.score (net rows format)
+      const gScore = r.gross!=null && r.gross!=='' ? r.gross : (r.score!=null && r.score!=='' ? r.score : null);
       if(r.place!=null && (!wr.grossPlace || r.place<wr.grossPlace)){
         wr.grossPlace=r.place;
-        wr.grossScore=r.score!=null?r.score:wr.grossScore;
+        if(gScore!=null) wr.grossScore=gScore;
         if(parseFloat(r.prize)) wr.grossPrize=parseFloat(r.prize);
-      } else if(wr.grossScore==null && r.score!=null){
-        wr.grossScore=r.score;
+      } else if(wr.grossScore==null && gScore!=null){
+        wr.grossScore=gScore;
       }
     });
 
@@ -1054,6 +1091,12 @@ function showPlayerStats(pKey){
     pogHolesList.push(...wr.pogHoles);
   });
 
+  // Season data from appData.season for draw winnings (keyed by raw name, match by normKey)
+  // Must be declared BEFORE it's used below
+  const seasonEntry=Object.entries(appData.season||{}).find(([k])=>normKey(k)===pKey);
+  const seasonData=seasonEntry?seasonEntry[1]:null;
+  const drawWinnings=seasonData?(parseFloat(seasonData.draw)||0):0;
+
   // Count weeks played: prefer roster appearances (most accurate), then season.weeks, then prize weeks
   const rosterWeeks = (appData.weeks||[]).filter(wk=>!wk.cancelled && Array.isArray(wk.roster) && wk.roster.some(n=>normKey(n)===pKey)).length;
   const played = rosterWeeks || seasonData?.weeks || weeks.length;
@@ -1061,11 +1104,6 @@ function showPlayerStats(pKey){
   const bestGross=grossScores.length?Math.min(...grossScores.map(v=>v.v)):'—';
   const latestHcp=weeks.find(w=>w.hcp!=null)?.hcp;
   const fmt=n=>'$'+Number(n||0).toFixed(2);
-
-  // Season data from appData.season for draw winnings (keyed by raw name, match by normKey)
-  const seasonEntry=Object.entries(appData.season||{}).find(([k])=>normKey(k)===pKey);
-  const seasonData=seasonEntry?seasonEntry[1]:null;
-  const drawWinnings=seasonData?(parseFloat(seasonData.draw)||0):0;
 
   // ── Build HTML ────────────────────────────────────────────────────
   let html='';
