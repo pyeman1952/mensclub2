@@ -6644,15 +6644,15 @@
     },
     {
       "id": "2026_11_29",
-      "name": "Week 8 \u2014 regular golf",
+      "name": "Week 8 \u2014 Regular golf",
       "date": "November 29, 2026",
-      "notes": "",
+      "notes": "First day of 3 flights all net within each flight",
       "cancelled": false,
       "players": 50,
       "gnPool": 500,
       "skinsPool": 250,
       "pogPool": 250,
-      "recordedAt": "2026-12-03T16:37:30.698Z",
+      "recordedAt": "2026-12-04T22:10:02.692Z",
       "grossRows": [],
       "flights": {
         "A": [],
@@ -6719,7 +6719,7 @@
           "score": "71",
           "hcp": "8",
           "cb": false,
-          "prize": "",
+          "prize": "15",
           "flt": "A"
         },
         {
@@ -6729,7 +6729,7 @@
           "score": "72",
           "hcp": "10",
           "cb": false,
-          "prize": "",
+          "prize": "15",
           "flt": "A"
         },
         {
@@ -6739,7 +6739,7 @@
           "score": "73",
           "hcp": "4",
           "cb": false,
-          "prize": "",
+          "prize": "10",
           "flt": "A"
         },
         {
@@ -6749,7 +6749,7 @@
           "score": "73",
           "hcp": "7",
           "cb": false,
-          "prize": "",
+          "prize": "10",
           "flt": "A"
         },
         {
@@ -6759,7 +6759,7 @@
           "score": "73",
           "hcp": "10",
           "cb": false,
-          "prize": "",
+          "prize": "10",
           "flt": "A"
         },
         {
@@ -6769,7 +6769,7 @@
           "score": "65",
           "hcp": "11",
           "cb": false,
-          "prize": "",
+          "prize": "40",
           "flt": "B"
         },
         {
@@ -6779,7 +6779,7 @@
           "score": "67",
           "hcp": "12",
           "cb": false,
-          "prize": "",
+          "prize": "25",
           "flt": "B"
         },
         {
@@ -6789,7 +6789,7 @@
           "score": "68",
           "hcp": "12",
           "cb": false,
-          "prize": "",
+          "prize": "25",
           "flt": "B"
         },
         {
@@ -6799,7 +6799,7 @@
           "score": "69",
           "hcp": "12",
           "cb": false,
-          "prize": "",
+          "prize": "20",
           "flt": "B"
         },
         {
@@ -6809,7 +6809,7 @@
           "score": "71",
           "hcp": "11",
           "cb": false,
-          "prize": "",
+          "prize": "15",
           "flt": "B"
         },
         {
@@ -6819,7 +6819,7 @@
           "score": "71",
           "hcp": "13",
           "cb": false,
-          "prize": "",
+          "prize": "15",
           "flt": "B"
         },
         {
@@ -6829,7 +6829,7 @@
           "score": "71",
           "hcp": "14",
           "cb": false,
-          "prize": "",
+          "prize": "15",
           "flt": "B"
         },
         {
@@ -6839,27 +6839,7 @@
           "score": "72",
           "hcp": "14",
           "cb": false,
-          "prize": "",
-          "flt": "B"
-        },
-        {
-          "place": 9,
-          "pname": "Dawson, Rick",
-          "gross": "86",
-          "score": "75",
-          "hcp": "11",
-          "cb": false,
-          "prize": "",
-          "flt": "B"
-        },
-        {
-          "place": 10,
-          "pname": "Murray, Scott",
-          "gross": "86",
-          "score": "75",
-          "hcp": "11",
-          "cb": false,
-          "prize": "",
+          "prize": "10",
           "flt": "B"
         },
         {
@@ -6869,7 +6849,7 @@
           "score": "66",
           "hcp": "26",
           "cb": false,
-          "prize": "",
+          "prize": "30",
           "flt": "C"
         },
         {
@@ -6879,7 +6859,7 @@
           "score": "67",
           "hcp": "24",
           "cb": false,
-          "prize": "",
+          "prize": "25",
           "flt": "C"
         },
         {
@@ -6889,7 +6869,7 @@
           "score": "68",
           "hcp": "24",
           "cb": false,
-          "prize": "",
+          "prize": "25",
           "flt": "C"
         },
         {
@@ -6899,7 +6879,7 @@
           "score": "69",
           "hcp": "20",
           "cb": false,
-          "prize": "",
+          "prize": "20",
           "flt": "C"
         },
         {
@@ -6909,7 +6889,7 @@
           "score": "71",
           "hcp": "17",
           "cb": false,
-          "prize": "",
+          "prize": "15",
           "flt": "C"
         },
         {
@@ -6919,7 +6899,7 @@
           "score": "71",
           "hcp": "22",
           "cb": false,
-          "prize": "",
+          "prize": "15",
           "flt": "C"
         },
         {
@@ -6929,7 +6909,7 @@
           "score": "72",
           "hcp": "19",
           "cb": false,
-          "prize": "",
+          "prize": "10",
           "flt": "C"
         },
         {
@@ -6939,27 +6919,7 @@
           "score": "73",
           "hcp": "27",
           "cb": false,
-          "prize": "",
-          "flt": "C"
-        },
-        {
-          "place": 9,
-          "pname": "Johns, Mandy",
-          "gross": "105",
-          "score": "75",
-          "hcp": "30",
-          "cb": false,
-          "prize": "",
-          "flt": "C"
-        },
-        {
-          "place": 10,
-          "pname": "Allan, Keith",
-          "gross": "94",
-          "score": "77",
-          "hcp": "17",
-          "cb": false,
-          "prize": "",
+          "prize": "10",
           "flt": "C"
         }
       ],
@@ -6970,8 +6930,8 @@
           "score": "",
           "gross": "",
           "runPot": 34.23,
-          "payout": 34.23,
-          "stored": 15,
+          "payout": 91.23076923076923,
+          "stored": 72.23076923076923,
           "weekly": 19,
           "paid": false,
           "guest": false,
@@ -6983,8 +6943,8 @@
           "score": "",
           "gross": "",
           "runPot": 45.0,
-          "payout": 45.0,
-          "stored": 25,
+          "payout": 102,
+          "stored": 83,
           "weekly": 19,
           "paid": false,
           "guest": false,
@@ -6996,8 +6956,8 @@
           "score": "",
           "gross": "",
           "runPot": 34.23,
-          "payout": 34.23,
-          "stored": 15,
+          "payout": 91.23076923076923,
+          "stored": 72.23076923076923,
           "weekly": 19,
           "paid": false,
           "guest": false,
@@ -7009,8 +6969,8 @@
           "score": "4N",
           "gross": "",
           "runPot": 19.23,
-          "payout": 19.23,
-          "stored": 77,
+          "payout": 19,
+          "stored": 0,
           "weekly": 19,
           "paid": true,
           "guest": false,
@@ -7022,8 +6982,8 @@
           "score": "4N",
           "gross": "",
           "runPot": 19.23,
-          "payout": 19.23,
-          "stored": 25,
+          "payout": 19,
+          "stored": 0,
           "weekly": 19,
           "paid": true,
           "guest": false,
@@ -7035,8 +6995,8 @@
           "score": "",
           "gross": "",
           "runPot": 34.23,
-          "payout": 34.23,
-          "stored": 15,
+          "payout": 91.23076923076923,
+          "stored": 72.23076923076923,
           "weekly": 19,
           "paid": false,
           "guest": false,
@@ -7048,8 +7008,8 @@
           "score": "3G",
           "gross": "",
           "runPot": 56.15,
-          "payout": 56.15,
-          "stored": 36,
+          "payout": 19,
+          "stored": 0,
           "weekly": 19,
           "paid": true,
           "guest": false,
@@ -7061,8 +7021,8 @@
           "score": "3N",
           "gross": "",
           "runPot": 19.23,
-          "payout": 19.23,
-          "stored": 15,
+          "payout": 19,
+          "stored": 0,
           "weekly": 19,
           "paid": true,
           "guest": false,
@@ -7074,8 +7034,8 @@
           "score": "",
           "gross": "",
           "runPot": 45.0,
-          "payout": 45.0,
-          "stored": 25,
+          "payout": 102,
+          "stored": 83,
           "weekly": 19,
           "paid": false,
           "guest": false,
@@ -7087,8 +7047,8 @@
           "score": "3N",
           "gross": "",
           "runPot": 19.23,
-          "payout": 19.23,
-          "stored": 25,
+          "payout": 19,
+          "stored": 0,
           "weekly": 19,
           "paid": true,
           "guest": false,
@@ -7100,8 +7060,8 @@
           "score": "",
           "gross": "",
           "runPot": 19.23,
-          "payout": 19.23,
-          "stored": 15,
+          "payout": 76.23076923076923,
+          "stored": 57.230769230769226,
           "weekly": 19,
           "paid": false,
           "guest": false,
@@ -7113,8 +7073,8 @@
           "score": "5N",
           "gross": "",
           "runPot": 80.0,
-          "payout": 80.0,
-          "stored": 58,
+          "payout": 19,
+          "stored": 0,
           "weekly": 19,
           "paid": true,
           "guest": false,
@@ -7126,8 +7086,8 @@
           "score": "3G",
           "gross": "",
           "runPot": 56.15,
-          "payout": 56.15,
-          "stored": 36,
+          "payout": 19,
+          "stored": 0,
           "weekly": 19,
           "paid": true,
           "guest": false,
@@ -7138,9 +7098,9 @@
         {
           "hole": 3,
           "winner": "",
-          "runPot": 315.0,
-          "payout": 315.0,
-          "stored": 315,
+          "runPot": 465,
+          "payout": 465,
+          "stored": 415,
           "weekly": 50,
           "paid": false,
           "guest": false,
@@ -7149,9 +7109,9 @@
         {
           "hole": 4,
           "winner": "",
-          "runPot": 267.0,
-          "payout": 267.0,
-          "stored": 217,
+          "runPot": 417,
+          "payout": 417,
+          "stored": 367,
           "weekly": 50,
           "paid": false,
           "guest": false,
@@ -7160,9 +7120,9 @@
         {
           "hole": 10,
           "winner": "Alberti, Silvio",
-          "runPot": 120.0,
-          "payout": 120.0,
-          "stored": 70,
+          "runPot": 50,
+          "payout": 50,
+          "stored": 0,
           "weekly": 50,
           "paid": true,
           "guest": false,
@@ -7171,8 +7131,8 @@
         {
           "hole": 15,
           "winner": "VanVelzen, Paul",
-          "runPot": 50.0,
-          "payout": 50.0,
+          "runPot": 50,
+          "payout": 50,
           "stored": 0,
           "weekly": 50,
           "paid": true,
@@ -7182,9 +7142,9 @@
         {
           "hole": 17,
           "winner": "Lychak, Dennis",
-          "runPot": 315.0,
-          "payout": 315.0,
-          "stored": 315,
+          "runPot": 50,
+          "payout": 50,
+          "stored": 0,
           "weekly": 50,
           "paid": true,
           "guest": false,
@@ -7193,10 +7153,66 @@
       ],
       "skill": [
         {
-          "hole": 5,
-          "winner": "dave Pye",
+          "hole": 2,
+          "winner": "Slater, Brian",
           "prize": "LP, Sponsored by the Men's Club \u2014 credit in bar",
           "cash": 20,
+          "pref": ""
+        },
+        {
+          "hole": 3,
+          "winner": "Haigh, Iain",
+          "prize": "LP, Sponsored by the Men's Club \u2014 credit in bar",
+          "cash": 20,
+          "pref": ""
+        },
+        {
+          "hole": 5,
+          "winner": "Allen, Keith",
+          "prize": "KP 2nd shot, Flight C Sponsored by Speer Golf",
+          "cash": 0,
+          "pref": ""
+        },
+        {
+          "hole": 5,
+          "winner": "Rautenberg, Gerry",
+          "prize": "LP, Sponsored by the Men's Club \u2014 credit in Pro Shop",
+          "cash": 20,
+          "pref": ""
+        },
+        {
+          "hole": 9,
+          "winner": "Carr-Hilton, Mitch",
+          "prize": "LP Sponsored by Speer Golf",
+          "cash": 0,
+          "pref": ""
+        },
+        {
+          "hole": 9,
+          "winner": "Johns, Mandy",
+          "prize": "KP 2nd shot, Flight A Sponsored by Speer Golf",
+          "cash": 0,
+          "pref": ""
+        },
+        {
+          "hole": 10,
+          "winner": "Banks, Shane",
+          "prize": "KP, Sponsored by Subway",
+          "cash": 0,
+          "pref": ""
+        },
+        {
+          "hole": 10,
+          "winner": "Rallison, Joan",
+          "prize": "LP, Sponsored by the Men's Club \u2014 credit in Pro Shop",
+          "cash": 20,
+          "pref": ""
+        },
+        {
+          "hole": 18,
+          "winner": "Rallison, Jordan",
+          "prize": "LP, Beer and Burger Sponsored by Tillicum Lounge (Becky and Mark)",
+          "cash": 0,
           "pref": ""
         }
       ],
@@ -7208,60 +7224,23 @@
           "name": "Alberti, Silvio",
           "pref": {
             "bar": 0,
-            "proshop": 120,
+            "proshop": 60,
             "cash": 0,
             "cheque": 0,
             "other": ""
           },
           "gross": 0,
-          "net": 0,
+          "net": 10,
           "skins": 0,
-          "pog": 120,
+          "pog": 50,
           "skill": 0,
           "draw": 0,
-          "total": 120,
+          "total": 60,
           "weeks": 1,
           "flt": "A"
         },
         {
-          "name": "Carr-Hilton, Mitch",
-          "pref": {
-            "bar": 0,
-            "proshop": 55,
-            "cash": 0,
-            "cheque": 0,
-            "other": ""
-          },
-          "gross": 0,
-          "net": 0,
-          "skins": 55,
-          "pog": 0,
-          "skill": 0,
-          "draw": 0,
-          "total": 55,
-          "weeks": 1
-        },
-        {
-          "name": "Dewitt, Steve",
-          "pref": {
-            "bar": 77,
-            "proshop": 0,
-            "cash": 0,
-            "cheque": 0,
-            "other": ""
-          },
-          "gross": 0,
-          "net": 0,
-          "skins": 77,
-          "pog": 0,
-          "skill": 0,
-          "draw": 0,
-          "total": 77,
-          "weeks": 1,
-          "flt": "C"
-        },
-        {
-          "name": "Haigh, Iain",
+          "name": "Arduini, Randy",
           "pref": {
             "bar": 25,
             "proshop": 0,
@@ -7277,6 +7256,195 @@
           "draw": 0,
           "total": 25,
           "weeks": 1,
+          "flt": "C"
+        },
+        {
+          "name": "Banks, Shane",
+          "pref": {
+            "bar": 0,
+            "proshop": 20,
+            "cash": 0,
+            "cheque": 0,
+            "other": ""
+          },
+          "gross": 0,
+          "net": 20,
+          "skins": 0,
+          "pog": 0,
+          "skill": 0,
+          "draw": 0,
+          "total": 20,
+          "weeks": 1,
+          "flt": "B"
+        },
+        {
+          "name": "Carr-Hilton, Mitch",
+          "pref": {
+            "bar": 0,
+            "proshop": 19,
+            "cash": 0,
+            "cheque": 0,
+            "other": ""
+          },
+          "gross": 0,
+          "net": 0,
+          "skins": 19,
+          "pog": 0,
+          "skill": 0,
+          "draw": 0,
+          "total": 19,
+          "weeks": 1
+        },
+        {
+          "name": "Corkery, Tim",
+          "pref": {
+            "bar": 0,
+            "proshop": 15,
+            "cash": 0,
+            "cheque": 0,
+            "other": ""
+          },
+          "gross": 0,
+          "net": 15,
+          "skins": 0,
+          "pog": 0,
+          "skill": 0,
+          "draw": 0,
+          "total": 15,
+          "weeks": 1,
+          "flt": "B"
+        },
+        {
+          "name": "Dewitt, Steve",
+          "pref": {
+            "bar": 0,
+            "proshop": 0,
+            "cash": 44,
+            "cheque": 0,
+            "other": ""
+          },
+          "gross": 0,
+          "net": 25,
+          "skins": 19,
+          "pog": 0,
+          "skill": 0,
+          "draw": 0,
+          "total": 44,
+          "weeks": 1,
+          "flt": "C"
+        },
+        {
+          "name": "Erickson, Murray",
+          "pref": {
+            "bar": 15,
+            "proshop": 0,
+            "cash": 0,
+            "cheque": 0,
+            "other": ""
+          },
+          "gross": 0,
+          "net": 15,
+          "skins": 0,
+          "pog": 0,
+          "skill": 0,
+          "draw": 0,
+          "total": 15,
+          "weeks": 1,
+          "flt": "A"
+        },
+        {
+          "name": "Fauteux, Dave",
+          "pref": {
+            "bar": 10,
+            "proshop": 0,
+            "cash": 0,
+            "cheque": 0,
+            "other": ""
+          },
+          "gross": 0,
+          "net": 10,
+          "skins": 0,
+          "pog": 0,
+          "skill": 0,
+          "draw": 0,
+          "total": 10,
+          "weeks": 1,
+          "flt": "C"
+        },
+        {
+          "name": "Follis, Craig",
+          "pref": {
+            "bar": 10,
+            "proshop": 0,
+            "cash": 0,
+            "cheque": 0,
+            "other": ""
+          },
+          "gross": 0,
+          "net": 10,
+          "skins": 0,
+          "pog": 0,
+          "skill": 0,
+          "draw": 0,
+          "total": 10,
+          "weeks": 1,
+          "flt": "A"
+        },
+        {
+          "name": "Friesen, Crystal",
+          "pref": {
+            "bar": 0,
+            "proshop": 15,
+            "cash": 0,
+            "cheque": 0,
+            "other": ""
+          },
+          "gross": 0,
+          "net": 15,
+          "skins": 0,
+          "pog": 0,
+          "skill": 0,
+          "draw": 0,
+          "total": 15,
+          "weeks": 1,
+          "flt": "B"
+        },
+        {
+          "name": "Guinan, Roger",
+          "pref": {
+            "bar": 0,
+            "proshop": 25,
+            "cash": 0,
+            "cheque": 0,
+            "other": ""
+          },
+          "gross": 0,
+          "net": 25,
+          "skins": 0,
+          "pog": 0,
+          "skill": 0,
+          "draw": 0,
+          "total": 25,
+          "weeks": 1,
+          "flt": "B"
+        },
+        {
+          "name": "Haigh, Iain",
+          "pref": {
+            "bar": 20,
+            "proshop": 25,
+            "cash": 0,
+            "cheque": 0,
+            "other": ""
+          },
+          "gross": 0,
+          "net": 25,
+          "skins": 0,
+          "pog": 0,
+          "skill": 20,
+          "draw": 0,
+          "total": 45,
+          "weeks": 1,
           "flt": "A"
         },
         {
@@ -7289,8 +7457,8 @@
             "other": ""
           },
           "gross": 0,
-          "net": 0,
-          "skins": 44,
+          "net": 25,
+          "skins": 19,
           "pog": 0,
           "skill": 0,
           "draw": 0,
@@ -7299,10 +7467,29 @@
           "flt": "B"
         },
         {
+          "name": "Johnson, Bobby",
+          "pref": {
+            "bar": 0,
+            "proshop": 15,
+            "cash": 0,
+            "cheque": 0,
+            "other": ""
+          },
+          "gross": 0,
+          "net": 15,
+          "skins": 0,
+          "pog": 0,
+          "skill": 0,
+          "draw": 0,
+          "total": 15,
+          "weeks": 1,
+          "flt": "B"
+        },
+        {
           "name": "Koster, Gerry",
           "pref": {
-            "bar": 20,
-            "proshop": 0,
+            "bar": 0,
+            "proshop": 20,
             "cash": 0,
             "cheque": 0,
             "other": ""
@@ -7320,24 +7507,100 @@
         {
           "name": "Lychak, Dennis",
           "pref": {
-            "bar": 461,
+            "bar": 0,
+            "proshop": 0,
+            "cash": 89,
+            "cheque": 0,
+            "other": ""
+          },
+          "gross": 0,
+          "net": 20,
+          "skins": 19,
+          "pog": 50,
+          "skill": 0,
+          "draw": 0,
+          "total": 89,
+          "weeks": 1,
+          "flt": "C"
+        },
+        {
+          "name": "O'Kane, Paul",
+          "pref": {
+            "bar": 0,
+            "proshop": 30,
+            "cash": 0,
+            "cheque": 0,
+            "other": ""
+          },
+          "gross": 0,
+          "net": 30,
+          "skins": 0,
+          "pog": 0,
+          "skill": 0,
+          "draw": 0,
+          "total": 30,
+          "weeks": 1,
+          "flt": "C"
+        },
+        {
+          "name": "Phelan, Bryan",
+          "pref": {
+            "bar": 0,
+            "proshop": 10,
+            "cash": 0,
+            "cheque": 0,
+            "other": ""
+          },
+          "gross": 0,
+          "net": 10,
+          "skins": 0,
+          "pog": 0,
+          "skill": 0,
+          "draw": 0,
+          "total": 10,
+          "weeks": 1,
+          "flt": "A"
+        },
+        {
+          "name": "Rallison, Joan",
+          "pref": {
+            "bar": 34,
+            "proshop": 20,
+            "cash": 0,
+            "cheque": 0,
+            "other": ""
+          },
+          "gross": 0,
+          "net": 15,
+          "skins": 19,
+          "pog": 0,
+          "skill": 20,
+          "draw": 0,
+          "total": 54,
+          "weeks": 1,
+          "flt": "C"
+        },
+        {
+          "name": "Rallison, Jordan",
+          "pref": {
+            "bar": 49,
             "proshop": 0,
             "cash": 0,
             "cheque": 0,
             "other": ""
           },
           "gross": 0,
-          "net": 0,
-          "skins": 96,
-          "pog": 365,
+          "net": 30,
+          "skins": 19,
+          "pog": 0,
           "skill": 0,
           "draw": 0,
-          "total": 461,
+          "total": 49,
           "weeks": 1,
-          "flt": "C"
+          "flt": "A"
         },
         {
-          "name": "Pye, dave",
+          "name": "Rautenberg, Gerry",
           "pref": {
             "bar": 0,
             "proshop": 20,
@@ -7355,7 +7618,7 @@
           "weeks": 1
         },
         {
-          "name": "Rallison, Joan",
+          "name": "Riordan, Kevin",
           "pref": {
             "bar": 34,
             "proshop": 0,
@@ -7364,8 +7627,8 @@
             "other": ""
           },
           "gross": 0,
-          "net": 0,
-          "skins": 34,
+          "net": 15,
+          "skins": 19,
           "pog": 0,
           "skill": 0,
           "draw": 0,
@@ -7374,48 +7637,29 @@
           "flt": "C"
         },
         {
-          "name": "Rallison, Jordan",
+          "name": "Sheldon, Rick",
           "pref": {
-            "bar": 85,
-            "proshop": 0,
+            "bar": 0,
+            "proshop": 10,
             "cash": 0,
             "cheque": 0,
             "other": ""
           },
           "gross": 0,
-          "net": 30,
-          "skins": 55,
+          "net": 10,
+          "skins": 0,
           "pog": 0,
           "skill": 0,
           "draw": 0,
-          "total": 85,
-          "weeks": 1,
-          "flt": "A"
-        },
-        {
-          "name": "Riordan, Kevin",
-          "pref": {
-            "bar": 44,
-            "proshop": 0,
-            "cash": 0,
-            "cheque": 0,
-            "other": ""
-          },
-          "gross": 0,
-          "net": 0,
-          "skins": 44,
-          "pog": 0,
-          "skill": 0,
-          "draw": 0,
-          "total": 44,
+          "total": 10,
           "weeks": 1,
           "flt": "C"
         },
         {
           "name": "Skinner, Trent",
           "pref": {
-            "bar": 25,
-            "proshop": 0,
+            "bar": 0,
+            "proshop": 25,
             "cash": 0,
             "cheque": 0,
             "other": ""
@@ -7431,122 +7675,159 @@
           "flt": "A"
         },
         {
-          "name": "VanVelzen, Paul",
+          "name": "Slater, Brian",
           "pref": {
-            "bar": 50,
+            "bar": 30,
             "proshop": 0,
             "cash": 0,
             "cheque": 0,
             "other": ""
           },
           "gross": 0,
-          "net": 0,
+          "net": 10,
+          "skins": 0,
+          "pog": 0,
+          "skill": 20,
+          "draw": 0,
+          "total": 30,
+          "weeks": 1,
+          "flt": "B"
+        },
+        {
+          "name": "VanVelzen, Paul",
+          "pref": {
+            "bar": 0,
+            "proshop": 65,
+            "cash": 0,
+            "cheque": 0,
+            "other": ""
+          },
+          "gross": 0,
+          "net": 15,
           "skins": 0,
           "pog": 50,
           "skill": 0,
           "draw": 0,
-          "total": 50,
+          "total": 65,
           "weeks": 1,
           "flt": "A"
+        },
+        {
+          "name": "Webber, Carl",
+          "pref": {
+            "bar": 40,
+            "proshop": 0,
+            "cash": 0,
+            "cheque": 0,
+            "other": ""
+          },
+          "gross": 0,
+          "net": 40,
+          "skins": 0,
+          "pog": 0,
+          "skill": 0,
+          "draw": 0,
+          "total": 40,
+          "weeks": 1,
+          "flt": "B"
         }
       ],
       "totals": {
         "gross": 0,
-        "net": 100,
-        "skins": 405,
-        "pog": 591,
-        "skill": 20,
+        "net": 475,
+        "skins": 133,
+        "pog": 150,
+        "skill": 80,
         "draw": 0
       },
       "potsAfter": {
         "sk_1": {
-          "pot": 34,
-          "updatedAt": "2026-12-03T16:37:25.431Z",
-          "lastWinner": null
+          "pot": 34.230769230769226,
+          "updatedAt": "November 15, 2026",
+          "lastWinner": "Yarrow, Ben"
         },
         "sk_2": {
-          "pot": 44,
-          "updatedAt": "2026-12-03T16:37:25.431Z",
-          "lastWinner": null
+          "pot": 45,
+          "updatedAt": "November 8, 2026",
+          "lastWinner": "Schwarz, Mike"
         },
         "sk_5": {
-          "pot": 34,
-          "updatedAt": "2026-12-03T16:37:25.431Z",
-          "lastWinner": null
+          "pot": 34.230769230769226,
+          "updatedAt": "November 15, 2026",
+          "lastWinner": "Yarrow, Ben"
         },
         "sk_6": {
           "pot": 0,
-          "updatedAt": "2026-12-03T16:37:25.431Z",
+          "updatedAt": "November 29, 2026",
           "lastWinner": "Lychak, Dennis"
         },
         "sk_7": {
           "pot": 0,
-          "updatedAt": "2026-12-03T16:37:25.431Z",
+          "updatedAt": "November 29, 2026",
           "lastWinner": "Riordan, Kevin"
         },
         "sk_8": {
-          "pot": 34,
-          "updatedAt": "2026-12-03T16:37:25.431Z",
-          "lastWinner": null
+          "pot": 34.230769230769226,
+          "updatedAt": "November 15, 2026",
+          "lastWinner": "Dewitt, Steve"
         },
         "sk_9": {
           "pot": 0,
-          "updatedAt": "2026-12-03T16:37:25.431Z",
+          "updatedAt": "November 29, 2026",
           "lastWinner": "Carr-Hilton, Mitch"
         },
         "sk_11": {
           "pot": 0,
-          "updatedAt": "2026-12-03T16:37:25.431Z",
+          "updatedAt": "November 29, 2026",
           "lastWinner": "Rallison, Joan"
         },
         "sk_12": {
-          "pot": 44,
-          "updatedAt": "2026-12-03T16:37:25.431Z",
-          "lastWinner": null
+          "pot": 45,
+          "updatedAt": "November 8, 2026",
+          "lastWinner": "Hunt, Larry"
         },
         "sk_13": {
           "pot": 0,
-          "updatedAt": "2026-12-03T16:37:25.431Z",
+          "updatedAt": "November 29, 2026",
           "lastWinner": "Hunt, Larry"
         },
         "sk_14": {
-          "pot": 34,
-          "updatedAt": "2026-12-03T16:37:25.431Z",
-          "lastWinner": null
+          "pot": 19.23076923076923,
+          "updatedAt": "November 22, 2026",
+          "lastWinner": "Lychak, Dennis"
         },
         "sk_16": {
           "pot": 0,
-          "updatedAt": "2026-12-03T16:37:25.431Z",
+          "updatedAt": "November 29, 2026",
           "lastWinner": "Dewitt, Steve"
         },
         "sk_18": {
           "pot": 0,
-          "updatedAt": "2026-12-03T16:37:25.431Z",
+          "updatedAt": "November 29, 2026",
           "lastWinner": "Rallison, Jordan"
         },
         "pg_3": {
-          "pot": 365,
-          "updatedAt": "2026-12-03T16:37:25.431Z",
-          "lastWinner": null
+          "pot": 315,
+          "updatedAt": null
         },
         "pg_4": {
           "pot": 267,
-          "updatedAt": "2026-12-03T16:37:25.431Z",
-          "lastWinner": null
+          "updatedAt": "Oct 11, 2026",
+          "lastWinner": "Corey Nickerson"
         },
         "pg_10": {
           "pot": 0,
-          "updatedAt": "2026-12-03T16:37:25.431Z",
+          "updatedAt": "November 29, 2026",
           "lastWinner": "Alberti, Silvio"
         },
         "pg_15": {
           "pot": 0,
-          "updatedAt": "2026-12-03T16:37:25.431Z",
+          "updatedAt": "November 29, 2026",
           "lastWinner": "VanVelzen, Paul"
         },
         "pg_17": {
           "pot": 0,
-          "updatedAt": "2026-12-03T16:37:25.431Z",
+          "updatedAt": "November 29, 2026",
           "lastWinner": "Lychak, Dennis"
         }
       }
@@ -8136,93 +8417,92 @@
   },
   "pots": {
     "sk_1": {
-      "pot": 34,
-      "updatedAt": "2026-12-03T16:37:25.431Z",
-      "lastWinner": null
+      "pot": 34.230769230769226,
+      "updatedAt": "November 15, 2026",
+      "lastWinner": "Yarrow, Ben"
     },
     "sk_2": {
-      "pot": 44,
-      "updatedAt": "2026-12-03T16:37:25.431Z",
-      "lastWinner": null
+      "pot": 45,
+      "updatedAt": "November 8, 2026",
+      "lastWinner": "Schwarz, Mike"
     },
     "sk_5": {
-      "pot": 34,
-      "updatedAt": "2026-12-03T16:37:25.431Z",
-      "lastWinner": null
+      "pot": 34.230769230769226,
+      "updatedAt": "November 15, 2026",
+      "lastWinner": "Yarrow, Ben"
     },
     "sk_6": {
       "pot": 0,
-      "updatedAt": "2026-12-03T16:37:25.431Z",
+      "updatedAt": "November 29, 2026",
       "lastWinner": "Lychak, Dennis"
     },
     "sk_7": {
       "pot": 0,
-      "updatedAt": "2026-12-03T16:37:25.431Z",
+      "updatedAt": "November 29, 2026",
       "lastWinner": "Riordan, Kevin"
     },
     "sk_8": {
-      "pot": 34,
-      "updatedAt": "2026-12-03T16:37:25.431Z",
-      "lastWinner": null
+      "pot": 34.230769230769226,
+      "updatedAt": "November 15, 2026",
+      "lastWinner": "Dewitt, Steve"
     },
     "sk_9": {
       "pot": 0,
-      "updatedAt": "2026-12-03T16:37:25.431Z",
+      "updatedAt": "November 29, 2026",
       "lastWinner": "Carr-Hilton, Mitch"
     },
     "sk_11": {
       "pot": 0,
-      "updatedAt": "2026-12-03T16:37:25.431Z",
+      "updatedAt": "November 29, 2026",
       "lastWinner": "Rallison, Joan"
     },
     "sk_12": {
-      "pot": 44,
-      "updatedAt": "2026-12-03T16:37:25.431Z",
-      "lastWinner": null
+      "pot": 45,
+      "updatedAt": "November 8, 2026",
+      "lastWinner": "Hunt, Larry"
     },
     "sk_13": {
       "pot": 0,
-      "updatedAt": "2026-12-03T16:37:25.431Z",
+      "updatedAt": "November 29, 2026",
       "lastWinner": "Hunt, Larry"
     },
     "sk_14": {
-      "pot": 34,
-      "updatedAt": "2026-12-03T16:37:25.431Z",
-      "lastWinner": null
+      "pot": 19.23076923076923,
+      "updatedAt": "November 22, 2026",
+      "lastWinner": "Lychak, Dennis"
     },
     "sk_16": {
       "pot": 0,
-      "updatedAt": "2026-12-03T16:37:25.431Z",
+      "updatedAt": "November 29, 2026",
       "lastWinner": "Dewitt, Steve"
     },
     "sk_18": {
       "pot": 0,
-      "updatedAt": "2026-12-03T16:37:25.431Z",
+      "updatedAt": "November 29, 2026",
       "lastWinner": "Rallison, Jordan"
     },
     "pg_3": {
-      "pot": 365,
-      "updatedAt": "2026-12-03T16:37:25.431Z",
-      "lastWinner": null
+      "pot": 315,
+      "updatedAt": null
     },
     "pg_4": {
       "pot": 267,
-      "updatedAt": "2026-12-03T16:37:25.431Z",
-      "lastWinner": null
+      "updatedAt": "Oct 11, 2026",
+      "lastWinner": "Corey Nickerson"
     },
     "pg_10": {
       "pot": 0,
-      "updatedAt": "2026-12-03T16:37:25.431Z",
+      "updatedAt": "November 29, 2026",
       "lastWinner": "Alberti, Silvio"
     },
     "pg_15": {
       "pot": 0,
-      "updatedAt": "2026-12-03T16:37:25.431Z",
+      "updatedAt": "November 29, 2026",
       "lastWinner": "VanVelzen, Paul"
     },
     "pg_17": {
       "pot": 0,
-      "updatedAt": "2026-12-03T16:37:25.431Z",
+      "updatedAt": "November 29, 2026",
       "lastWinner": "Lychak, Dennis"
     }
   }
