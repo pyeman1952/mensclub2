@@ -879,7 +879,45 @@ function loadState(){
     if(seasonData[k].weeks>totalWeekCount) seasonData[k].weeks=totalWeekCount;
   });
   LS.set('season',seasonData);
+  // Always recompute pots from weeks so stale localStorage values can't accumulate
+  replayPotsFromWeeks(weeksLog);
 }
+// ── Replay pots from full weeks array (idempotent — same result however many times called) ──
+function replayPotsFromWeeks(weeks){
+  // Reset to zero
+  SKINS_HOLES.forEach(h=>{ skinsPots[h]={pot:0,updatedAt:null}; });
+  POG_HOLES.forEach(h=>{ pogPots[h]={pot:0,updatedAt:null}; });
+  // Sort weeks chronologically
+  const sorted=[...weeks].sort((a,b)=>{
+    const da=new Date(a.date||'2000-01-01'), db=new Date(b.date||'2000-01-01');
+    return da-db;
+  });
+  sorted.forEach(wk=>{
+    if(wk.cancelled) return;
+    const skph = wk.skinsPool && wk.players ? parseFloat(wk.skinsPool)/SKINS_HOLES.length : 0;
+    const pgph = wk.pogPool   && wk.players ? parseFloat(wk.pogPool)  /POG_HOLES.length   : 0;
+    // Advance every hole by this week's contribution
+    SKINS_HOLES.forEach(h=>{ if(skinsPots[h]) skinsPots[h].pot = (skinsPots[h].pot||0) + skph; });
+    POG_HOLES.forEach(h=>{   if(pogPots[h])   pogPots[h].pot   = (pogPots[h].pot||0)   + pgph; });
+    // Zero out holes where a skin/POG was paid this week
+    const skins = wk.skinsData || wk.skins || [];
+    skins.forEach(r=>{
+      if(r.paid && r.hole && skinsPots[r.hole]!==undefined){
+        skinsPots[r.hole]={pot:0, updatedAt:wk.date||null, lastWinner:r.winner||null};
+      }
+    });
+    const pogs = wk.pogData || wk.pog || [];
+    pogs.forEach(r=>{
+      if(r.paid && r.hole && pogPots[r.hole]!==undefined){
+        pogPots[r.hole]={pot:0, updatedAt:wk.date||null, lastWinner:r.winner||null};
+      }
+    });
+  });
+  // Persist replayed values
+  SKINS_HOLES.forEach(h=>saveSkinsHole(h));
+  POG_HOLES.forEach(h=>savePOGHole(h));
+}
+
 function saveSkinsHole(h){ LS.set(`sk_${h}`,skinsPots[h]); }
 function savePOGHole(h){ LS.set(`pg_${h}`,pogPots[h]); }
 function saveSeason(){ LS.set('season',seasonData); }
@@ -2751,6 +2789,8 @@ function confirmCommit(){
     };
   });
   // Save week (replace if overwrite) — include all fields so reload restores everything
+  // Recompute pots from full weeks array (idempotent — prevents double-counting on re-commit)
+  replayPotsFromWeeks(weeksLog);
   // Snapshot pots AFTER this commit — used to restore correct starting pots on any browser
   const _potsAfter={};
   SKINS_HOLES.forEach(h=>{ _potsAfter[`sk_${h}`]=skinsPots[h]||{pot:0}; });
@@ -3122,6 +3162,8 @@ async function publishToGitHub(weekKey, name, date, notes, cancelled, total,
     weeks.sort((a,b)=>new Date(b.recordedAt)-new Date(a.recordedAt));
     if(weeks.length>26) weeks.length=26;
 
+    // Recompute pots from all weeks (idempotent — prevents double-counting on re-commit)
+    replayPotsFromWeeks(weeks);
     // Build pots snapshot (current state after this commit)
     const pots = {};
     SKINS_HOLES.forEach(h=>{ pots[`sk_${h}`]=skinsPots[h]||{pot:0}; });
