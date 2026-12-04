@@ -184,9 +184,8 @@ table.gt td{padding:7px 8px;border-bottom:1px solid #F0F0F0;}
   .sheet{border:none;padding:0;}
 }
 
-/* Leaderboard PIN gate */
-#lb-pin-input:focus{outline:2px solid var(--gm);border-color:var(--gm);}
-#lb-pin-submit:hover{filter:brightness(1.12);}
+/* Turkey badge */
+.turkey-badge{font-size:16px;margin-left:6px;vertical-align:middle;}
 </style>
 </head>
 <body>
@@ -227,20 +226,7 @@ table.gt td{padding:7px 8px;border-bottom:1px solid #F0F0F0;}
 
   <!-- Leaderboard tab -->
   <div id="tab-leaderboard" class="hidden">
-    <!-- PIN gate overlay -->
-    <div id="lb-pin-gate" style="text-align:center;padding:48px 20px;display:none;">
-      <div style="display:inline-block;background:var(--wh);border:1px solid var(--bdr);border-radius:8px;padding:28px 32px;max-width:320px;width:100%;box-shadow:0 2px 12px rgba(0,0,0,.08);">
-        <div style="font-size:32px;margin-bottom:10px;">🔒</div>
-        <h3 style="font-family:Georgia,serif;font-size:17px;color:var(--gd);font-weight:normal;margin-bottom:6px;">Season Leaderboard</h3>
-        <p style="font-size:12px;color:var(--mut);margin-bottom:18px;">Enter the club PIN to view standings</p>
-        <input type="password" id="lb-pin-input" maxlength="8" placeholder="PIN" autocomplete="off"
-          style="width:100%;text-align:center;font-size:20px;letter-spacing:.3em;padding:10px;border:1px solid var(--bdr);border-radius:var(--rad);margin-bottom:10px;">
-        <button id="lb-pin-submit" style="width:100%;padding:10px;background:var(--gd);color:#fff;border:none;border-radius:var(--rad);font-size:14px;cursor:pointer;font-weight:600;">Unlock</button>
-        <p id="lb-pin-error" style="color:#DC3545;font-size:12px;margin-top:8px;display:none;">Incorrect PIN — try again</p>
-      </div>
-    </div>
-    <!-- Actual content (hidden until unlocked) -->
-    <div id="lb-unlocked" style="display:none;">
+    <div id="lb-unlocked">
       <div style="display:flex;align-items:center;gap:16px;margin-bottom:10px;">
         <input class="lb-search" type="text" id="lb-search" placeholder="Search player…" style="margin-bottom:0;">
         <span id="hit-counter" style="font-size:11px;color:var(--mut);white-space:nowrap;display:none;"></span>
@@ -272,20 +258,7 @@ table.gt td{padding:7px 8px;border-bottom:1px solid #F0F0F0;}
 
   <!-- Flight Report tab -->
   <div id="tab-flightreport" class="hidden">
-    <!-- PIN gate -->
-    <div id="fr-pin-gate" style="text-align:center;padding:48px 20px;display:none;">
-      <div style="display:inline-block;background:var(--wh);border:1px solid var(--bdr);border-radius:8px;padding:28px 32px;max-width:320px;width:100%;box-shadow:0 2px 12px rgba(0,0,0,.08);">
-        <div style="font-size:32px;margin-bottom:10px;">🔒</div>
-        <h3 style="font-family:Georgia,serif;font-size:17px;color:var(--gd);font-weight:normal;margin-bottom:6px;">Flight Report</h3>
-        <p style="font-size:12px;color:var(--mut);margin-bottom:18px;">Enter the club PIN to view flight totals</p>
-        <input type="password" id="fr-pin-input" maxlength="8" placeholder="PIN" autocomplete="off"
-          style="width:100%;text-align:center;font-size:20px;letter-spacing:.3em;padding:10px;border:1px solid var(--bdr);border-radius:var(--rad);margin-bottom:10px;">
-        <button id="fr-pin-submit" style="width:100%;padding:10px;background:var(--gd);color:#fff;border:none;border-radius:var(--rad);font-size:14px;cursor:pointer;font-weight:600;">Unlock</button>
-        <p id="fr-pin-error" style="color:#DC3545;font-size:12px;margin-top:8px;display:none;">Incorrect PIN — try again</p>
-      </div>
-    </div>
-    <!-- Actual content -->
-    <div id="fr-unlocked" style="display:none;">
+    <div id="fr-unlocked">
       <div id="fr-content"><div class="loading"><div class="spinner"></div>Loading flight report…</div></div>
     </div>
   </div>
@@ -413,14 +386,18 @@ function renderWeek(w){
 
     // NET
     const netData = w.net||[];
-    html+=`<div class="psec"><div class="ptitle">Net Winners — Overall</div>
+    // Turkey for winter low net winner (Oct–Mar)
+    const wkMonth = (() => { try { return new Date(w.date).getMonth(); } catch(e){ return -1; } })();
+    const isWinter = [0,1,2,9,10,11].includes(wkMonth); // Jan=0,Feb=1,Mar=2,Oct=9,Nov=10,Dec=11
+    html+=`<div class="psec"><div class="ptitle">Net Winners — Overall${isWinter?' <span title="Winter low net turkey prize">🦃</span>':''}</div>
       <table class="pt"><thead><tr><th>Place</th><th>Player</th><th>Flt</th><th>Net</th><th class="r">Prize</th></tr></thead><tbody>`;
     if(!netData.length){html+=`<tr><td colspan="5" style="color:var(--mut);padding:8px 10px;">No entries</td></tr>`;}
     else netData.forEach(r=>{
       const sfx=r.place===1?'st':r.place===2?'nd':r.place===3?'rd':'th';
       const bc=r.place<=3?`p${r.place}b`:'pnb';
+      const turkeyBadge = (isWinter && r.place===1) ? '<span class="turkey-badge" title="Turkey winner!">🦃</span>' : '';
       html+=`<tr><td><span class="pbadge ${bc}">${r.place}</span>${r.place}${sfx}${r.cb?' <span class="countback-badge">CB</span>':''}</td>
-        <td>${(r.pname||'').replace(/\s*\[TIE\?\]/gi,'').trim()||'—'}</td>
+        <td>${(r.pname||'').replace(/\s*\[TIE\?\]/gi,'').trim()||'—'}${turkeyBadge}</td>
         <td>${r.flt?`<span class="flt-badge">Flt ${r.flt}</span>`:'—'}</td>
         <td style="color:var(--mut);font-size:11px;">${r.score||'—'}</td>
         <td class="r"><span class="money">${r.prize?fmt(r.prize):'—'}</span></td></tr>`;
@@ -629,12 +606,7 @@ function renderPots(){
 }
 
 
-// ── Leaderboard PIN ──────────────────────────────────────────────────────────
-const LB_PIN_KEY   = 'lb_pin_unlocked';       // sessionStorage: '1' when unlocked
-const LB_PIN_STORE = 'club_lb_pin';           // localStorage: the PIN itself
-const DEFAULT_LB_PIN = '1923';                // default = year club established
-
-function lbPinUnlocked(){ return sessionStorage.getItem(LB_PIN_KEY)==='1'; }
+// ── Leaderboard (no PIN) ──────────────────────────────────────────────────────
 
 // ── Hit counter ───────────────────────────────────────────────────────────────
 // Track locally in localStorage as reliable fallback; also try remote API
@@ -669,35 +641,10 @@ async function showHitCount(){
   }
 }
 
-function showLbGate(){
-  document.getElementById('lb-pin-gate').style.display   = '';
-  document.getElementById('lb-unlocked').style.display   = 'none';
-  document.getElementById('lb-pin-input').value          = '';
-  document.getElementById('lb-pin-error').style.display  = 'none';
-  setTimeout(()=>document.getElementById('lb-pin-input').focus(), 80);
-}
 function showLbContent(){
-  document.getElementById('lb-pin-gate').style.display   = 'none';
-  document.getElementById('lb-unlocked').style.display   = '';
   if(appData) renderLeaderboard();
   showHitCount();
 }
-function checkLbPin(){
-  const entered = document.getElementById('lb-pin-input').value.trim();
-  const correct = localStorage.getItem(LB_PIN_STORE) || DEFAULT_LB_PIN;
-  if(entered === correct){
-    sessionStorage.setItem(LB_PIN_KEY,'1');
-    document.getElementById('lb-pin-error').style.display='none';
-    showLbContent();
-  } else {
-    document.getElementById('lb-pin-error').style.display='';
-    document.getElementById('lb-pin-input').value='';
-    document.getElementById('lb-pin-input').focus();
-  }
-}
-
-document.getElementById('lb-pin-submit').addEventListener('click', checkLbPin);
-document.getElementById('lb-pin-input').addEventListener('keydown', e=>{ if(e.key==='Enter') checkLbPin(); });
 
 // ── Tab switching ─────────────────────────────────────────────────────────────
 document.querySelectorAll('.tab').forEach(btn=>{
@@ -708,10 +655,10 @@ document.querySelectorAll('.tab').forEach(btn=>{
       document.getElementById(`tab-${t}`).classList.toggle('hidden',`tab-${t}`!==`tab-${btn.dataset.tab}`);
     });
     if(btn.dataset.tab==='leaderboard'){
-      if(lbPinUnlocked()) showLbContent(); else showLbGate();
+      showLbContent();
     }
     if(btn.dataset.tab==='flightreport'){
-      if(frPinUnlocked()) showFrContent(); else showFrGate();
+      if(appData) renderFlightReport();
     }
     if(btn.dataset.tab==='stats'){
       initStatsTab();
@@ -723,39 +670,6 @@ document.querySelectorAll('.tab').forEach(btn=>{
 document.getElementById('lb-search').addEventListener('input',e=>{
   if(appData) renderLeaderboard(e.target.value);
 });
-
-// ── Flight Report PIN ─────────────────────────────────────────────────────────
-const FR_PIN_KEY = 'fr_pin_unlocked';
-
-function frPinUnlocked(){ return sessionStorage.getItem(FR_PIN_KEY)==='1'; }
-
-function showFrGate(){
-  document.getElementById('fr-pin-gate').style.display = '';
-  document.getElementById('fr-unlocked').style.display = 'none';
-  document.getElementById('fr-pin-input').value = '';
-  document.getElementById('fr-pin-error').style.display = 'none';
-  setTimeout(()=>document.getElementById('fr-pin-input').focus(), 80);
-}
-function showFrContent(){
-  document.getElementById('fr-pin-gate').style.display = 'none';
-  document.getElementById('fr-unlocked').style.display = '';
-  if(appData) renderFlightReport();
-}
-function checkFrPin(){
-  const entered = document.getElementById('fr-pin-input').value.trim();
-  const correct = localStorage.getItem(LB_PIN_STORE) || DEFAULT_LB_PIN;
-  if(entered === correct){
-    sessionStorage.setItem(FR_PIN_KEY,'1');
-    document.getElementById('fr-pin-error').style.display='none';
-    showFrContent();
-  } else {
-    document.getElementById('fr-pin-error').style.display='';
-    document.getElementById('fr-pin-input').value='';
-    document.getElementById('fr-pin-input').focus();
-  }
-}
-document.getElementById('fr-pin-submit').addEventListener('click', checkFrPin);
-document.getElementById('fr-pin-input').addEventListener('keydown', e=>{ if(e.key==='Enter') checkFrPin(); });
 
 // ── Flight Report ─────────────────────────────────────────────────────────────
 function renderFlightReport(){
