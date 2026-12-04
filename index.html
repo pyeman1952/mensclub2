@@ -674,7 +674,40 @@ table.pt tr:last-child td{border-bottom:1px solid var(--bdr);}
     <button class="sbtn sbtn-sm" onclick="gnAddNet()" style="margin-top:8px;">+ Add Row</button>
   </div>
 
-  <!-- Skill / Draw -->
+  <!-- Skins results -->
+  <div class="card s2" style="margin-bottom:14px;">
+    <h2>Skins Results</h2>
+    <p style="font-size:11px;color:var(--mut);margin-bottom:8px;">Enter each hole where a skin was won. Holes not listed carry forward.</p>
+    <div id="gn-skins-rows"></div>
+    <button class="sbtn sbtn-sm" onclick="gnAddSkin()" style="margin-top:8px;">+ Add Skin</button>
+  </div>
+
+  <!-- POG results -->
+  <div class="card s2" style="margin-bottom:14px;">
+    <h2>POG Results</h2>
+    <p style="font-size:11px;color:var(--mut);margin-bottom:8px;">Unique gross birdie required. Leave blank for carry.</p>
+    <div id="gn-pog-rows"></div>
+    <button class="sbtn sbtn-sm" onclick="gnAddPog()" style="margin-top:8px;">+ Add POG winner</button>
+  </div>
+
+  <!-- Draw Winners -->
+  <div class="card s2" style="margin-bottom:14px;">
+    <h2>Draw Winners</h2>
+    <div style="margin-bottom:12px;">
+      <div style="font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;">🥩 Meat Draw</div>
+      <div id="gn-meat-rows"></div>
+      <button class="sbtn sbtn-sm" onclick="gnAddMeat()" style="margin-top:6px;">+ Add Meat Draw</button>
+    </div>
+    <div>
+      <div style="font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;">💵 50/50 Draw</div>
+      <div class="g2">
+        <div><label class="lbl">Winner</label><input type="text" id="gn-ff-winner" class="ti" placeholder="Winner name"></div>
+        <div><label class="lbl">Amount ($)</label><input type="number" id="gn-ff-amount" class="ti" min="0" step="0.01" placeholder="e.g. 25"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Skill / Draw prizes -->
   <div class="card s2" style="margin-bottom:14px;">
     <h2>Skill &amp; Draw Prizes</h2>
     <div id="gn-skill-rows"></div>
@@ -4340,6 +4373,46 @@ function gnAddSkill(){
   tbody.appendChild(tr);
 }
 
+function gnAddSkin(){
+  const div = document.getElementById('gn-skins-rows');
+  const idx = div.children.length;
+  const row = document.createElement('div');
+  row.style.cssText='display:grid;grid-template-columns:80px 1fr 100px 90px 80px auto;gap:6px;margin-bottom:6px;align-items:center;';
+  row.innerHTML=`
+    <select class="ti" title="Hole"><option value="">Hole</option>${SKINS_HOLES.map(h=>`<option>${h}</option>`).join('')}</select>
+    <input type="text" class="ti" placeholder="Winner name">
+    <select class="ti" title="Flight"><option value="">Flt</option>${FLIGHTS.map(f=>`<option>${f}</option>`).join('')}</select>
+    <input type="text" class="ti" placeholder="Score">
+    <input type="number" class="ti" min="0" step="0.01" placeholder="Pot $">
+    <button class="sbtn sbtn-sm" style="padding:4px 8px;" onclick="this.closest('div').remove()">✕</button>`;
+  div.appendChild(row);
+}
+
+function gnAddPog(){
+  const div = document.getElementById('gn-pog-rows');
+  const row = document.createElement('div');
+  row.style.cssText='display:grid;grid-template-columns:80px 1fr 100px 90px 80px auto;gap:6px;margin-bottom:6px;align-items:center;';
+  row.innerHTML=`
+    <select class="ti" title="Hole"><option value="">Hole</option>${POG_HOLES.map(h=>`<option>${h}</option>`).join('')}</select>
+    <input type="text" class="ti" placeholder="Winner name">
+    <select class="ti" title="Flight"><option value="">Flt</option>${FLIGHTS.map(f=>`<option>${f}</option>`).join('')}</select>
+    <input type="text" class="ti" placeholder="Score">
+    <input type="number" class="ti" min="0" step="0.01" placeholder="Pot $">
+    <button class="sbtn sbtn-sm" style="padding:4px 8px;" onclick="this.closest('div').remove()">✕</button>`;
+  div.appendChild(row);
+}
+
+function gnAddMeat(){
+  const div = document.getElementById('gn-meat-rows');
+  const row = document.createElement('div');
+  row.style.cssText='display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-bottom:6px;align-items:center;';
+  row.innerHTML=`
+    <input type="text" class="ti" placeholder="Winner name">
+    <input type="text" class="ti" placeholder="Prize / description">
+    <button class="sbtn sbtn-sm" style="padding:4px 8px;" onclick="this.closest('div').remove()">✕</button>`;
+  div.appendChild(row);
+}
+
 function gnCollect(){
   const date = document.getElementById('gn-date').value;
   const name = document.getElementById('gn-name').value.trim() || 'Regular Golf';
@@ -4395,9 +4468,46 @@ function gnCollect(){
     mwMap[k].total+= parseFloat(amt)||0;
     if(flt && !mwMap[k].flt) mwMap[k].flt=flt;
   };
+  // Skins
+  const skinsList = [];
+  Array.from(document.getElementById('gn-skins-rows').children).forEach(row=>{
+    const els = row.querySelectorAll('select,input');
+    const hole = els[0].value; const winner = els[1].value.trim();
+    const flt = els[2].value; const score = els[3].value.trim();
+    const pot = parseFloat(els[4].value)||0;
+    if(hole) skinsList.push({hole, winner:winner||null, flt, score, runPot:pot.toFixed(2), paid:!!winner});
+  });
+
+  // POG
+  const pogList = [];
+  Array.from(document.getElementById('gn-pog-rows').children).forEach(row=>{
+    const els = row.querySelectorAll('select,input');
+    const hole = els[0].value; const winner = els[1].value.trim();
+    const flt = els[2].value; const score = els[3].value.trim();
+    const pot = parseFloat(els[4].value)||0;
+    if(hole) pogList.push({hole, winner:winner||null, flt, score, runPot:pot.toFixed(2), paid:!!winner});
+  });
+
+  // Meat draws
+  const meatList = [];
+  Array.from(document.getElementById('gn-meat-rows').children).forEach(row=>{
+    const els = row.querySelectorAll('input');
+    const winner = els[0].value.trim(); const prize = els[1].value.trim();
+    if(winner) meatList.push({winner, prize});
+  });
+
+  // 50/50
+  const ffWinner = (document.getElementById('gn-ff-winner').value||'').trim();
+  const ffAmount = parseFloat(document.getElementById('gn-ff-amount').value)||0;
+  const ff = ffWinner ? {winner:ffWinner, amount:ffAmount.toFixed(2)} : null;
+
   grossRows.forEach(r=>addMW(r.pname,'gross',r.prize,r.flt));
   netRows.forEach(r=>addMW(r.pname,'net',r.prize,r.flt));
+  skinsList.forEach(r=>{ if(r.winner&&r.paid) addMW(r.winner,'skins',r.runPot,r.flt); });
+  pogList.forEach(r=>{ if(r.winner&&r.paid) addMW(r.winner,'pog',r.runPot,r.flt); });
   skillList.forEach(r=>addMW(r.winner,'skill',r.prize,''));
+  meatList.forEach(r=>addMW(r.winner,'draw',0,''));
+  if(ff) addMW(ff.winner,'draw',ff.amount,'');
   const moneyWinners = Object.values(mwMap).filter(m=>m.total>0);
 
   const id = date ? date.replace(/-/g,'_') : `gn_${Date.now()}`;
@@ -4405,7 +4515,7 @@ function gnCollect(){
     id, name, date: formatDateDisplay(date),
     players, gnPool, skinsPool:skPool, pogPool:pgPool,
     grossRows, net:netRows, skill:skillList, moneyWinners,
-    skins:[], pog:[], // skins/POG entered separately via balances tab
+    skins:skinsList, pog:pogList, meat:meatList, ff,
     flights:{A:[],B:[],C:[],D:[]}, // grossRows used directly
     cancelled:false, notes:''
   };
@@ -4434,12 +4544,12 @@ function gnPreviewCommit(){
 function gnClear(){
   if(!confirm('Clear all gross+net entries?')) return;
   gnInited = false;
-  document.getElementById('gn-date').value='';
-  document.getElementById('gn-name').value='';
-  document.getElementById('gn-players').value='';
-  document.getElementById('gn-buyin').value='';
-  document.getElementById('gn-skins').value='';
-  document.getElementById('gn-pog').value='';
+  ['gn-date','gn-name','gn-players','gn-buyin','gn-skins','gn-pog','gn-ff-winner','gn-ff-amount'].forEach(id=>{
+    const el=document.getElementById(id); if(el) el.value='';
+  });
+  ['gn-skins-rows','gn-pog-rows','gn-meat-rows'].forEach(id=>{
+    const el=document.getElementById(id); if(el) el.innerHTML='';
+  });
   gnInit();
 }
 
