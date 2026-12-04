@@ -391,11 +391,15 @@ function renderWeek(w){
     const isWinter = [0,1,2,9,10,11].includes(wkMonth); // Jan=0,Feb=1,Mar=2,Oct=9,Nov=10,Dec=11
     html+=`<div class="psec"><div class="ptitle">Net Winners — Overall${isWinter?' <span title="Winter low net turkey prize">🦃</span>':''}</div>
       <table class="pt"><thead><tr><th>Place</th><th>Player</th><th>Flt</th><th>Net</th><th class="r">Prize</th></tr></thead><tbody>`;
+    // Turkey goes to overall lowest net score across all flights (countback already resolved in netData order)
+    const overallLowNet = isWinter && netData.length ? Math.min(...netData.map(r=>parseFloat(r.score)||999)) : 999;
+    // Among tied low-net scores, the one appearing earliest in netData wins (countback already applied)
+    const turkeyIdx = isWinter ? netData.findIndex(r=>(parseFloat(r.score)||999)===overallLowNet) : -1;
     if(!netData.length){html+=`<tr><td colspan="5" style="color:var(--mut);padding:8px 10px;">No entries</td></tr>`;}
     else netData.forEach((r,ri)=>{
       const sfx=r.place===1?'st':r.place===2?'nd':r.place===3?'rd':'th';
       const bc=r.place<=3?`p${r.place}b`:'pnb';
-      const turkeyBadge = (isWinter && ri===0) ? '<span class="turkey-badge" title="Turkey winner!">🦃</span>' : '';
+      const turkeyBadge = (ri===turkeyIdx) ? '<span class="turkey-badge" title="Turkey winner!">🦃</span>' : '';
       html+=`<tr><td><span class="pbadge ${bc}">${r.place}</span>${r.place}${sfx}${r.cb?' <span class="countback-badge">CB</span>':''}</td>
         <td>${(r.pname||'').replace(/\s*\[TIE\?\]/gi,'').trim()||'—'}${turkeyBadge}</td>
         <td>${r.flt?`<span class="flt-badge">Flt ${r.flt}</span>`:'—'}</td>
