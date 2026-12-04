@@ -577,6 +577,17 @@ table.pt tr:last-child td{border-bottom:1px solid var(--bdr);}
     <button class="sbtn" onclick="manualSyncPots()" style="padding:6px 14px;font-size:12px;">Sync Now</button>
   </div>
 
+  <!-- Emergency backup restore -->
+  <div id="backup-panel" class="card s2" style="margin-bottom:14px;border-left:4px solid var(--gold);">
+    <h2>Emergency Data Backup</h2>
+    <div class="cb">
+      <p style="font-size:12px;color:var(--mut);margin-bottom:10px;">After every successful publish, a full backup is saved to this browser. If GitHub ever loses data, you can restore from here.</p>
+      <div id="backup-status" style="font-size:12px;color:var(--mut);margin-bottom:10px;">Checking backup…</div>
+      <button class="sbtn sbtn-gold" id="btn-restore-backup" style="width:auto;padding:9px 20px;" onclick="restoreFromBackup()">Restore Backup to GitHub</button>
+      <span id="backup-restore-status" style="font-size:12px;margin-left:12px;"></span>
+    </div>
+  </div>
+
   <div class="g2">
 
     <div class="card">
@@ -1251,6 +1262,7 @@ function showTab(tab){
     if(inp) inp.value=t?'••••••••••••••••••••••••':'';
     if(st) st.textContent=t?'✓ Token saved':'No token saved yet';
     if(st) st.style.color=t?'var(--gm)':'var(--mut)';
+    updateBackupStatus();
   }
 }
 
@@ -2771,6 +2783,69 @@ const GH_FILE  = 'payout-data.json';
 function getGHToken(){ try{ return localStorage.getItem('gh_token')||''; }catch(e){return '';} }
 function setGHToken(t){ try{ localStorage.setItem('gh_token',t); }catch(e){} }
 
+// ── Backup status display ──────────────────────────────────────────────────────
+function updateBackupStatus(){
+  const el = document.getElementById('backup-status');
+  if(!el) return;
+  try {
+    const at = localStorage.getItem('gh_data_backup_at');
+    const raw = localStorage.getItem('gh_data_backup');
+    if(!raw || !at){
+      el.textContent = 'No backup saved yet — one is created automatically after the next successful publish.';
+      return;
+    }
+    const data = JSON.parse(raw);
+    const weeks = (data.weeks||[]).length;
+    const dt = new Date(at).toLocaleString();
+    el.innerHTML = `<strong style="color:var(--gm);">✓ Backup available</strong> — ${weeks} week${weeks!==1?'s':''} · saved ${dt}`;
+  } catch(e){ el.textContent = 'Could not read backup.'; }
+}
+
+async function restoreFromBackup(){
+  const statusEl = document.getElementById('backup-restore-status');
+  statusEl.textContent = '';
+  const token = getGHToken();
+  if(!token){ alert('No GitHub token set.'); return; }
+  let data;
+  try {
+    const raw = localStorage.getItem('gh_data_backup');
+    if(!raw) { alert('No backup found in this browser.'); return; }
+    data = JSON.parse(raw);
+  } catch(e){ alert('Backup data is corrupted.'); return; }
+
+  const weeks = (data.weeks||[]).length;
+  if(!confirm(`Restore backup to GitHub?\n\nThis will push ${weeks} week(s) of data.\n\nOnly do this if GitHub is missing data.`)) return;
+
+  statusEl.textContent = 'Restoring…';
+  const headers = {'Authorization':`token ${token}`,'Accept':'application/vnd.github.v3+json','Content-Type':'application/json'};
+  const apiUrl = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${GH_FILE}`;
+
+  let sha = null;
+  try {
+    const cur = await fetch(apiUrl, {headers});
+    if(cur.ok){ const j=await cur.json(); sha=j.sha; }
+  } catch(e){}
+
+  const content = btoa(unescape(encodeURIComponent(JSON.stringify(data, null, 2))));
+  const body = { message:`Emergency restore: ${weeks} week(s) from local backup`, content };
+  if(sha) body.sha = sha;
+
+  try {
+    const res = await fetch(apiUrl, {method:'PUT', headers, body:JSON.stringify(body)});
+    if(res.ok){
+      statusEl.style.color='var(--gm)';
+      statusEl.textContent = `✓ Restored ${weeks} week(s) to GitHub successfully.`;
+    } else {
+      const err = await res.json();
+      statusEl.style.color='var(--red)';
+      statusEl.textContent = `✗ Restore failed: ${err.message}`;
+    }
+  } catch(e){
+    statusEl.style.color='var(--red)';
+    statusEl.textContent = `✗ Error: ${e.message}`;
+  }
+}
+
 async function publishToGitHub(weekKey, name, date, notes, cancelled, total,
   gnPool, skPool, pgPool, grossRows, fdata, netData, skinsData, pogData, skillData,
   meatData, ffWinner, ffAmount, ffPref, rdData, mwList){
@@ -2793,6 +2868,7 @@ async function publishToGitHub(weekKey, name, date, notes, cancelled, total,
 
     let sha = null;
     let existingData = { weeks:[], season:{}, pots:{} };
+    let fetchedOk = false; // tracks whether we got a valid read from GitHub
     try {
       const cur = await fetch(apiUrl, {headers});
       if(cur.ok){
@@ -2800,8 +2876,31 @@ async function publishToGitHub(weekKey, name, date, notes, cancelled, total,
         sha = j.sha;
         const decoded = atob(j.content.replace(/\n/g,''));
         existingData = JSON.parse(decoded);
+        fetchedOk = true;
+      } else if(cur.status === 404){
+        // File doesn't exist yet — first commit, safe to proceed with empty existingData
+        fetchedOk = true;
       }
-    } catch(e){ /* file doesn't exist yet */ }
+      // Any other HTTP status (5xx, 403, etc.) leaves fetchedOk=false → will abort below
+    } catch(e){
+      // Network error or JSON parse error — do NOT proceed, we can't safely merge
+      showGHStatus(`⚠ Publish aborted: could not read existing data from GitHub (${e.message}). No data was overwritten.`, true);
+      return;
+    }
+
+    if(!fetchedOk){
+      showGHStatus('⚠ Publish aborted: GitHub returned an unexpected response. No data was overwritten. Try again in a moment.', true);
+      return;
+    }
+
+    // Safety check: if GitHub returned data but weeks is missing/empty and we have
+    // a localStorage backup with more weeks, warn and use the backup instead
+    const lsBackup = (() => { try { const v=localStorage.getItem('gh_data_backup'); return v?JSON.parse(v):null; } catch(e){ return null; } })();
+    if(lsBackup && (lsBackup.weeks||[]).length > (existingData.weeks||[]).length){
+      console.warn('GitHub returned fewer weeks than local backup — using backup as base');
+      existingData = lsBackup;
+      // sha stays from GitHub (needed for the PUT)
+    }
 
     // Build week record
     const weekRecord = {
@@ -2870,6 +2969,9 @@ async function publishToGitHub(weekKey, name, date, notes, cancelled, total,
 
     const res = await fetch(apiUrl, { method:'PUT', headers, body: JSON.stringify(body) });
     if(res.ok){
+      // Save a local backup of the full dataset so we can recover if GitHub fetch fails next time
+      try { localStorage.setItem('gh_data_backup', JSON.stringify(newData));
+            localStorage.setItem('gh_data_backup_at', new Date().toISOString()); } catch(e){}
       showGHStatus('✓ Results published to public page', false);
     } else {
       const err = await res.json();
