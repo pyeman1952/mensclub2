@@ -593,17 +593,27 @@ function renderPots(){
     <div class="card"><h2>Skins — Current Pot by Hole</h2><div class="cb">
       <table class="gt"><thead><tr><th>Hole</th><th class="r">Pot Balance</th></tr></thead><tbody>`;
   SKINS_HOLES.forEach(h=>{
-    const bal = skinsMap[h]!=null ? skinsMap[h] : (pots[`sk_${h}`]?.pot||0);
+    const key=`sk_${h}`;
+    const bal = skinsMap[h]!=null ? skinsMap[h] : (pots[key]?.pot||0);
+    const paidOut = hasPots && pots[key] && bal===0;
+    const valCell = paidOut
+      ? `<span style="color:var(--mut);font-style:italic;font-size:12px;">paid out</span>`
+      : `<span style="font-weight:700;color:var(--gold);">${fmt(bal)}</span>`;
     html+=`<tr><td style="font-weight:600;">${h}</td>
-      <td style="text-align:right;font-weight:700;color:var(--gold);">${fmt(bal)}</td></tr>`;
+      <td style="text-align:right;">${valCell}</td></tr>`;
   });
   html+=`</tbody></table></div></div>
     <div class="card"><h2>Pots of Gold — Current Pot by Hole</h2><div class="cb">
       <table class="gt"><thead><tr><th>Hole</th><th class="r">Pot Balance</th></tr></thead><tbody>`;
   POG_HOLES.forEach(h=>{
-    const bal = pogMap[h]!=null ? pogMap[h] : (pots[`pg_${h}`]?.pot||0);
+    const key=`pg_${h}`;
+    const bal = pogMap[h]!=null ? pogMap[h] : (pots[key]?.pot||0);
+    const paidOut = hasPots && pots[key] && bal===0;
+    const valCell = paidOut
+      ? `<span style="color:var(--mut);font-style:italic;font-size:12px;">paid out</span>`
+      : `<span style="font-weight:700;color:var(--gold);">${fmt(bal)}</span>`;
     html+=`<tr><td style="font-weight:600;"><span class="pog-dot"></span>${h}</td>
-      <td style="text-align:right;font-weight:700;color:var(--gold);">${fmt(bal)}</td></tr>`;
+      <td style="text-align:right;">${valCell}</td></tr>`;
   });
   html+=`</tbody></table></div></div></div>`;
   document.getElementById('pots-content').innerHTML=html;
