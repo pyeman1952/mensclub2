@@ -1446,9 +1446,9 @@ function refreshHistPanel(){
   const lastPA = lastWk?.potsAfter||{};
   const prevPA = prevWk?.potsAfter||{};
   // Build runPot lookup from last week's skins/pog arrays (exact paid amounts)
-  const skRunPot={}, pgRunPot={}, skStoredPot={}, pgStoredPot={};
-  (lastWk?.skinsData||lastWk?.skins||[]).forEach(r=>{ if(r.hole!=null){ skRunPot[r.hole]=parseFloat(r.runPot)||0; skStoredPot[r.hole]=parseFloat(r.stored)||0; }});
-  (lastWk?.pogData||lastWk?.pog||[]).forEach(r=>{ if(r.hole!=null){ pgRunPot[r.hole]=parseFloat(r.runPot)||0; pgStoredPot[r.hole]=parseFloat(r.stored)||0; }});
+  const skRunPot={}, pgRunPot={}, skWeeklyMap={}, pgWeeklyMap={};
+  (lastWk?.skinsData||lastWk?.skins||[]).forEach(r=>{ if(r.hole!=null){ skRunPot[r.hole]=parseFloat(r.runPot)||0; skWeeklyMap[r.hole]=parseFloat(r.weekly)||0; }});
+  (lastWk?.pogData||lastWk?.pog||[]).forEach(r=>{ if(r.hole!=null){ pgRunPot[r.hole]=parseFloat(r.runPot)||0; pgWeeklyMap[r.hole]=parseFloat(r.weekly)||0; }});
   // Weekly per-hole contributions for the last committed week (fallback)
   const skWeekly = lastWk ? (parseFloat(lastWk.skinsPool)||0) / SKINS_HOLES.length : 0;
   const pgWeekly = lastWk ? (parseFloat(lastWk.pogPool)||0)   / POG_HOLES.length   : 0;
@@ -1468,8 +1468,8 @@ function refreshHistPanel(){
     const lastPot=lastPA[key]!==undefined?(parseFloat(lastPA[key]?.pot)||0):(skinsPots[h]?.pot||0);
     const diff=lastPot-prevPot;
     const d=lastWk?(lastPA[key]||{}):(skinsPots[h]||{});
-    const skWkly = skRunPot[h]!=null ? (skRunPot[h]-(skStoredPot[h]||0)) : skWeekly;
-    const paidAmt = skRunPot[h]!=null ? skRunPot[h] : (prevPot+skWeekly);
+    const skWkly = skWeeklyMap[h]||skWeekly;
+    const paidAmt = skRunPot[h]||( prevPot+skWeekly);
     const diffCell=(diff<0||lastPot===0)?`<span style="color:var(--mut);font-style:italic;">+$${skWkly.toFixed(2)} = $${paidAmt.toFixed(2)} paid out</span>`:`<span style="color:var(--gm);">+$${diff.toFixed(2)}</span>`;
     return `<tr><td>${h}</td><td class="tdr" style="color:var(--mut);">$${prevPot.toFixed(2)}</td><td class="tdr">${diffCell}</td><td class="tdr pot-display">$${lastPot.toFixed(2)}</td><td style="color:var(--mut);font-size:11px;">${d.updatedAt?new Date(d.updatedAt).toLocaleDateString():'—'}</td></tr>`;
   }).join('');
@@ -1480,8 +1480,8 @@ function refreshHistPanel(){
     const lastPot=lastPA[key]!==undefined?(parseFloat(lastPA[key]?.pot)||0):(pogPots[h]?.pot||0);
     const diff=lastPot-prevPot;
     const d=lastWk?(lastPA[key]||{}):(pogPots[h]||{});
-    const pgWkly = pgRunPot[h]!=null ? (pgRunPot[h]-(pgStoredPot[h]||0)) : pgWeekly;
-    const paidAmt = pgRunPot[h]!=null ? pgRunPot[h] : (prevPot+pgWeekly);
+    const pgWkly = pgWeeklyMap[h]||pgWeekly;
+    const paidAmt = pgRunPot[h]||(prevPot+pgWeekly);
     const diffCell=(diff<0||lastPot===0)?`<span style="color:var(--mut);font-style:italic;">+$${pgWkly.toFixed(2)} = $${paidAmt.toFixed(2)} paid out</span>`:`<span style="color:var(--gm);">+$${diff.toFixed(2)}</span>`;
     return `<tr><td><span class="pog-dot"></span>${h}</td><td class="tdr" style="color:var(--mut);">$${prevPot.toFixed(2)}</td><td class="tdr">${diffCell}</td><td class="tdr pot-display">$${lastPot.toFixed(2)}</td><td style="color:var(--mut);font-size:11px;">${d.updatedAt?new Date(d.updatedAt).toLocaleDateString():'—'}</td></tr>`;
   }).join('');
