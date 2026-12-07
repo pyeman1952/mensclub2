@@ -1461,7 +1461,7 @@ function refreshHistPanel(){
     const lastPot=lastPA[key]!==undefined?(parseFloat(lastPA[key]?.pot)||0):(skinsPots[h]?.pot||0);
     const diff=lastPot-prevPot;
     const d=lastWk?(lastPA[key]||{}):(skinsPots[h]||{});
-    const diffCell=(diff<0||lastPot===0)?`<span style="color:var(--mut);font-style:italic;">paid out</span>`:`<span style="color:var(--gm);">+$${diff.toFixed(2)}</span>`;
+    const diffCell=(diff<0||lastPot===0)?`<span style="color:var(--mut);font-style:italic;">$${prevPot.toFixed(2)} paid out</span>`:`<span style="color:var(--gm);">+$${diff.toFixed(2)}</span>`;
     return `<tr><td>${h}</td><td class="tdr" style="color:var(--mut);">$${prevPot.toFixed(2)}</td><td class="tdr">${diffCell}</td><td class="tdr pot-display">$${lastPot.toFixed(2)}</td><td style="color:var(--mut);font-size:11px;">${d.updatedAt?new Date(d.updatedAt).toLocaleDateString():'—'}</td></tr>`;
   }).join('');
   const pg=document.getElementById('hist-pog');
@@ -1471,7 +1471,7 @@ function refreshHistPanel(){
     const lastPot=lastPA[key]!==undefined?(parseFloat(lastPA[key]?.pot)||0):(pogPots[h]?.pot||0);
     const diff=lastPot-prevPot;
     const d=lastWk?(lastPA[key]||{}):(pogPots[h]||{});
-    const diffCell=(diff<0||lastPot===0)?`<span style="color:var(--mut);font-style:italic;">paid out</span>`:`<span style="color:var(--gm);">+$${diff.toFixed(2)}</span>`;
+    const diffCell=(diff<0||lastPot===0)?`<span style="color:var(--mut);font-style:italic;">$${prevPot.toFixed(2)} paid out</span>`:`<span style="color:var(--gm);">+$${diff.toFixed(2)}</span>`;
     return `<tr><td><span class="pog-dot"></span>${h}</td><td class="tdr" style="color:var(--mut);">$${prevPot.toFixed(2)}</td><td class="tdr">${diffCell}</td><td class="tdr pot-display">$${lastPot.toFixed(2)}</td><td style="color:var(--mut);font-size:11px;">${d.updatedAt?new Date(d.updatedAt).toLocaleDateString():'—'}</td></tr>`;
   }).join('');
   const hw=document.getElementById('hist-weeks');
