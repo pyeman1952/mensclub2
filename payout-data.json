@@ -7098,9 +7098,9 @@
         {
           "hole": 3,
           "winner": "",
-          "runPot": 465,
+          "runPot": 365,
           "payout": 465,
-          "stored": 415,
+          "stored": 315,
           "weekly": 50,
           "paid": false,
           "guest": false,
@@ -7109,9 +7109,9 @@
         {
           "hole": 4,
           "winner": "",
-          "runPot": 417,
+          "runPot": 267,
           "payout": 417,
-          "stored": 367,
+          "stored": 217,
           "weekly": 50,
           "paid": false,
           "guest": false,
