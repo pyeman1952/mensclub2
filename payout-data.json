@@ -5562,7 +5562,7 @@
     },
     {
       "id": "2026_11_22",
-      "name": "Week 7 \u2014 regular golf",
+      "name": "Week 7 — regular golf",
       "date": "November 22, 2026",
       "notes": "",
       "cancelled": false,
@@ -6644,7 +6644,7 @@
     },
     {
       "id": "2026_11_29",
-      "name": "Week 8 \u2014 Regular golf",
+      "name": "Week 8 — Regular golf",
       "date": "November 29, 2026",
       "notes": "First day of 3 flights all net within each flight",
       "cancelled": false,
@@ -7155,14 +7155,14 @@
         {
           "hole": 2,
           "winner": "Slater, Brian",
-          "prize": "LP, Sponsored by the Men's Club \u2014 credit in bar",
+          "prize": "LP, Sponsored by the Men's Club — credit in bar",
           "cash": 20,
           "pref": ""
         },
         {
           "hole": 3,
           "winner": "Haigh, Iain",
-          "prize": "LP, Sponsored by the Men's Club \u2014 credit in bar",
+          "prize": "LP, Sponsored by the Men's Club — credit in bar",
           "cash": 20,
           "pref": ""
         },
@@ -7176,7 +7176,7 @@
         {
           "hole": 5,
           "winner": "Rautenberg, Gerry",
-          "prize": "LP, Sponsored by the Men's Club \u2014 credit in Pro Shop",
+          "prize": "LP, Sponsored by the Men's Club — credit in Pro Shop",
           "cash": 20,
           "pref": ""
         },
@@ -7204,7 +7204,7 @@
         {
           "hole": 10,
           "winner": "Rallison, Joan",
-          "prize": "LP, Sponsored by the Men's Club \u2014 credit in Pro Shop",
+          "prize": "LP, Sponsored by the Men's Club — credit in Pro Shop",
           "cash": 20,
           "pref": ""
         },
@@ -7325,11 +7325,11 @@
           },
           "gross": 0,
           "net": 25,
-          "skins": 80.0,
+          "skins": 80,
           "pog": 0,
           "skill": 0,
           "draw": 0,
-          "total": 105.0,
+          "total": 105,
           "weeks": 1,
           "flt": "C"
         },
@@ -7835,583 +7835,583 @@
   ],
   "season": {
     "Silvio Alberti": {
-      "gross": 55.0,
-      "net": 15.0,
-      "skins": 25.0,
-      "pog": 120.0,
-      "skill": 40.0,
-      "draw": 0.0,
-      "total": 255.0,
+      "gross": 55,
+      "net": 15,
+      "skins": 25,
+      "pog": 120,
+      "skill": 40,
+      "draw": 0,
+      "total": 255,
       "weeks": 6
     },
     "Keith Allen": {
-      "gross": 40.0,
-      "net": 0.0,
-      "skins": 0.0,
-      "pog": 0.0,
-      "skill": 0.0,
-      "draw": 0.0,
-      "total": 40.0,
+      "gross": 40,
+      "net": 0,
+      "skins": 0,
+      "pog": 0,
+      "skill": 0,
+      "draw": 0,
+      "total": 40,
       "weeks": 1
     },
     "Ted Baker": {
-      "gross": 0.0,
-      "net": 50.0,
-      "skins": 38.0,
-      "pog": 0.0,
-      "skill": 0.0,
-      "draw": 0.0,
-      "total": 88.0,
+      "gross": 0,
+      "net": 50,
+      "skins": 38,
+      "pog": 0,
+      "skill": 0,
+      "draw": 0,
+      "total": 88,
       "weeks": 3
     },
     "Randy Bennett": {
-      "gross": 20.0,
-      "net": 35.0,
-      "skins": 38.0,
-      "pog": 0.0,
-      "skill": 0.0,
-      "draw": 0.0,
-      "total": 93.0,
+      "gross": 20,
+      "net": 35,
+      "skins": 38,
+      "pog": 0,
+      "skill": 0,
+      "draw": 0,
+      "total": 93,
       "weeks": 2
     },
     "Gord Bohmer": {
-      "gross": 0.0,
-      "net": 15.0,
-      "skins": 38.0,
-      "pog": 0.0,
-      "skill": 0.0,
-      "draw": 0.0,
-      "total": 53.0,
+      "gross": 0,
+      "net": 15,
+      "skins": 38,
+      "pog": 0,
+      "skill": 0,
+      "draw": 0,
+      "total": 53,
       "weeks": 1
     },
     "Mitch Carr-Hilton": {
-      "gross": 70.0,
-      "net": 15.0,
-      "skins": 55.0,
-      "pog": 0.0,
-      "skill": 20.0,
-      "draw": 0.0,
-      "total": 160.0,
+      "gross": 70,
+      "net": 15,
+      "skins": 55,
+      "pog": 0,
+      "skill": 20,
+      "draw": 0,
+      "total": 160,
       "weeks": 5
     },
     "Rick Dawson": {
-      "gross": 30.0,
-      "net": 10.0,
-      "skins": 0.0,
-      "pog": 0.0,
-      "skill": 20.0,
-      "draw": 0.0,
-      "total": 60.0,
+      "gross": 30,
+      "net": 10,
+      "skins": 0,
+      "pog": 0,
+      "skill": 20,
+      "draw": 0,
+      "total": 60,
       "weeks": 3
     },
     "Steve Dewitt": {
-      "gross": 30.0,
-      "net": 60.0,
-      "skins": 176.0,
-      "pog": 0.0,
-      "skill": 0.0,
-      "draw": 0.0,
-      "total": 266.0,
+      "gross": 30,
+      "net": 60,
+      "skins": 176,
+      "pog": 0,
+      "skill": 0,
+      "draw": 0,
+      "total": 266,
       "weeks": 4
     },
     "Craig Follis": {
-      "gross": 45.0,
-      "net": 55.0,
-      "skins": 147.0,
-      "pog": 0.0,
-      "skill": 0.0,
-      "draw": 40.0,
-      "total": 287.0,
+      "gross": 45,
+      "net": 55,
+      "skins": 147,
+      "pog": 0,
+      "skill": 0,
+      "draw": 40,
+      "total": 287,
       "weeks": 5
     },
     "Jim Green": {
-      "gross": 70.0,
-      "net": 0.0,
-      "skins": 38.0,
-      "pog": 0.0,
-      "skill": 0.0,
-      "draw": 0.0,
-      "total": 108.0,
+      "gross": 70,
+      "net": 0,
+      "skins": 38,
+      "pog": 0,
+      "skill": 0,
+      "draw": 0,
+      "total": 108,
       "weeks": 2
     },
     "Larry Hunt": {
-      "gross": 20.0,
-      "net": 65.0,
-      "skins": 71.0,
-      "pog": 0.0,
-      "skill": 20.0,
-      "draw": 0.0,
-      "total": 176.0,
+      "gross": 20,
+      "net": 65,
+      "skins": 71,
+      "pog": 0,
+      "skill": 20,
+      "draw": 0,
+      "total": 176,
       "weeks": 5
     },
     "Greg Koster": {
-      "gross": 165.0,
-      "net": 0.0,
-      "skins": 0.0,
-      "pog": 98.0,
-      "skill": 40.0,
-      "draw": 0.0,
-      "total": 263.0,
+      "gross": 165,
+      "net": 0,
+      "skins": 0,
+      "pog": 98,
+      "skill": 40,
+      "draw": 0,
+      "total": 263,
       "weeks": 5
     },
     "Gord Lund": {
-      "gross": 20.0,
-      "net": 0.0,
-      "skins": 0.0,
-      "pog": 0.0,
-      "skill": 0.0,
-      "draw": 0.0,
-      "total": 20.0,
+      "gross": 20,
+      "net": 0,
+      "skins": 0,
+      "pog": 0,
+      "skill": 0,
+      "draw": 0,
+      "total": 20,
       "weeks": 1
     },
     "Dennis Lychak": {
-      "gross": 40.0,
-      "net": 60.0,
-      "skins": 144.0,
-      "pog": 365.0,
-      "skill": 20.0,
-      "draw": 0.0,
-      "total": 629.0,
+      "gross": 40,
+      "net": 60,
+      "skins": 144,
+      "pog": 365,
+      "skill": 20,
+      "draw": 0,
+      "total": 629,
       "weeks": 6
     },
     "Mike Matheson": {
-      "gross": 20.0,
-      "net": 60.0,
-      "skins": 38.0,
-      "pog": 0.0,
-      "skill": 0.0,
-      "draw": 0.0,
-      "total": 118.0,
+      "gross": 20,
+      "net": 60,
+      "skins": 38,
+      "pog": 0,
+      "skill": 0,
+      "draw": 0,
+      "total": 118,
       "weeks": 3
     },
     "Scott Murray": {
-      "gross": 0.0,
-      "net": 60.0,
-      "skins": 0.0,
-      "pog": 0.0,
-      "skill": 0.0,
-      "draw": 0.0,
-      "total": 60.0,
+      "gross": 0,
+      "net": 60,
+      "skins": 0,
+      "pog": 0,
+      "skill": 0,
+      "draw": 0,
+      "total": 60,
       "weeks": 3
     },
     "Corey Nickerson": {
-      "gross": 20.0,
-      "net": 10.0,
-      "skins": 0.0,
-      "pog": 98.0,
-      "skill": 20.0,
-      "draw": 0.0,
-      "total": 148.0,
+      "gross": 20,
+      "net": 10,
+      "skins": 0,
+      "pog": 98,
+      "skill": 20,
+      "draw": 0,
+      "total": 148,
       "weeks": 3
     },
     "Matt Noble": {
-      "gross": 0.0,
-      "net": 25.0,
-      "skins": 0.0,
-      "pog": 0.0,
-      "skill": 0.0,
-      "draw": 0.0,
-      "total": 25.0,
+      "gross": 0,
+      "net": 25,
+      "skins": 0,
+      "pog": 0,
+      "skill": 0,
+      "draw": 0,
+      "total": 25,
       "weeks": 1
     },
     "Bryan Phelan": {
-      "gross": 20.0,
-      "net": 45.0,
-      "skins": 35.0,
-      "pog": 0.0,
-      "skill": 0.0,
-      "draw": 0.0,
-      "total": 70.0,
+      "gross": 20,
+      "net": 45,
+      "skins": 35,
+      "pog": 0,
+      "skill": 0,
+      "draw": 0,
+      "total": 70,
       "weeks": 3
     },
     "Kevin Riordan": {
-      "gross": 0.0,
-      "net": 40.0,
-      "skins": 82.0,
-      "pog": 0.0,
-      "skill": 0.0,
-      "draw": 0.0,
-      "total": 122.0,
+      "gross": 0,
+      "net": 40,
+      "skins": 82,
+      "pog": 0,
+      "skill": 0,
+      "draw": 0,
+      "total": 122,
       "weeks": 4
     },
     "Doug Rushton": {
-      "gross": 30.0,
-      "net": 50.0,
-      "skins": 38.0,
-      "pog": 0.0,
-      "skill": 20.0,
-      "draw": 0.0,
-      "total": 138.0,
+      "gross": 30,
+      "net": 50,
+      "skins": 38,
+      "pog": 0,
+      "skill": 20,
+      "draw": 0,
+      "total": 138,
       "weeks": 6
     },
     "Mike Schwarz": {
-      "gross": 30.0,
-      "net": 60.0,
-      "skins": 110.0,
-      "pog": 0.0,
-      "skill": 20.0,
-      "draw": 0.0,
-      "total": 220.0,
+      "gross": 30,
+      "net": 60,
+      "skins": 110,
+      "pog": 0,
+      "skill": 20,
+      "draw": 0,
+      "total": 220,
       "weeks": 3
     },
     "Trent Skinner": {
-      "gross": 20.0,
-      "net": 55.0,
-      "skins": 0.0,
-      "pog": 0.0,
-      "skill": 0.0,
-      "draw": 0.0,
-      "total": 75.0,
+      "gross": 20,
+      "net": 55,
+      "skins": 0,
+      "pog": 0,
+      "skill": 0,
+      "draw": 0,
+      "total": 75,
       "weeks": 4
     },
     "Yvonne Stewart": {
-      "gross": 0.0,
-      "net": 25.0,
-      "skins": 38.0,
-      "pog": 0.0,
-      "skill": 20.0,
-      "draw": 0.0,
-      "total": 83.0,
+      "gross": 0,
+      "net": 25,
+      "skins": 38,
+      "pog": 0,
+      "skill": 20,
+      "draw": 0,
+      "total": 83,
       "weeks": 3
     },
     "Bob Tarbuck": {
-      "gross": 0.0,
-      "net": 40.0,
-      "skins": 0.0,
-      "pog": 44.0,
-      "skill": 0.0,
-      "draw": 0.0,
-      "total": 84.0,
+      "gross": 0,
+      "net": 40,
+      "skins": 0,
+      "pog": 44,
+      "skill": 0,
+      "draw": 0,
+      "total": 84,
       "weeks": 3
     },
     "Keith Allan": {
-      "gross": 30.0,
-      "net": 20.0,
-      "skins": 19.0,
-      "pog": 0.0,
-      "skill": 0.0,
-      "draw": 0.0,
-      "total": 69.0,
+      "gross": 30,
+      "net": 20,
+      "skins": 19,
+      "pog": 0,
+      "skill": 0,
+      "draw": 0,
+      "total": 69,
       "weeks": 2
     },
     "Randy Arduini": {
-      "gross": 0.0,
-      "net": 40.0,
-      "skins": 0.0,
-      "pog": 0.0,
-      "skill": 0.0,
-      "draw": 0.0,
-      "total": 40.0,
+      "gross": 0,
+      "net": 40,
+      "skins": 0,
+      "pog": 0,
+      "skill": 0,
+      "draw": 0,
+      "total": 40,
       "weeks": 1
     },
     "Thyssen De Goede": {
-      "gross": 65.0,
-      "net": 30.0,
-      "skins": 0.0,
-      "pog": 0.0,
-      "skill": 0.0,
-      "draw": 0.0,
-      "total": 95.0,
+      "gross": 65,
+      "net": 30,
+      "skins": 0,
+      "pog": 0,
+      "skill": 0,
+      "draw": 0,
+      "total": 95,
       "weeks": 3
     },
     "Rod Gray": {
-      "gross": 0.0,
-      "net": 20.0,
-      "skins": 0.0,
-      "pog": 0.0,
-      "skill": 20.0,
-      "draw": 0.0,
-      "total": 40.0,
+      "gross": 0,
+      "net": 20,
+      "skins": 0,
+      "pog": 0,
+      "skill": 20,
+      "draw": 0,
+      "total": 40,
       "weeks": 2
     },
     "Dan Haaf": {
-      "gross": 15.0,
-      "net": 0.0,
-      "skins": 19.0,
-      "pog": 0.0,
-      "skill": 0.0,
-      "draw": 0.0,
-      "total": 34.0,
+      "gross": 15,
+      "net": 0,
+      "skins": 19,
+      "pog": 0,
+      "skill": 0,
+      "draw": 0,
+      "total": 34,
       "weeks": 2
     },
     "Iain Haigh": {
-      "gross": 45.0,
-      "net": 75.0,
-      "skins": 31.0,
-      "pog": 106.0,
-      "skill": 0.0,
-      "draw": 0.0,
-      "total": 183.0,
+      "gross": 45,
+      "net": 75,
+      "skins": 31,
+      "pog": 106,
+      "skill": 0,
+      "draw": 0,
+      "total": 183,
       "weeks": 5
     },
     "Gary Houg": {
-      "gross": 0.0,
-      "net": 15.0,
-      "skins": 0.0,
-      "pog": 0.0,
-      "skill": 0.0,
-      "draw": 0.0,
-      "total": 15.0,
+      "gross": 0,
+      "net": 15,
+      "skins": 0,
+      "pog": 0,
+      "skill": 0,
+      "draw": 0,
+      "total": 15,
       "weeks": 1
     },
     "Mandy Johns": {
-      "gross": 30.0,
-      "net": 0.0,
-      "skins": 19.0,
-      "pog": 0.0,
-      "skill": 0.0,
-      "draw": 0.0,
-      "total": 49.0,
+      "gross": 30,
+      "net": 0,
+      "skins": 19,
+      "pog": 0,
+      "skill": 0,
+      "draw": 0,
+      "total": 49,
       "weeks": 2
     },
     "Ian Mclean": {
-      "gross": 0.0,
-      "net": 20.0,
-      "skins": 0.0,
-      "pog": 0.0,
-      "skill": 0.0,
-      "draw": 0.0,
-      "total": 20.0,
+      "gross": 0,
+      "net": 20,
+      "skins": 0,
+      "pog": 0,
+      "skill": 0,
+      "draw": 0,
+      "total": 20,
       "weeks": 1
     },
     "Kelly Mullock": {
-      "gross": 0.0,
-      "net": 35.0,
-      "skins": 16.0,
-      "pog": 0.0,
-      "skill": 0.0,
-      "draw": 0.0,
-      "total": 51.0,
+      "gross": 0,
+      "net": 35,
+      "skins": 16,
+      "pog": 0,
+      "skill": 0,
+      "draw": 0,
+      "total": 51,
       "weeks": 2
     },
     "Scott Parsons": {
-      "gross": 0.0,
-      "net": 0.0,
-      "skins": 57.0,
-      "pog": 0.0,
-      "skill": 0.0,
-      "draw": 0.0,
-      "total": 57.0,
+      "gross": 0,
+      "net": 0,
+      "skins": 57,
+      "pog": 0,
+      "skill": 0,
+      "draw": 0,
+      "total": 57,
       "weeks": 1
     },
     "Brian Slater": {
-      "gross": 55.0,
-      "net": 0.0,
-      "skins": 0.0,
-      "pog": 0.0,
-      "skill": 0.0,
-      "draw": 0.0,
-      "total": 55.0,
+      "gross": 55,
+      "net": 0,
+      "skins": 0,
+      "pog": 0,
+      "skill": 0,
+      "draw": 0,
+      "total": 55,
       "weeks": 2
     },
     "Rick Smith": {
-      "gross": 50.0,
-      "net": 10.0,
-      "skins": 0.0,
-      "pog": 0.0,
-      "skill": 0.0,
-      "draw": 0.0,
-      "total": 60.0,
+      "gross": 50,
+      "net": 10,
+      "skins": 0,
+      "pog": 0,
+      "skill": 0,
+      "draw": 0,
+      "total": 60,
       "weeks": 3
     },
     "Carl Webber": {
-      "gross": 20.0,
-      "net": 15.0,
-      "skins": 0.0,
-      "pog": 0.0,
-      "skill": 0.0,
-      "draw": 0.0,
-      "total": 35.0,
+      "gross": 20,
+      "net": 15,
+      "skins": 0,
+      "pog": 0,
+      "skill": 0,
+      "draw": 0,
+      "total": 35,
       "weeks": 2
     },
     "Jason Cox": {
-      "gross": 45.0,
-      "net": 25.0,
-      "skins": 0.0,
-      "pog": 0.0,
-      "skill": 0.0,
-      "draw": 0.0,
-      "total": 70.0,
+      "gross": 45,
+      "net": 25,
+      "skins": 0,
+      "pog": 0,
+      "skill": 0,
+      "draw": 0,
+      "total": 70,
       "weeks": 3
     },
     "Dave Fauteux": {
-      "gross": 0.0,
-      "net": 25.0,
-      "skins": 0.0,
-      "pog": 0.0,
-      "skill": 0.0,
-      "draw": 40.0,
-      "total": 65.0,
+      "gross": 0,
+      "net": 25,
+      "skins": 0,
+      "pog": 0,
+      "skill": 0,
+      "draw": 40,
+      "total": 65,
       "weeks": 2
     },
     "Gavin Haigh": {
-      "gross": 0.0,
-      "net": 40.0,
-      "skins": 12.0,
-      "pog": 0.0,
-      "skill": 0.0,
-      "draw": 0.0,
-      "total": 52.0,
+      "gross": 0,
+      "net": 40,
+      "skins": 12,
+      "pog": 0,
+      "skill": 0,
+      "draw": 0,
+      "total": 52,
       "weeks": 1
     },
     "Darrell Smith": {
-      "gross": 0.0,
-      "net": 60.0,
-      "skins": 0.0,
-      "pog": 245.0,
-      "skill": 20.0,
-      "draw": 0.0,
-      "total": 325.0,
+      "gross": 0,
+      "net": 60,
+      "skins": 0,
+      "pog": 245,
+      "skill": 20,
+      "draw": 0,
+      "total": 325,
       "weeks": 5
     },
     "Ham Stewart": {
-      "gross": 75.0,
-      "net": 15.0,
-      "skins": 0.0,
-      "pog": 0.0,
-      "skill": 0.0,
-      "draw": 0.0,
-      "total": 90.0,
+      "gross": 75,
+      "net": 15,
+      "skins": 0,
+      "pog": 0,
+      "skill": 0,
+      "draw": 0,
+      "total": 90,
       "weeks": 4
     },
     "Paul VanVelzen": {
-      "gross": 45.0,
-      "net": 10.0,
-      "skins": 15.0,
-      "pog": 50.0,
-      "skill": 0.0,
-      "draw": 0.0,
-      "total": 120.0,
+      "gross": 45,
+      "net": 10,
+      "skins": 15,
+      "pog": 50,
+      "skill": 0,
+      "draw": 0,
+      "total": 120,
       "weeks": 4
     },
     "Appleyard, Laurie": {
-      "gross": 0.0,
-      "net": 0.0,
-      "skins": 0.0,
-      "pog": 0.0,
-      "skill": 0.0,
-      "draw": 0.0,
-      "total": 0.0,
+      "gross": 0,
+      "net": 0,
+      "skins": 0,
+      "pog": 0,
+      "skill": 0,
+      "draw": 0,
+      "total": 0,
       "weeks": 1
     },
     "Ferguson, Larry": {
-      "gross": 0.0,
-      "net": 10.0,
-      "skins": 0.0,
-      "pog": 0.0,
-      "skill": 0.0,
-      "draw": 0.0,
-      "total": 10.0,
+      "gross": 0,
+      "net": 10,
+      "skins": 0,
+      "pog": 0,
+      "skill": 0,
+      "draw": 0,
+      "total": 10,
       "weeks": 1
     },
     "Koster, Gerry": {
-      "gross": 25.0,
-      "net": 20.0,
-      "skins": 0.0,
-      "pog": 0.0,
-      "skill": 0.0,
-      "draw": 0.0,
-      "total": 45.0,
+      "gross": 25,
+      "net": 20,
+      "skins": 0,
+      "pog": 0,
+      "skill": 0,
+      "draw": 0,
+      "total": 45,
       "weeks": 2
     },
     "Rallison, Gord": {
-      "gross": 25.0,
-      "net": 15.0,
-      "skins": 0.0,
-      "pog": 0.0,
-      "skill": 0.0,
-      "draw": 0.0,
-      "total": 40.0,
+      "gross": 25,
+      "net": 15,
+      "skins": 0,
+      "pog": 0,
+      "skill": 0,
+      "draw": 0,
+      "total": 40,
       "weeks": 2
     },
     "Sheldon, Rick": {
-      "gross": 30.0,
-      "net": 0.0,
-      "skins": 0.0,
-      "pog": 0.0,
-      "skill": 0.0,
-      "draw": 0.0,
-      "total": 30.0,
+      "gross": 30,
+      "net": 0,
+      "skins": 0,
+      "pog": 0,
+      "skill": 0,
+      "draw": 0,
+      "total": 30,
       "weeks": 1
     },
     "Titchener, Peter": {
-      "gross": 0.0,
-      "net": 15.0,
-      "skins": 0.0,
-      "pog": 0.0,
-      "skill": 0.0,
-      "draw": 0.0,
-      "total": 15.0,
+      "gross": 0,
+      "net": 15,
+      "skins": 0,
+      "pog": 0,
+      "skill": 0,
+      "draw": 0,
+      "total": 15,
       "weeks": 1
     },
     "Yarrow, Ben": {
-      "gross": 25.0,
-      "net": 0.0,
-      "skins": 20.0,
-      "pog": 0.0,
-      "skill": 0.0,
-      "draw": 0.0,
-      "total": 45.0,
+      "gross": 25,
+      "net": 0,
+      "skins": 20,
+      "pog": 0,
+      "skill": 0,
+      "draw": 0,
+      "total": 45,
       "weeks": 2
     },
     "Pye, Dave": {
-      "gross": 20.0,
-      "net": 15.0,
-      "skins": 0.0,
-      "pog": 0.0,
-      "skill": 20.0,
-      "draw": 0.0,
-      "total": 55.0,
+      "gross": 20,
+      "net": 15,
+      "skins": 0,
+      "pog": 0,
+      "skill": 20,
+      "draw": 0,
+      "total": 55,
       "weeks": 3
     },
     "Rallison, Jordan": {
-      "gross": 25.0,
-      "net": 30.0,
-      "skins": 167.0,
-      "pog": 0.0,
-      "skill": 0.0,
-      "draw": 0.0,
-      "total": 222.0,
+      "gross": 25,
+      "net": 30,
+      "skins": 167,
+      "pog": 0,
+      "skill": 0,
+      "draw": 0,
+      "total": 222,
       "weeks": 2
     },
     "Friesen, Crystal": {
-      "gross": 25.0,
-      "net": 40.0,
-      "skins": 0.0,
-      "pog": 0.0,
-      "skill": 0.0,
-      "draw": 0.0,
-      "total": 65.0,
+      "gross": 25,
+      "net": 40,
+      "skins": 0,
+      "pog": 0,
+      "skill": 0,
+      "draw": 0,
+      "total": 65,
       "weeks": 2
     },
     "Erickson, Murray": {
-      "gross": 30.0,
-      "net": 0.0,
-      "skins": 77.0,
-      "pog": 0.0,
-      "skill": 0.0,
-      "draw": 0.0,
-      "total": 45.0,
+      "gross": 30,
+      "net": 0,
+      "skins": 77,
+      "pog": 0,
+      "skill": 0,
+      "draw": 0,
+      "total": 45,
       "weeks": 1
     },
     "Lund, Gordon": {
-      "gross": 0.0,
-      "net": 20.0,
-      "skins": 0.0,
-      "pog": 0.0,
-      "skill": 20.0,
-      "draw": 0.0,
-      "total": 20.0,
+      "gross": 0,
+      "net": 20,
+      "skins": 0,
+      "pog": 0,
+      "skill": 20,
+      "draw": 0,
+      "total": 20,
       "weeks": 1
     },
     "Rallison, Joan": {
-      "gross": 0.0,
-      "net": 0.0,
-      "skins": 34.0,
-      "pog": 0.0,
-      "skill": 0.0,
-      "draw": 0.0,
-      "total": 34.0,
+      "gross": 0,
+      "net": 0,
+      "skins": 34,
+      "pog": 0,
+      "skill": 0,
+      "draw": 0,
+      "total": 34,
       "weeks": 1
     }
   },
@@ -8505,5 +8505,719 @@
       "updatedAt": "November 29, 2026",
       "lastWinner": "Lychak, Dennis"
     }
-  }
+  },
+  "players": [
+    {
+      "name": "Achen, Chuck",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Alberti, Silvio",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Allan, Keith",
+      "destination": "Bar"
+    },
+    {
+      "name": "Appleyard, Laurie",
+      "destination": "Bar"
+    },
+    {
+      "name": "Arduini, Randy",
+      "destination": "Bar"
+    },
+    {
+      "name": "Baker, Ted",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Banks, Shane",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Barr, Bob",
+      "destination": "Bar"
+    },
+    {
+      "name": "Barr, Jim",
+      "destination": ""
+    },
+    {
+      "name": "Begley, David",
+      "destination": ""
+    },
+    {
+      "name": "Benedictson, Brian",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Bennett, James",
+      "destination": ""
+    },
+    {
+      "name": "Bennett, Randy",
+      "destination": "Bar"
+    },
+    {
+      "name": "Bews, Alex",
+      "destination": ""
+    },
+    {
+      "name": "Bishop, Bo",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Bohmer, Gordon",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Bool, Ken",
+      "destination": ""
+    },
+    {
+      "name": "Boudreault, Andre",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Brown, Arthur",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Brown, Bruce",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Brown, Robert",
+      "destination": "Bar"
+    },
+    {
+      "name": "Brown, Scott",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Brownlee, John",
+      "destination": "Bar"
+    },
+    {
+      "name": "Brubacher, Dave",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Brunger, Carl",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Buchanan, Brian",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Buchanan, Brian Jr",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Burnett, John",
+      "destination": ""
+    },
+    {
+      "name": "Bush, David",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Butcher, Steve",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Canning, Dwayne",
+      "destination": ""
+    },
+    {
+      "name": "Carr-Hilton, Mitch",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Clare, Josh",
+      "destination": "Bar"
+    },
+    {
+      "name": "Corkery, Tim",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Costello, Earl",
+      "destination": "Bar"
+    },
+    {
+      "name": "Cottini, Ken",
+      "destination": "Bar"
+    },
+    {
+      "name": "Cox, Jason",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Dagneau, Randelle",
+      "destination": ""
+    },
+    {
+      "name": "Daly, Dan",
+      "destination": "Bar"
+    },
+    {
+      "name": "Davis, Jack",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Davis, Matt",
+      "destination": ""
+    },
+    {
+      "name": "Dawson, Rick",
+      "destination": "Bar"
+    },
+    {
+      "name": "De Goede, Thyssen",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Dewitt, Steve",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Dietrich, Steve",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Duddy, David",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Edwards, Jeff",
+      "destination": "Bar"
+    },
+    {
+      "name": "Elliot, Peter",
+      "destination": "Bar"
+    },
+    {
+      "name": "Ellis, Steve",
+      "destination": ""
+    },
+    {
+      "name": "Erickson, Murray",
+      "destination": "Bar"
+    },
+    {
+      "name": "Fauteux, Dave",
+      "destination": "Bar"
+    },
+    {
+      "name": "Fearing, Ron",
+      "destination": "Bar"
+    },
+    {
+      "name": "Ferguson, Larry",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Fleet, Greg",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Follis, Craig",
+      "destination": "Bar"
+    },
+    {
+      "name": "Fowler, John",
+      "destination": "Bar"
+    },
+    {
+      "name": "French, Tim",
+      "destination": "Bar"
+    },
+    {
+      "name": "Friesen, Crystal",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Friesen, Matt",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Garneau, Ron",
+      "destination": ""
+    },
+    {
+      "name": "Girard, Charles",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Gonyer, Joel",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Gray, Rod",
+      "destination": "Bar"
+    },
+    {
+      "name": "Green, Bruce",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Green, Jim",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Guinan, Darrell",
+      "destination": ""
+    },
+    {
+      "name": "Guinan, Issac",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Guinan, Roger",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Guss, Ken",
+      "destination": ""
+    },
+    {
+      "name": "Haaf, Dan",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Haaf, Tim",
+      "destination": ""
+    },
+    {
+      "name": "Haigh, Gavin",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Haigh, Iain",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Hamilton, Mark",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Harper, John",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Heron, Rob",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Hetman, Colin",
+      "destination": "Bar"
+    },
+    {
+      "name": "Holmes, Tanner",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Hoover, Jeremy",
+      "destination": ""
+    },
+    {
+      "name": "Houg, Gary",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Howlett, Jeff",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Huisman, Jon",
+      "destination": "Bar"
+    },
+    {
+      "name": "Hunt, Larry",
+      "destination": "Bar"
+    },
+    {
+      "name": "Irvine, Todd",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Johns, Mandy",
+      "destination": "Bar"
+    },
+    {
+      "name": "Johnson, Bobby",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Johnson, Vance",
+      "destination": ""
+    },
+    {
+      "name": "Kitto, Aaron",
+      "destination": "Bar"
+    },
+    {
+      "name": "Koster, Gerry",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Koster, Greg",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Koster, Michael",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Kuehl, Aaron",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Kulesh, Larry",
+      "destination": "Bar"
+    },
+    {
+      "name": "Kussauer, Ralph",
+      "destination": "Bar"
+    },
+    {
+      "name": "Lambert, Sebastien",
+      "destination": ""
+    },
+    {
+      "name": "Lloyd Jones, Darren",
+      "destination": "Bar"
+    },
+    {
+      "name": "Lloyd, Clay",
+      "destination": ""
+    },
+    {
+      "name": "Lund, Gordon",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Lund, Paul",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Lychak, Dennis",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "MacGregor, Gary",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "MacKinnon, Ross",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Marriott, David",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Matheson, Mike",
+      "destination": ""
+    },
+    {
+      "name": "Mattoon, Wade",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "McLean, Ian",
+      "destination": "Bar"
+    },
+    {
+      "name": "McMullan, Sean",
+      "destination": ""
+    },
+    {
+      "name": "McNeillie, Keith",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Mesic, Matt",
+      "destination": "Bar"
+    },
+    {
+      "name": "Middleton, Mark",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Milne, Chuck",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Mullock, Kelly",
+      "destination": "Bar"
+    },
+    {
+      "name": "Murphy, Wayne",
+      "destination": "Bar"
+    },
+    {
+      "name": "Murray, Scott",
+      "destination": "Bar"
+    },
+    {
+      "name": "Nelson, Russ",
+      "destination": ""
+    },
+    {
+      "name": "Nicholson, Mark",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Nickerson, Corey",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Noble, Matt",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "O'Kane, Paul",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Osborne, Graham",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Osborne, Jake",
+      "destination": "Bar"
+    },
+    {
+      "name": "Osborne, Ken",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Pacholuk, Dave",
+      "destination": ""
+    },
+    {
+      "name": "Parker, Aston",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Parsons, Scott",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Pelletier, Dan",
+      "destination": ""
+    },
+    {
+      "name": "Pettigrew, Wally",
+      "destination": "Bar"
+    },
+    {
+      "name": "Phelan, Bryan",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Pisto, Josh",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Pitt, Tyler",
+      "destination": ""
+    },
+    {
+      "name": "Prangnell, Tim",
+      "destination": ""
+    },
+    {
+      "name": "Pye, Dave",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Racine, Brandon",
+      "destination": ""
+    },
+    {
+      "name": "Rallison, Gord",
+      "destination": "Bar"
+    },
+    {
+      "name": "Rallison, Joan",
+      "destination": ""
+    },
+    {
+      "name": "Rallison, Jordan",
+      "destination": "Bar"
+    },
+    {
+      "name": "Rasmussen, Kris",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Rautenberg, Gerry",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Reid, Brent",
+      "destination": ""
+    },
+    {
+      "name": "Ridler, Hugh",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Riordan, Kevin",
+      "destination": "Bar"
+    },
+    {
+      "name": "Robinson, Shane",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Rondeau, Richard",
+      "destination": "Bar"
+    },
+    {
+      "name": "Ross, Robin",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Rushton, Doug",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Rushton, Ken",
+      "destination": ""
+    },
+    {
+      "name": "Sales, Dave",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Scavia, Claudio",
+      "destination": "Bar"
+    },
+    {
+      "name": "Schwarz, Mike",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Sheldon, Rick",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Siddall, Rick",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Skinner, Trent",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Slater, Brian",
+      "destination": "Bar"
+    },
+    {
+      "name": "Smethurst, David",
+      "destination": "Bar"
+    },
+    {
+      "name": "Smith, Darrell",
+      "destination": "Bar"
+    },
+    {
+      "name": "Smith, Rick",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Stevens, Dave",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Stewart, Ham",
+      "destination": "Bar"
+    },
+    {
+      "name": "Stewart, Yvonne",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Tarbuck, Bob",
+      "destination": "Bar"
+    },
+    {
+      "name": "Titchener, Peter",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Traverse, Guy",
+      "destination": "Bar"
+    },
+    {
+      "name": "Turnbull, Brenden",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Turnbull, Mike",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Van Anrooy, Tyler",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "VanVelzen, Paul",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Watt, Sandy",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Watton, Mike",
+      "destination": "Bar"
+    },
+    {
+      "name": "Webber, Alex",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Webber, Carl",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Westbrook, Chris",
+      "destination": "Bar"
+    },
+    {
+      "name": "Whitehouse, Bob",
+      "destination": "Bar"
+    },
+    {
+      "name": "Woods, Dan",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Woods, Jen",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Wright, Bill",
+      "destination": ""
+    },
+    {
+      "name": "Wright, Valerie",
+      "destination": ""
+    },
+    {
+      "name": "Yarrow, Ben",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Zomar, Ryan",
+      "destination": ""
+    }
+  ]
 }
