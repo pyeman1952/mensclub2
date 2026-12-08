@@ -2894,13 +2894,14 @@ function confirmCommit(){
       other:(document.getElementById(`mw-other-${i}`)?.value||'').trim()
     };
   });
-  // Save week (replace if overwrite) — include all fields so reload restores everything
-  // Recompute pots from full weeks array (idempotent — prevents double-counting on re-commit)
-  replayPotsFromWeeks(weeksLog);
-  // Snapshot pots AFTER this commit — used to restore correct starting pots on any browser
+  // Snapshot pots NOW — pogPots/skinsPots reflect this week's results (updated by payout entry above).
+  // Must happen BEFORE replayPotsFromWeeks, which resets pots to prior-weeks-only state.
   const _potsAfter={};
   SKINS_HOLES.forEach(h=>{ _potsAfter[`sk_${h}`]=skinsPots[h]||{pot:0}; });
   POG_HOLES.forEach(h=>{ _potsAfter[`pg_${h}`]=pogPots[h]||{pot:0}; });
+  // Save week (replace if overwrite) — include all fields so reload restores everything
+  // Recompute pots from full weeks array (idempotent — prevents double-counting on re-commit)
+  replayPotsFromWeeks(weeksLog);
   const _weekRec={id:pc.weekKey,name:pc.name,date:pc.date,players:parseInt(pc.total)||0,gnPool:pc.gnPool,skinsPool:pc.skPool,pogPool:pc.pgPool,cancelled:pc.cancelled,notes:pc.notes,recordedAt:new Date().toISOString(),grossRows:pc.grossRows,flights:pc.fdata,netData:pc.netData,net:pc.netData,skinsData:pc.skinsData,pogData:pc.pogData,skillData:pc.skillData,meatData:pc.meatData,ffWinner:pc.ffWinner,ffAmount:pc.ffAmount,ffPref:pc.ffPref,rdData:pc.rdData,mwList:pc.mwList,potsAfter:_potsAfter};
   if(pc.isOverwrite){
     const idx=weeksLog.findIndex(w=>w.id===pc.weekKey);
