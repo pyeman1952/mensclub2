@@ -974,10 +974,11 @@ function initStatsTab(){
 
 function populateStatsPicker(){
   const sel=document.getElementById('sp-select');
-  // entries: [{nk, label}] sorted by display name
+  // entries: [{nk, label, sortKey}] sorted alphabetically by last name
+  const lastName=n=>{ const s=(n||'').trim(); const ci=s.indexOf(','); return ci>-1?s.slice(0,ci).trim():s.split(/\s+/).pop()||s; };
   const entries=Object.entries(statsIdx)
-    .map(([nk,p])=>({nk, label:dispName(p.name)}))
-    .sort((a,b)=>a.label.localeCompare(b.label));
+    .map(([nk,p])=>({nk, label:dispName(p.name), sortKey:lastName(p.name).toLowerCase()}))
+    .sort((a,b)=>a.sortKey.localeCompare(b.sortKey));
 
   const buildOptions=(list)=>
     `<option value="">— select a player —</option>`+
