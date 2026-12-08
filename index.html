@@ -501,7 +501,7 @@ table.pt tr:last-child td{border-bottom:1px solid var(--bdr);}
 <div id="panel-pots" class="panel hidden">
   <div class="g2">
     <div class="card">
-      <h2>Skins — Running Pot by Hole</h2>
+      <h2>Skins — Running Pot by Hole <button onclick="syncFromGitHub(true)" style="margin-left:10px;font-size:11px;padding:3px 10px;background:var(--gm);color:#fff;border:none;border-radius:var(--rad);cursor:pointer;" title="Pull latest data from GitHub">↻ Refresh</button></h2>
       <div class="cb"><table class="gt"><thead><tr><th>Hole</th><th class="thr" id="hist-sk-prev-hdr">Prev Balance</th><th class="thr" id="hist-sk-this-hdr">+This Week</th><th class="thr">Running Total</th><th>Updated</th></tr></thead><tbody id="hist-skins"></tbody></table></div>
     </div>
     <div class="card">
@@ -1505,7 +1505,12 @@ function refreshPOGPotDisplay(h){
 function refreshHistPanel(){
   // Find last two committed weeks with potsAfter, sorted chronologically
   const sortedWks=[...weeksLog].filter(w=>!w.cancelled&&w.potsAfter&&Object.keys(w.potsAfter).length>0)
-    .sort((a,b)=>new Date(a.date||'2000-01-01')-new Date(b.date||'2000-01-01'));
+    .sort((a,b)=>{
+      // Sort by play date first; use recordedAt as tiebreaker so a re-committed week stays in order
+      const da=new Date(a.date||'2000-01-01'), db=new Date(b.date||'2000-01-01');
+      if(da-db!==0) return da-db;
+      return new Date(a.recordedAt||0)-new Date(b.recordedAt||0);
+    });
   const lastWk = sortedWks.length>0 ? sortedWks[sortedWks.length-1] : null;
   const prevWk = sortedWks.length>1 ? sortedWks[sortedWks.length-2] : null;
   const lastPA = lastWk?.potsAfter||{};
@@ -3574,6 +3579,7 @@ function syncFromGitHub(manual=false){
         const activeTab=document.querySelector('.tbtn.active[data-tab]')?.dataset?.tab;
         if(activeTab==='season') renderLeaderboard(Object.entries(seasonData).map(([id,v])=>({id,...v})));
         if(activeTab==='flights') renderFlightReport();
+        if(activeTab==='pots') refreshHistPanel();
       }catch(e){ console.warn('GitHub sync parse failed',e); }
     }).catch(e=>{ console.warn('GitHub raw fetch failed',e); });
 }
