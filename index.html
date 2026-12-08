@@ -946,22 +946,27 @@ function replayPotsFromWeeks(weeks){
   });
   sorted.forEach(wk=>{
     if(wk.cancelled) return;
-    const skph = wk.skinsPool && wk.players ? parseFloat(wk.skinsPool)/SKINS_HOLES.length : 0;
-    const pgph = wk.pogPool   && wk.players ? parseFloat(wk.pogPool)  /POG_HOLES.length   : 0;
-    // Advance every hole by this week's contribution
-    SKINS_HOLES.forEach(h=>{ if(skinsPots[h]) skinsPots[h].pot = (skinsPots[h].pot||0) + skph; });
-    POG_HOLES.forEach(h=>{   if(pogPots[h])   pogPots[h].pot   = (pogPots[h].pot||0)   + pgph; });
-    // Zero out holes where a skin/POG was paid this week
     const skins = wk.skinsData || wk.skins || [];
+    const pogs  = wk.pogData   || wk.pog   || [];
+    // Use runPot from each row as the authoritative pot value after this week.
+    // runPot = carry-in + weekly, recorded exactly at commit time.
+    // Paid holes reset to 0; unpaid holes carry the runPot forward.
     skins.forEach(r=>{
-      if(r.paid && r.hole && skinsPots[r.hole]!==undefined){
+      if(r.hole==null) return;
+      if(r.paid){
         skinsPots[r.hole]={pot:0, updatedAt:wk.date||null, lastWinner:r.winner||null};
+      } else {
+        const prev=skinsPots[r.hole]||{};
+        skinsPots[r.hole]={pot:parseFloat(r.runPot)||0, updatedAt:prev.updatedAt||null, lastWinner:prev.lastWinner||null};
       }
     });
-    const pogs = wk.pogData || wk.pog || [];
     pogs.forEach(r=>{
-      if(r.paid && r.hole && pogPots[r.hole]!==undefined){
+      if(r.hole==null) return;
+      if(r.paid){
         pogPots[r.hole]={pot:0, updatedAt:wk.date||null, lastWinner:r.winner||null};
+      } else {
+        const prev=pogPots[r.hole]||{};
+        pogPots[r.hole]={pot:parseFloat(r.runPot)||0, updatedAt:prev.updatedAt||null, lastWinner:prev.lastWinner||null};
       }
     });
   });
