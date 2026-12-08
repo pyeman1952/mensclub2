@@ -2,15 +2,15 @@
   "weeks": [
     {
       "id": "2026_12_06",
-      "name": "\u2014",
+      "name": "Week 9 — Regular Golf",
       "date": "December 6, 2026",
-      "notes": "",
+      "notes": "Cloudy with showers",
       "cancelled": false,
       "players": 41,
       "gnPool": 410,
       "skinsPool": 205,
       "pogPool": 205,
-      "recordedAt": "2026-12-08T03:58:36.352Z",
+      "recordedAt": "2026-12-08T04:59:17.202Z",
       "grossRows": [],
       "flights": {
         "A": [],
@@ -277,9 +277,9 @@
           "winner": "",
           "score": "",
           "gross": "",
-          "runPot": 49.230769230769226,
-          "payout": 49.230769230769226,
-          "stored": 34.230769230769226,
+          "runPot": 49,
+          "payout": 49,
+          "stored": 34,
           "weekly": 15,
           "paid": false,
           "guest": false,
@@ -303,9 +303,9 @@
           "winner": "",
           "score": "",
           "gross": "",
-          "runPot": 49.230769230769226,
-          "payout": 49.230769230769226,
-          "stored": 34.230769230769226,
+          "runPot": 49,
+          "payout": 49,
+          "stored": 34,
           "weekly": 15,
           "paid": false,
           "guest": false,
@@ -342,9 +342,9 @@
           "winner": "Murray, Scott",
           "score": "3N",
           "gross": "",
-          "runPot": 49.230769230769226,
-          "payout": 49.230769230769226,
-          "stored": 34.230769230769226,
+          "runPot": 49,
+          "payout": 49,
+          "stored": 34,
           "weekly": 15,
           "paid": true,
           "guest": false,
@@ -407,9 +407,9 @@
           "winner": "",
           "score": "",
           "gross": "",
-          "runPot": 34.230769230769226,
-          "payout": 34.230769230769226,
-          "stored": 19.23076923076923,
+          "runPot": 34,
+          "payout": 34,
+          "stored": 19,
           "weekly": 15,
           "paid": false,
           "guest": false,
@@ -503,14 +503,14 @@
         {
           "hole": 2,
           "winner": "Rallison, Gord",
-          "prize": "LP, Sponsored by the Men's Club \u2014 credit in bar",
+          "prize": "LP, Sponsored by the Men's Club — credit in bar",
           "cash": 20,
           "pref": ""
         },
         {
           "hole": 3,
           "winner": "Schwarz, Mike",
-          "prize": "LP, Sponsored by the Men's Club \u2014 credit in bar",
+          "prize": "LP, Sponsored by the Men's Club — credit in bar",
           "cash": 20,
           "pref": ""
         },
@@ -524,7 +524,7 @@
         {
           "hole": 5,
           "winner": "Noble, Matt",
-          "prize": "LP, Sponsored by the Men's Club \u2014 credit in Pro Shop",
+          "prize": "LP, Sponsored by the Men's Club — credit in Pro Shop",
           "cash": 20,
           "pref": ""
         },
@@ -552,7 +552,7 @@
         {
           "hole": 10,
           "winner": "Carr-Hilton, Mitch",
-          "prize": "LP, Sponsored by the Men's Club \u2014 credit in Pro Shop",
+          "prize": "LP, Sponsored by the Men's Club — credit in Pro Shop",
           "cash": 20,
           "pref": ""
         },
@@ -897,7 +897,7 @@
         {
           "name": "Murray, Scott",
           "pref": {
-            "bar": 89.23076923076923,
+            "bar": 89,
             "proshop": 0,
             "cash": 0,
             "cheque": 0,
@@ -905,11 +905,11 @@
           },
           "gross": 0,
           "net": 40,
-          "skins": 49.230769230769226,
+          "skins": 49,
           "pog": 0,
           "skill": 0,
           "draw": 0,
-          "total": 89.23076923076923,
+          "total": 89,
           "weeks": 1,
           "flt": "B"
         },
@@ -1104,99 +1104,99 @@
       "totals": {
         "gross": 0,
         "net": 470,
-        "skins": 199.23076923076923,
+        "skins": 199,
         "pog": 308,
         "skill": 80,
         "draw": 42
       },
       "potsAfter": {
         "sk_1": {
-          "pot": 49.230769230769226,
+          "pot": 49,
           "updatedAt": "November 15, 2026",
           "lastWinner": "Yarrow, Ben"
         },
         "sk_2": {
-          "pot": 0.0,
+          "pot": 0,
           "updatedAt": "December 6, 2026",
           "lastWinner": "Rallison, Jordan"
         },
         "sk_5": {
-          "pot": 49.230769230769226,
+          "pot": 49,
           "updatedAt": "November 15, 2026",
           "lastWinner": "Yarrow, Ben"
         },
         "sk_6": {
-          "pot": 15.0,
+          "pot": 15,
           "updatedAt": "November 29, 2026",
           "lastWinner": "Lychak, Dennis"
         },
         "sk_7": {
-          "pot": 0.0,
+          "pot": 0,
           "updatedAt": "December 6, 2026",
           "lastWinner": "Skinner, Trent"
         },
         "sk_8": {
-          "pot": 0.0,
+          "pot": 0,
           "updatedAt": "December 6, 2026",
           "lastWinner": "Murray, Scott"
         },
         "sk_9": {
-          "pot": 15.0,
+          "pot": 15,
           "updatedAt": "November 29, 2026",
           "lastWinner": "Carr-Hilton, Mitch"
         },
         "sk_11": {
-          "pot": 15.0,
+          "pot": 15,
           "updatedAt": "November 29, 2026",
           "lastWinner": "Rallison, Joan"
         },
         "sk_12": {
-          "pot": 0.0,
+          "pot": 0,
           "updatedAt": "December 6, 2026",
           "lastWinner": "O'Kane, Paul"
         },
         "sk_13": {
-          "pot": 0.0,
+          "pot": 0,
           "updatedAt": "December 6, 2026",
           "lastWinner": "Ferguson, Larry"
         },
         "sk_14": {
-          "pot": 34.230769230769226,
+          "pot": 34,
           "updatedAt": "November 22, 2026",
           "lastWinner": "Lychak, Dennis"
         },
         "sk_16": {
-          "pot": 15.0,
+          "pot": 15,
           "updatedAt": "November 29, 2026",
           "lastWinner": "Dewitt, Steve"
         },
         "sk_18": {
-          "pot": 15.0,
+          "pot": 15,
           "updatedAt": "November 29, 2026",
           "lastWinner": "Rallison, Jordan"
         },
         "pg_3": {
-          "pot": 406.0,
+          "pot": 406,
           "updatedAt": null,
           "lastWinner": null
         },
         "pg_4": {
-          "pot": 0.0,
+          "pot": 0,
           "updatedAt": "December 6, 2026",
           "lastWinner": "Koster, Greg"
         },
         "pg_10": {
-          "pot": 41.0,
+          "pot": 41,
           "updatedAt": "November 29, 2026",
           "lastWinner": "Alberti, Silvio"
         },
         "pg_15": {
-          "pot": 41.0,
+          "pot": 41,
           "updatedAt": "November 29, 2026",
           "lastWinner": "VanVelzen, Paul"
         },
         "pg_17": {
-          "pot": 41.0,
+          "pot": 41,
           "updatedAt": "November 29, 2026",
           "lastWinner": "Lychak, Dennis"
         }
@@ -1204,7 +1204,7 @@
     },
     {
       "id": "2026_11_29",
-      "name": "Week 8 \u2014 Regular golf",
+      "name": "Week 8 — Regular golf",
       "date": "November 29, 2026",
       "notes": "First day of 3 flights all net within each flight",
       "cancelled": false,
@@ -1715,14 +1715,14 @@
         {
           "hole": 2,
           "winner": "Slater, Brian",
-          "prize": "LP, Sponsored by the Men's Club \u2014 credit in bar",
+          "prize": "LP, Sponsored by the Men's Club — credit in bar",
           "cash": 20,
           "pref": ""
         },
         {
           "hole": 3,
           "winner": "Haigh, Iain",
-          "prize": "LP, Sponsored by the Men's Club \u2014 credit in bar",
+          "prize": "LP, Sponsored by the Men's Club — credit in bar",
           "cash": 20,
           "pref": ""
         },
@@ -1736,7 +1736,7 @@
         {
           "hole": 5,
           "winner": "Rautenberg, Gerry",
-          "prize": "LP, Sponsored by the Men's Club \u2014 credit in Pro Shop",
+          "prize": "LP, Sponsored by the Men's Club — credit in Pro Shop",
           "cash": 20,
           "pref": ""
         },
@@ -1764,7 +1764,7 @@
         {
           "hole": 10,
           "winner": "Rallison, Joan",
-          "prize": "LP, Sponsored by the Men's Club \u2014 credit in Pro Shop",
+          "prize": "LP, Sponsored by the Men's Club — credit in Pro Shop",
           "cash": 20,
           "pref": ""
         },
@@ -2302,92 +2302,92 @@
       },
       "potsAfter": {
         "sk_1": {
-          "pot": 34.0,
+          "pot": 34,
           "updatedAt": "November 15, 2026",
           "lastWinner": "Yarrow, Ben"
         },
         "sk_2": {
-          "pot": 45.0,
+          "pot": 45,
           "updatedAt": "November 8, 2026",
           "lastWinner": "Schwarz, Mike"
         },
         "sk_5": {
-          "pot": 34.0,
+          "pot": 34,
           "updatedAt": "November 15, 2026",
           "lastWinner": "Yarrow, Ben"
         },
         "sk_6": {
-          "pot": 0.0,
+          "pot": 0,
           "updatedAt": "November 29, 2026",
           "lastWinner": "Lychak, Dennis"
         },
         "sk_7": {
-          "pot": 0.0,
+          "pot": 0,
           "updatedAt": "November 29, 2026",
           "lastWinner": "Riordan, Kevin"
         },
         "sk_8": {
-          "pot": 34.0,
+          "pot": 34,
           "updatedAt": "November 15, 2026",
           "lastWinner": "Dewitt, Steve"
         },
         "sk_9": {
-          "pot": 0.0,
+          "pot": 0,
           "updatedAt": "November 29, 2026",
           "lastWinner": "Carr-Hilton, Mitch"
         },
         "sk_11": {
-          "pot": 0.0,
+          "pot": 0,
           "updatedAt": "November 29, 2026",
           "lastWinner": "Rallison, Joan"
         },
         "sk_12": {
-          "pot": 45.0,
+          "pot": 45,
           "updatedAt": "November 8, 2026",
           "lastWinner": "Hunt, Larry"
         },
         "sk_13": {
-          "pot": 0.0,
+          "pot": 0,
           "updatedAt": "November 29, 2026",
           "lastWinner": "Hunt, Larry"
         },
         "sk_14": {
-          "pot": 19.0,
+          "pot": 19,
           "updatedAt": "November 22, 2026",
           "lastWinner": "Lychak, Dennis"
         },
         "sk_16": {
-          "pot": 0.0,
+          "pot": 0,
           "updatedAt": "November 29, 2026",
           "lastWinner": "Dewitt, Steve"
         },
         "sk_18": {
-          "pot": 0.0,
+          "pot": 0,
           "updatedAt": "November 29, 2026",
           "lastWinner": "Rallison, Jordan"
         },
         "pg_3": {
-          "pot": 365.0,
+          "pot": 365,
           "updatedAt": null,
           "lastWinner": null
         },
         "pg_4": {
-          "pot": 267.0,
+          "pot": 267,
           "updatedAt": "Oct 11, 2026",
           "lastWinner": "Corey Nickerson"
         },
         "pg_10": {
-          "pot": 0.0,
+          "pot": 0,
           "updatedAt": "November 29, 2026",
           "lastWinner": "Alberti, Silvio"
         },
         "pg_15": {
-          "pot": 0.0,
+          "pot": 0,
           "updatedAt": "November 29, 2026",
           "lastWinner": "VanVelzen, Paul"
         },
         "pg_17": {
-          "pot": 0.0,
+          "pot": 0,
           "updatedAt": "November 29, 2026",
           "lastWinner": "Lychak, Dennis"
         }
@@ -2395,7 +2395,7 @@
     },
     {
       "id": "2026_11_22",
-      "name": "Week 7 \u2014 regular golf",
+      "name": "Week 7 — regular golf",
       "date": "November 22, 2026",
       "notes": "",
       "cancelled": false,
@@ -3384,92 +3384,92 @@
       },
       "potsAfter": {
         "sk_1": {
-          "pot": 15.0,
+          "pot": 15,
           "updatedAt": "November 15, 2026",
           "lastWinner": "Yarrow, Ben"
         },
         "sk_2": {
-          "pot": 25.0,
+          "pot": 25,
           "updatedAt": "November 8, 2026",
           "lastWinner": "Schwarz, Mike"
         },
         "sk_5": {
-          "pot": 15.0,
+          "pot": 15,
           "updatedAt": "November 15, 2026",
           "lastWinner": "Yarrow, Ben"
         },
         "sk_6": {
-          "pot": 0.0,
+          "pot": 0,
           "updatedAt": "November 22, 2026",
           "lastWinner": "Erickson, Murray"
         },
         "sk_7": {
-          "pot": 0.0,
+          "pot": 0,
           "updatedAt": "November 22, 2026",
           "lastWinner": "Haigh, Iain"
         },
         "sk_8": {
-          "pot": 15.0,
+          "pot": 15,
           "updatedAt": "November 15, 2026",
           "lastWinner": "Dewitt, Steve"
         },
         "sk_9": {
-          "pot": 36.0,
+          "pot": 36,
           "updatedAt": "November 1, 2026",
           "lastWinner": "Mike Schwarz"
         },
         "sk_11": {
-          "pot": 0.0,
+          "pot": 0,
           "updatedAt": "November 22, 2026",
           "lastWinner": "VanVelzen, Paul"
         },
         "sk_12": {
-          "pot": 25.0,
+          "pot": 25,
           "updatedAt": "November 8, 2026",
           "lastWinner": "Hunt, Larry"
         },
         "sk_13": {
-          "pot": 0.0,
+          "pot": 0,
           "updatedAt": "November 22, 2026",
           "lastWinner": "Phelan, Bryan"
         },
         "sk_14": {
-          "pot": 0.0,
+          "pot": 0,
           "updatedAt": "November 22, 2026",
           "lastWinner": "Lychak, Dennis"
         },
         "sk_16": {
-          "pot": 58.0,
+          "pot": 58,
           "updatedAt": "October 18, 2026",
           "lastWinner": "Dan Haaf"
         },
         "sk_18": {
-          "pot": 36.0,
+          "pot": 36,
           "updatedAt": "November 1, 2026",
           "lastWinner": "Kelly Mullock"
         },
         "pg_3": {
-          "pot": 315.0,
+          "pot": 315,
           "updatedAt": null,
           "lastWinner": null
         },
         "pg_4": {
-          "pot": 217.0,
+          "pot": 217,
           "updatedAt": "Oct 11, 2026",
           "lastWinner": "Corey Nickerson"
         },
         "pg_10": {
-          "pot": 70.0,
+          "pot": 70,
           "updatedAt": "November 8, 2026",
           "lastWinner": "Smith, Darrell"
         },
         "pg_15": {
-          "pot": 0.0,
+          "pot": 0,
           "updatedAt": "November 22, 2026",
           "lastWinner": "Haigh, Iain"
         },
         "pg_17": {
-          "pot": 315.0,
+          "pot": 315,
           "updatedAt": null,
           "lastWinner": null
         }
@@ -4329,92 +4329,92 @@
       ],
       "potsAfter": {
         "sk_1": {
-          "pot": 0.0,
+          "pot": 0,
           "updatedAt": "November 15, 2026",
           "lastWinner": "Yarrow, Ben"
         },
         "sk_2": {
-          "pot": 10.0,
+          "pot": 10,
           "updatedAt": "November 8, 2026",
           "lastWinner": "Schwarz, Mike"
         },
         "sk_5": {
-          "pot": 0.0,
+          "pot": 0,
           "updatedAt": "November 15, 2026",
           "lastWinner": "Yarrow, Ben"
         },
         "sk_6": {
-          "pot": 62.0,
+          "pot": 62,
           "updatedAt": "Oct 11, 2026",
           "lastWinner": "Randy Bennett"
         },
         "sk_7": {
-          "pot": 10.0,
+          "pot": 10,
           "updatedAt": "November 8, 2026",
           "lastWinner": "Rallison, Jordan"
         },
         "sk_8": {
-          "pot": 0.0,
+          "pot": 0,
           "updatedAt": "November 15, 2026",
           "lastWinner": "Dewitt, Steve"
         },
         "sk_9": {
-          "pot": 21.0,
+          "pot": 21,
           "updatedAt": "November 1, 2026",
           "lastWinner": "Mike Schwarz"
         },
         "sk_11": {
-          "pot": 0.0,
+          "pot": 0,
           "updatedAt": "November 15, 2026",
           "lastWinner": "Dewitt, Steve"
         },
         "sk_12": {
-          "pot": 10.0,
+          "pot": 10,
           "updatedAt": "November 8, 2026",
           "lastWinner": "Hunt, Larry"
         },
         "sk_13": {
-          "pot": 10.0,
+          "pot": 10,
           "updatedAt": "November 8, 2026",
           "lastWinner": "Lychak, Dennis"
         },
         "sk_14": {
-          "pot": 0.0,
+          "pot": 0,
           "updatedAt": "November 15, 2026",
           "lastWinner": "Phelan, Bryan"
         },
         "sk_16": {
-          "pot": 43.0,
+          "pot": 43,
           "updatedAt": "October 18, 2026",
           "lastWinner": "Dan Haaf"
         },
         "sk_18": {
-          "pot": 21.0,
+          "pot": 21,
           "updatedAt": "November 1, 2026",
           "lastWinner": "Kelly Mullock"
         },
         "pg_3": {
-          "pot": 273.0,
+          "pot": 273,
           "updatedAt": null,
           "lastWinner": null
         },
         "pg_4": {
-          "pot": 175.0,
+          "pot": 175,
           "updatedAt": "Oct 11, 2026",
           "lastWinner": "Corey Nickerson"
         },
         "pg_10": {
-          "pot": 28.0,
+          "pot": 28,
           "updatedAt": "November 8, 2026",
           "lastWinner": "Smith, Darrell"
         },
         "pg_15": {
-          "pot": 62.0,
+          "pot": 62,
           "updatedAt": "November 1, 2026",
           "lastWinner": "Bob Tarbuck"
         },
         "pg_17": {
-          "pot": 273.0,
+          "pot": 273,
           "updatedAt": null,
           "lastWinner": null
         }
@@ -5295,92 +5295,92 @@
       ],
       "potsAfter": {
         "sk_1": {
-          "pot": 0.0,
+          "pot": 0,
           "updatedAt": "November 8, 2026",
           "lastWinner": "Rallison, Jordan"
         },
         "sk_2": {
-          "pot": 0.0,
+          "pot": 0,
           "updatedAt": "November 8, 2026",
           "lastWinner": "Schwarz, Mike"
         },
         "sk_5": {
-          "pot": 0.0,
+          "pot": 0,
           "updatedAt": "November 8, 2026",
           "lastWinner": "Rallison, Jordan"
         },
         "sk_6": {
-          "pot": 52.0,
+          "pot": 52,
           "updatedAt": "Oct 11, 2026",
           "lastWinner": "Randy Bennett"
         },
         "sk_7": {
-          "pot": 0.0,
+          "pot": 0,
           "updatedAt": "November 8, 2026",
           "lastWinner": "Rallison, Jordan"
         },
         "sk_8": {
-          "pot": 27.0,
+          "pot": 27,
           "updatedAt": "October 25, 2026",
           "lastWinner": "Silvio Alberti"
         },
         "sk_9": {
-          "pot": 11.0,
+          "pot": 11,
           "updatedAt": "November 1, 2026",
           "lastWinner": "Mike Schwarz"
         },
         "sk_11": {
-          "pot": 52.0,
+          "pot": 52,
           "updatedAt": "Oct 11, 2026",
           "lastWinner": "Kevin Riordan"
         },
         "sk_12": {
-          "pot": 0.0,
+          "pot": 0,
           "updatedAt": "November 8, 2026",
           "lastWinner": "Hunt, Larry"
         },
         "sk_13": {
-          "pot": 0.0,
+          "pot": 0,
           "updatedAt": "November 8, 2026",
           "lastWinner": "Lychak, Dennis"
         },
         "sk_14": {
-          "pot": 0.0,
+          "pot": 0,
           "updatedAt": "November 8, 2026",
           "lastWinner": "Follis, Craig"
         },
         "sk_16": {
-          "pot": 33.0,
+          "pot": 33,
           "updatedAt": "October 18, 2026",
           "lastWinner": "Dan Haaf"
         },
         "sk_18": {
-          "pot": 11.0,
+          "pot": 11,
           "updatedAt": "November 1, 2026",
           "lastWinner": "Kelly Mullock"
         },
         "pg_3": {
-          "pot": 245.0,
+          "pot": 245,
           "updatedAt": null,
           "lastWinner": null
         },
         "pg_4": {
-          "pot": 147.0,
+          "pot": 147,
           "updatedAt": "Oct 11, 2026",
           "lastWinner": "Corey Nickerson"
         },
         "pg_10": {
-          "pot": 0.0,
+          "pot": 0,
           "updatedAt": "November 8, 2026",
           "lastWinner": "Smith, Darrell"
         },
         "pg_15": {
-          "pot": 34.0,
+          "pot": 34,
           "updatedAt": "November 1, 2026",
           "lastWinner": "Bob Tarbuck"
         },
         "pg_17": {
-          "pot": 245.0,
+          "pot": 245,
           "updatedAt": null,
           "lastWinner": null
         }
@@ -6516,92 +6516,92 @@
       ],
       "potsAfter": {
         "sk_1": {
-          "pot": 38.0,
+          "pot": 38,
           "updatedAt": "October 18, 2026",
           "lastWinner": "Mandy Johns"
         },
         "sk_2": {
-          "pot": 89.0,
+          "pot": 89,
           "updatedAt": null,
           "lastWinner": null
         },
         "sk_5": {
-          "pot": 16.0,
+          "pot": 16,
           "updatedAt": "October 25, 2026",
           "lastWinner": "Iain Haigh"
         },
         "sk_6": {
-          "pot": 57.0,
+          "pot": 57,
           "updatedAt": "Oct 11, 2026",
           "lastWinner": "Randy Bennett"
         },
         "sk_7": {
-          "pot": 57.0,
+          "pot": 57,
           "updatedAt": "Oct 11, 2026",
           "lastWinner": "Doug Rushton"
         },
         "sk_8": {
-          "pot": 16.0,
+          "pot": 16,
           "updatedAt": "October 25, 2026",
           "lastWinner": "Silvio Alberti"
         },
         "sk_9": {
-          "pot": 0.0,
+          "pot": 0,
           "updatedAt": "November 1, 2026",
           "lastWinner": "Mike Schwarz"
         },
         "sk_11": {
-          "pot": 57.0,
+          "pot": 57,
           "updatedAt": "Oct 11, 2026",
           "lastWinner": "Kevin Riordan"
         },
         "sk_12": {
-          "pot": 16.0,
+          "pot": 16,
           "updatedAt": "October 25, 2026",
           "lastWinner": "Craig Follis"
         },
         "sk_13": {
-          "pot": 38.0,
+          "pot": 38,
           "updatedAt": "October 18, 2026",
           "lastWinner": "Keith Allan"
         },
         "sk_14": {
-          "pot": 89.0,
+          "pot": 89,
           "updatedAt": null,
           "lastWinner": null
         },
         "sk_16": {
-          "pot": 38.0,
+          "pot": 38,
           "updatedAt": "October 18, 2026",
           "lastWinner": "Dan Haaf"
         },
         "sk_18": {
-          "pot": 0.0,
+          "pot": 0,
           "updatedAt": "November 1, 2026",
           "lastWinner": "Kelly Mullock"
         },
         "pg_3": {
-          "pot": 255.0,
+          "pot": 255,
           "updatedAt": null,
           "lastWinner": null
         },
         "pg_4": {
-          "pot": 157.0,
+          "pot": 157,
           "updatedAt": "Oct 11, 2026",
           "lastWinner": "Corey Nickerson"
         },
         "pg_10": {
-          "pot": 255.0,
+          "pot": 255,
           "updatedAt": null,
           "lastWinner": null
         },
         "pg_15": {
-          "pot": 0.0,
+          "pot": 0,
           "updatedAt": "November 1, 2026",
           "lastWinner": "Bob Tarbuck"
         },
         "pg_17": {
-          "pot": 255.0,
+          "pot": 255,
           "updatedAt": null,
           "lastWinner": null
         }
@@ -7444,92 +7444,92 @@
       ],
       "potsAfter": {
         "sk_1": {
-          "pot": 12.0,
+          "pot": 12,
           "updatedAt": "October 18, 2026",
           "lastWinner": "Mandy Johns"
         },
         "sk_2": {
-          "pot": 6.0,
+          "pot": 6,
           "updatedAt": null,
           "lastWinner": null
         },
         "sk_5": {
-          "pot": 0.0,
+          "pot": 0,
           "updatedAt": "October 25, 2026",
           "lastWinner": "Iain Haigh"
         },
         "sk_6": {
-          "pot": 31.0,
+          "pot": 31,
           "updatedAt": "Oct 11, 2026",
           "lastWinner": "Randy Bennett"
         },
         "sk_7": {
-          "pot": 31.0,
+          "pot": 31,
           "updatedAt": "Oct 11, 2026",
           "lastWinner": "Doug Rushton"
         },
         "sk_8": {
-          "pot": 0.0,
+          "pot": 0,
           "updatedAt": "October 25, 2026",
           "lastWinner": "Silvio Alberti"
         },
         "sk_9": {
-          "pot": 69.0,
+          "pot": 69,
           "updatedAt": null,
           "lastWinner": null
         },
         "sk_11": {
-          "pot": 31.0,
+          "pot": 31,
           "updatedAt": "Oct 11, 2026",
           "lastWinner": "Kevin Riordan"
         },
         "sk_12": {
-          "pot": 0.0,
+          "pot": 0,
           "updatedAt": "October 25, 2026",
           "lastWinner": "Craig Follis"
         },
         "sk_13": {
-          "pot": 12.0,
+          "pot": 12,
           "updatedAt": "October 18, 2026",
           "lastWinner": "Keith Allan"
         },
         "sk_14": {
-          "pot": 6.0,
+          "pot": 6,
           "updatedAt": null,
           "lastWinner": null
         },
         "sk_16": {
-          "pot": 12.0,
+          "pot": 12,
           "updatedAt": "October 18, 2026",
           "lastWinner": "Dan Haaf"
         },
         "sk_18": {
-          "pot": 31.0,
+          "pot": 31,
           "updatedAt": "Oct 11, 2026",
           "lastWinner": "Mike Matheson"
         },
         "pg_3": {
-          "pot": 185.0,
+          "pot": 185,
           "updatedAt": null,
           "lastWinner": null
         },
         "pg_4": {
-          "pot": 87.0,
+          "pot": 87,
           "updatedAt": "Oct 11, 2026",
           "lastWinner": "Corey Nickerson"
         },
         "pg_10": {
-          "pot": 185.0,
+          "pot": 185,
           "updatedAt": null,
           "lastWinner": null
         },
         "pg_15": {
-          "pot": 87.0,
+          "pot": 87,
           "updatedAt": "Oct 11, 2026",
           "lastWinner": "Greg Koster"
         },
         "pg_17": {
-          "pot": 185.0,
+          "pot": 185,
           "updatedAt": null,
           "lastWinner": null
         }
@@ -8450,92 +8450,92 @@
       ],
       "potsAfter": {
         "sk_1": {
-          "pot": 0.0,
+          "pot": 0,
           "updatedAt": "October 18, 2026",
           "lastWinner": "Mandy Johns"
         },
         "sk_2": {
-          "pot": 57.0,
+          "pot": 57,
           "updatedAt": null,
           "lastWinner": null
         },
         "sk_5": {
-          "pot": 0.0,
+          "pot": 0,
           "updatedAt": "October 18, 2026",
           "lastWinner": "Scott Parsons"
         },
         "sk_6": {
-          "pot": 19.0,
+          "pot": 19,
           "updatedAt": "Oct 11, 2026",
           "lastWinner": "Randy Bennett"
         },
         "sk_7": {
-          "pot": 19.0,
+          "pot": 19,
           "updatedAt": "Oct 11, 2026",
           "lastWinner": "Doug Rushton"
         },
         "sk_8": {
-          "pot": 19.0,
+          "pot": 19,
           "updatedAt": "Oct 11, 2026",
           "lastWinner": "Yvonne Stewart"
         },
         "sk_9": {
-          "pot": 57.0,
+          "pot": 57,
           "updatedAt": null,
           "lastWinner": null
         },
         "sk_11": {
-          "pot": 19.0,
+          "pot": 19,
           "updatedAt": "Oct 11, 2026",
           "lastWinner": "Kevin Riordan"
         },
         "sk_12": {
-          "pot": 57.0,
+          "pot": 57,
           "updatedAt": null,
           "lastWinner": null
         },
         "sk_13": {
-          "pot": 0.0,
+          "pot": 0,
           "updatedAt": "October 18, 2026",
           "lastWinner": "Keith Allan"
         },
         "sk_14": {
-          "pot": 57.0,
+          "pot": 57,
           "updatedAt": null,
           "lastWinner": null
         },
         "sk_16": {
-          "pot": 0.0,
+          "pot": 0,
           "updatedAt": "October 18, 2026",
           "lastWinner": "Dan Haaf"
         },
         "sk_18": {
-          "pot": 19.0,
+          "pot": 19,
           "updatedAt": "Oct 11, 2026",
           "lastWinner": "Mike Matheson"
         },
         "pg_3": {
-          "pot": 149.0,
+          "pot": 149,
           "updatedAt": null,
           "lastWinner": null
         },
         "pg_4": {
-          "pot": 51.0,
+          "pot": 51,
           "updatedAt": "Oct 11, 2026",
           "lastWinner": "Corey Nickerson"
         },
         "pg_10": {
-          "pot": 149.0,
+          "pot": 149,
           "updatedAt": null,
           "lastWinner": null
         },
         "pg_15": {
-          "pot": 51.0,
+          "pot": 51,
           "updatedAt": "Oct 11, 2026",
           "lastWinner": "Greg Koster"
         },
         "pg_17": {
-          "pot": 149.0,
+          "pot": 149,
           "updatedAt": null,
           "lastWinner": null
         }
@@ -9496,92 +9496,92 @@
       ],
       "potsAfter": {
         "sk_1": {
-          "pot": 0.0,
+          "pot": 0,
           "updatedAt": "Oct 11, 2026",
           "lastWinner": "Gord Bohmer"
         },
         "sk_2": {
-          "pot": 38.0,
+          "pot": 38,
           "updatedAt": null,
           "lastWinner": null
         },
         "sk_5": {
-          "pot": 38.0,
+          "pot": 38,
           "updatedAt": null,
           "lastWinner": null
         },
         "sk_6": {
-          "pot": 0.0,
+          "pot": 0,
           "updatedAt": "Oct 11, 2026",
           "lastWinner": "Randy Bennett"
         },
         "sk_7": {
-          "pot": 0.0,
+          "pot": 0,
           "updatedAt": "Oct 11, 2026",
           "lastWinner": "Doug Rushton"
         },
         "sk_8": {
-          "pot": 0.0,
+          "pot": 0,
           "updatedAt": "Oct 11, 2026",
           "lastWinner": "Yvonne Stewart"
         },
         "sk_9": {
-          "pot": 38.0,
+          "pot": 38,
           "updatedAt": null,
           "lastWinner": null
         },
         "sk_11": {
-          "pot": 0.0,
+          "pot": 0,
           "updatedAt": "Oct 11, 2026",
           "lastWinner": "Kevin Riordan"
         },
         "sk_12": {
-          "pot": 38.0,
+          "pot": 38,
           "updatedAt": null,
           "lastWinner": null
         },
         "sk_13": {
-          "pot": 0.0,
+          "pot": 0,
           "updatedAt": "Oct 11, 2026",
           "lastWinner": "Ted Baker"
         },
         "sk_14": {
-          "pot": 38.0,
+          "pot": 38,
           "updatedAt": null,
           "lastWinner": null
         },
         "sk_16": {
-          "pot": 0.0,
+          "pot": 0,
           "updatedAt": "Oct 11, 2026",
           "lastWinner": "Jim Green"
         },
         "sk_18": {
-          "pot": 0.0,
+          "pot": 0,
           "updatedAt": "Oct 11, 2026",
           "lastWinner": "Mike Matheson"
         },
         "pg_3": {
-          "pot": 98.0,
+          "pot": 98,
           "updatedAt": null,
           "lastWinner": null
         },
         "pg_4": {
-          "pot": 0.0,
+          "pot": 0,
           "updatedAt": "Oct 11, 2026",
           "lastWinner": "Corey Nickerson"
         },
         "pg_10": {
-          "pot": 98.0,
+          "pot": 98,
           "updatedAt": null,
           "lastWinner": null
         },
         "pg_15": {
-          "pot": 0.0,
+          "pot": 0,
           "updatedAt": "Oct 11, 2026",
           "lastWinner": "Greg Koster"
         },
         "pg_17": {
-          "pot": 98.0,
+          "pot": 98,
           "updatedAt": null,
           "lastWinner": null
         }
@@ -9840,10 +9840,10 @@
       "pref": "Bar",
       "gross": 0,
       "net": 100,
-      "skins": 49.230769230769226,
+      "skins": 49,
       "pog": 0,
       "draw": 0,
-      "total": 149.23076923076923,
+      "total": 149,
       "weeks": 4,
       "played": 0
     },
@@ -10564,92 +10564,92 @@
   },
   "pots": {
     "sk_1": {
-      "pot": 49.230769230769226,
+      "pot": 49,
       "updatedAt": "November 15, 2026",
       "lastWinner": "Yarrow, Ben"
     },
     "sk_2": {
-      "pot": 0.0,
+      "pot": 0,
       "updatedAt": "December 6, 2026",
       "lastWinner": "Rallison, Jordan"
     },
     "sk_5": {
-      "pot": 49.230769230769226,
+      "pot": 49,
       "updatedAt": "November 15, 2026",
       "lastWinner": "Yarrow, Ben"
     },
     "sk_6": {
-      "pot": 15.0,
+      "pot": 15,
       "updatedAt": "November 29, 2026",
       "lastWinner": "Lychak, Dennis"
     },
     "sk_7": {
-      "pot": 0.0,
+      "pot": 0,
       "updatedAt": "December 6, 2026",
       "lastWinner": "Skinner, Trent"
     },
     "sk_8": {
-      "pot": 0.0,
+      "pot": 0,
       "updatedAt": "December 6, 2026",
       "lastWinner": "Murray, Scott"
     },
     "sk_9": {
-      "pot": 15.0,
+      "pot": 15,
       "updatedAt": "November 29, 2026",
       "lastWinner": "Carr-Hilton, Mitch"
     },
     "sk_11": {
-      "pot": 15.0,
+      "pot": 15,
       "updatedAt": "November 29, 2026",
       "lastWinner": "Rallison, Joan"
     },
     "sk_12": {
-      "pot": 0.0,
+      "pot": 0,
       "updatedAt": "December 6, 2026",
       "lastWinner": "O'Kane, Paul"
     },
     "sk_13": {
-      "pot": 0.0,
+      "pot": 0,
       "updatedAt": "December 6, 2026",
       "lastWinner": "Ferguson, Larry"
     },
     "sk_14": {
-      "pot": 34.230769230769226,
+      "pot": 34,
       "updatedAt": "November 22, 2026",
       "lastWinner": "Lychak, Dennis"
     },
     "sk_16": {
-      "pot": 15.0,
+      "pot": 15,
       "updatedAt": "November 29, 2026",
       "lastWinner": "Dewitt, Steve"
     },
     "sk_18": {
-      "pot": 15.0,
+      "pot": 15,
       "updatedAt": "November 29, 2026",
       "lastWinner": "Rallison, Jordan"
     },
     "pg_3": {
-      "pot": 406.0,
+      "pot": 406,
       "updatedAt": null,
       "lastWinner": null
     },
     "pg_4": {
-      "pot": 0.0,
+      "pot": 0,
       "updatedAt": "December 6, 2026",
       "lastWinner": "Koster, Greg"
     },
     "pg_10": {
-      "pot": 41.0,
+      "pot": 41,
       "updatedAt": "November 29, 2026",
       "lastWinner": "Alberti, Silvio"
     },
     "pg_15": {
-      "pot": 41.0,
+      "pot": 41,
       "updatedAt": "November 29, 2026",
       "lastWinner": "VanVelzen, Paul"
     },
     "pg_17": {
-      "pot": 41.0,
+      "pot": 41,
       "updatedAt": "November 29, 2026",
       "lastWinner": "Lychak, Dennis"
     }
