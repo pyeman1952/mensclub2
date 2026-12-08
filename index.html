@@ -268,6 +268,7 @@ table.pt tr:last-child td{border-bottom:1px solid var(--bdr);}
   <button class="tbtn" id="btn-commit" title="Preview the full payout sheet, then confirm to publish results to the public page. Safe to re-run — will not double the leaderboard.">Preview &amp; Commit</button>
   <hr class="sdiv">
   <div class="nav-sec">Admin</div>
+  <button class="tbtn" data-tab="players" title="Member roster — payout destination preference (Proshop or Bar) for each player. Auto-fills the payout screen on import.">👤 Players &amp; Prefs</button>
   <button class="tbtn" data-tab="balances" title="Set the current carry-over balances for each skins and POG hole at the start of the season or after a correction.">Edit POG &amp; Skins Balances</button>
   <button class="tbtn" data-tab="change-pin" title="Change the 4-digit PIN used to unlock this app.">Change PIN</button>
   <hr class="sdiv">
@@ -543,6 +544,57 @@ table.pt tr:last-child td{border-bottom:1px solid var(--bdr);}
         <button class="btn btn-o" id="btn-refresh-flights" style="border-color:#0D47A1;color:#0D47A1;">↻ Refresh</button>
       </div>
       <div id="flight-weeks-summary" style="font-size:11px;color:var(--mut);"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PLAYERS & PREFS ════════════════════════════════════════════ -->
+<div id="panel-players" class="panel hidden">
+  <!-- Import from GolfGenius member CSV -->
+  <div class="card s2" style="margin-bottom:14px;">
+    <h2>Import Member Roster <em>from GolfGenius member export CSV</em></h2>
+    <div class="cb">
+      <p style="font-size:12px;color:var(--mut);margin-bottom:10px;">
+        Upload your GolfGenius member export CSV. The app reads each player's name and payout preference
+        (<strong>PROSHOP</strong> or <strong>BAR</strong> from the <code>miscTour$1$</code> column) and stores them
+        in the roster. Existing entries are updated; new names are added; nothing is deleted automatically.
+      </p>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <label style="display:inline-block;border:2px dashed var(--bdr);border-radius:var(--rad);padding:9px 16px;cursor:pointer;font-size:12px;color:var(--mut);">
+          📄 Choose member CSV
+          <input type="file" id="roster-import-csv" accept=".csv,text/csv" style="display:none;" onchange="handleRosterImportCSV()">
+        </label>
+        <span id="roster-import-msg" style="font-size:12px;color:var(--mut);"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Roster table -->
+  <div class="card s2">
+    <h2>Member Roster <em id="roster-count-label"></em></h2>
+    <div class="cb">
+      <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;align-items:center;">
+        <input type="text" id="roster-search" placeholder="Search players…" style="max-width:220px;" oninput="renderRosterTable()">
+        <select id="roster-filter-pref" style="max-width:160px;" onchange="renderRosterTable()">
+          <option value="">All destinations</option>
+          <option value="Pro Shop">Pro Shop</option>
+          <option value="Bar">Bar</option>
+          <option value="unset">— Unset —</option>
+        </select>
+        <button onclick="addRosterRow()" style="padding:7px 14px;font-size:12px;font-weight:600;background:var(--gm);color:#fff;border:none;border-radius:var(--rad);cursor:pointer;">+ Add Player</button>
+        <button onclick="saveRoster()" id="roster-save-btn" style="padding:7px 14px;font-size:12px;font-weight:600;background:var(--gold);color:#1A1A1A;border:none;border-radius:var(--rad);cursor:pointer;display:none;">💾 Save Changes</button>
+        <span id="roster-save-msg" style="font-size:12px;color:var(--gm);"></span>
+      </div>
+      <div id="roster-table-wrap" style="overflow-x:auto;">
+        <table class="gt" id="roster-table">
+          <thead><tr>
+            <th>Player Name</th>
+            <th style="min-width:140px;">Payout To</th>
+            <th></th>
+          </tr></thead>
+          <tbody id="roster-tbody"></tbody>
+        </table>
+      </div>
     </div>
   </div>
 </div>
@@ -1373,6 +1425,19 @@ function buildWeeklySummary(){
       }
     });
   }
+
+  // ── Roster fallback: auto-fill from player prefs for anyone not already set ──
+  if(typeof rosterLookup === 'function'){
+    rows.forEach((r,i)=>{
+      const selEl=document.getElementById(`ws-pref-${i}`);
+      if(!selEl || selEl.value !== 'Bar') return; // already set (non-default means committed data or snap applied)
+      // Check if this player appeared in savedMw — if so, their pref was explicitly set
+      const inSavedMw = savedMw.some(m=>mwKey(m.name)===r.name && m.pref);
+      if(inSavedMw) return;
+      const dest = rosterLookup(r.name);
+      if(dest) selEl.value = dest;
+    });
+  }
 }
 
 function wsSplitToggle(i, total){
@@ -1499,9 +1564,10 @@ function refreshHistPanel(){
 // ── Tab switching ─────────────────────────────────────────────────────────────
 function showTab(tab){
   if(tab==='change-pin'){showPinModal();return;}
-  ['setup','payout','season','pots','balances','flights','grossnet','scramble'].forEach(t=>{
+  ['setup','payout','season','pots','balances','flights','grossnet','scramble','players'].forEach(t=>{
     document.getElementById(`panel-${t}`).classList.toggle('hidden',t!==tab);
   });
+  if(tab==='players') renderRosterTable();
   document.querySelectorAll('.tbtn[data-tab]').forEach(b=>{
     b.classList.toggle('active',b.dataset.tab===tab);
   });
@@ -3447,6 +3513,12 @@ function syncFromGitHub(manual=false){
         ghWeeks.forEach(w=>{ if(w.id) merged[w.id]=w; });
         weeksLog=Object.values(merged).sort((a,b)=>new Date(b.recordedAt||b.date||0)-new Date(a.recordedAt||a.date||0));
         LS.set('weeks',weeksLog);
+        // Load player roster from GitHub JSON
+        if(Array.isArray(data.players) && data.players.length){
+          window.weeksData = window.weeksData||{};
+          window.weeksData.players = data.players;
+          try{ localStorage.setItem('golfPayout_players', JSON.stringify(data.players)); }catch(e){}
+        }
         if(data.season && Object.keys(data.season).length){
           Object.keys(seasonData).forEach(k=>delete seasonData[k]);
           Object.assign(seasonData,data.season);
@@ -4202,6 +4274,205 @@ function runImport(){
 
   // Scroll to Tournament Details
   document.getElementById('t-week').scrollIntoView({behavior:'smooth', block:'center'});
+}
+
+// ══ PLAYERS & PREFS ROSTER ═══════════════════════════════════════════════════
+// Stored in weeksData.players = [{name, destination}]
+// destination: 'Pro Shop' | 'Bar' | '' (unset)
+
+let _rosterDirty = false;
+
+function getRoster(){
+  // Live in-memory roster from loaded weeksData, or localStorage fallback
+  if(window.weeksData && Array.isArray(window.weeksData.players)) return window.weeksData.players;
+  try{ const s=localStorage.getItem('golfPayout_players'); if(s) return JSON.parse(s); }catch(e){}
+  return [];
+}
+
+function setRoster(arr){
+  if(!window.weeksData) window.weeksData={};
+  window.weeksData.players = arr;
+  try{ localStorage.setItem('golfPayout_players', JSON.stringify(arr)); }catch(e){}
+}
+
+function normDest(raw){
+  if(!raw) return '';
+  const v = raw.trim().toUpperCase().replace(/\s+/g,'');
+  if(v==='PROSHOP'||v==='PRO SHOP'||v==='PROSHOP') return 'Pro Shop';
+  if(v==='BAR') return 'Bar';
+  return '';
+}
+
+function rosterLookup(playerName){
+  // Returns 'Pro Shop', 'Bar', or '' for a given display or LF name
+  const roster = getRoster();
+  if(!roster.length) return '';
+  const norm = n => {
+    const s=(n||'').trim();
+    const ci=s.indexOf(',');
+    if(ci>-1){ const last=s.slice(0,ci).trim(); const first=s.slice(ci+1).trim(); return first?`${first} ${last}`.toLowerCase():last.toLowerCase(); }
+    return s.toLowerCase();
+  };
+  const target = norm(playerName);
+  const hit = roster.find(r => norm(r.name)===target);
+  return hit ? (hit.destination||'') : '';
+}
+
+function handleRosterImportCSV(){
+  const input = document.getElementById('roster-import-csv');
+  const msg   = document.getElementById('roster-import-msg');
+  if(!input.files.length){ msg.textContent=''; return; }
+  msg.textContent='Reading…'; msg.style.color='var(--mut)';
+  const file = input.files[0];
+  const reader = new FileReader();
+  reader.onload = e => {
+    try{
+      const text = e.target.result;
+      const lines = text.split(/\r?\n/).filter(l=>l.trim());
+      // Parse CSV respecting quoted fields
+      function parseCsvLine(line){
+        const cols=[]; let cur='', inQ=false;
+        for(let i=0;i<line.length;i++){
+          const c=line[i];
+          if(c==='"'){ inQ=!inQ; }
+          else if(c===','&&!inQ){ cols.push(cur.trim()); cur=''; }
+          else{ cur+=c; }
+        }
+        cols.push(cur.trim());
+        return cols.map(c=>c.replace(/^"|"$/g,'').trim());
+      }
+      const headers = parseCsvLine(lines[0]).map(h=>h.toLowerCase());
+      const iName = headers.indexOf('namelastfirst') !== -1 ? headers.indexOf('namelastfirst') : headers.indexOf('namelf');
+      const iDest = headers.findIndex(h=>h.startsWith('misctour$1'));
+      if(iName===-1||iDest===-1){
+        msg.textContent=`⚠ Could not find required columns. Headers found: ${headers.join(', ')}`;
+        msg.style.color='var(--red)'; return;
+      }
+      const existing = getRoster();
+      const byName = {};
+      existing.forEach(r=>{ byName[r.name.toLowerCase()] = r; });
+      let added=0, updated=0;
+      for(let i=1;i<lines.length;i++){
+        const c = parseCsvLine(lines[i]);
+        if(c.length < 2) continue;
+        const rawName = c[iName]||'';
+        if(!rawName) continue;
+        // Convert "Last, First" → display form but store as-is for matching
+        const dest = normDest(c[iDest]||'');
+        const key = rawName.toLowerCase();
+        if(byName[key]){
+          if(byName[key].destination !== dest){ byName[key].destination = dest; updated++; }
+        } else {
+          byName[key] = { name: rawName, destination: dest };
+          added++;
+        }
+      }
+      const newRoster = Object.values(byName).sort((a,b)=>a.name.localeCompare(b.name));
+      setRoster(newRoster);
+      _rosterDirty = true;
+      msg.textContent = `✓ ${newRoster.length} players loaded — ${added} added, ${updated} updated. Click Save Changes to publish.`;
+      msg.style.color = 'var(--gm)';
+      renderRosterTable();
+      document.getElementById('roster-save-btn').style.display='inline-block';
+    } catch(err){
+      document.getElementById('roster-import-msg').textContent = '⚠ Parse error: '+err.message;
+      document.getElementById('roster-import-msg').style.color = 'var(--red)';
+    }
+  };
+  reader.readAsText(file);
+}
+
+function renderRosterTable(){
+  const tbody = document.getElementById('roster-tbody');
+  const lbl   = document.getElementById('roster-count-label');
+  if(!tbody) return;
+  const roster = getRoster();
+  const q    = (document.getElementById('roster-search')?.value||'').toLowerCase();
+  const pref = document.getElementById('roster-filter-pref')?.value||'';
+  const filtered = roster.filter(r=>{
+    if(q && !(r.name||'').toLowerCase().includes(q)) return false;
+    if(pref==='unset') return !r.destination;
+    if(pref && r.destination !== pref) return false;
+    return true;
+  });
+  if(lbl) lbl.textContent = `${roster.length} members`;
+  tbody.innerHTML = filtered.map((r,idx)=>{
+    const globalIdx = roster.indexOf(r);
+    const dispName = (n=>{const s=(n||'').trim();const ci=s.indexOf(',');if(ci>-1){const last=s.slice(0,ci).trim();const first=s.slice(ci+1).trim();return first?`${first} ${last}`:last;}return s;})(r.name);
+    return `<tr>
+      <td><span style="font-size:13px;">${dispName}</span></td>
+      <td>
+        <select onchange="rosterSetDest(${globalIdx},this.value)" style="font-size:12px;padding:4px 6px;width:130px;">
+          <option value="" ${!r.destination?'selected':''}>— Unset —</option>
+          <option value="Pro Shop" ${r.destination==='Pro Shop'?'selected':''}>Pro Shop</option>
+          <option value="Bar" ${r.destination==='Bar'?'selected':''}>Bar</option>
+        </select>
+      </td>
+      <td><button onclick="rosterDelete(${globalIdx})" style="background:none;border:none;cursor:pointer;color:var(--red);font-size:13px;" title="Remove player">✕</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function rosterSetDest(idx, dest){
+  const roster = getRoster();
+  if(!roster[idx]) return;
+  roster[idx].destination = dest;
+  setRoster(roster);
+  _rosterDirty = true;
+  document.getElementById('roster-save-btn').style.display='inline-block';
+}
+
+function rosterDelete(idx){
+  const roster = getRoster();
+  if(!confirm(`Remove ${roster[idx]?.name} from roster?`)) return;
+  roster.splice(idx,1);
+  setRoster(roster);
+  _rosterDirty = true;
+  renderRosterTable();
+  document.getElementById('roster-save-btn').style.display='inline-block';
+}
+
+function addRosterRow(){
+  const name = prompt('Enter player name (Last, First):');
+  if(!name||!name.trim()) return;
+  const roster = getRoster();
+  if(roster.find(r=>r.name.toLowerCase()===name.trim().toLowerCase())){
+    alert('Player already in roster.'); return;
+  }
+  roster.push({ name: name.trim(), destination: '' });
+  roster.sort((a,b)=>a.name.localeCompare(b.name));
+  setRoster(roster);
+  _rosterDirty = true;
+  renderRosterTable();
+  document.getElementById('roster-save-btn').style.display='inline-block';
+}
+
+async function saveRoster(){
+  const msg = document.getElementById('roster-save-msg');
+  const roster = getRoster();
+  msg.textContent='Saving…'; msg.style.color='var(--mut)';
+  if(demoMode){ msg.textContent='Demo mode — cannot save.'; return; }
+  const token = getGHToken();
+  if(!token){ msg.textContent='⚠ No GitHub token set — go to Edit POG & Skins Balances to add one.'; msg.style.color='var(--red)'; return; }
+  try{
+    const headers={'Authorization':`token ${token}`,'Accept':'application/vnd.github.v3+json','Content-Type':'application/json'};
+    const apiUrl=`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${GH_FILE}`;
+    // Fetch current file to get SHA and content
+    const getR=await fetch(apiUrl,{headers});
+    if(!getR.ok) throw new Error(`GitHub GET ${getR.status}`);
+    const meta=await getR.json();
+    const currentData=JSON.parse(atob(meta.content.replace(/\n/g,'')));
+    // Inject roster
+    currentData.players = roster;
+    const newContent=btoa(unescape(encodeURIComponent(JSON.stringify(currentData,null,2))));
+    const putR=await fetch(apiUrl,{method:'PUT',headers,body:JSON.stringify({message:'Update player roster',content:newContent,sha:meta.sha})});
+    if(!putR.ok){ const e=await putR.json(); throw new Error(e.message||putR.status); }
+    msg.textContent='✓ Roster saved to GitHub.'; msg.style.color='var(--gm)';
+    _rosterDirty=false;
+    document.getElementById('roster-save-btn').style.display='none';
+  } catch(err){
+    msg.textContent='⚠ Save failed: '+err.message; msg.style.color='var(--red)';
+  }
 }
 
 // ── Roster-only upload ────────────────────────────────────────────────────────
