@@ -5544,6 +5544,7 @@ function acImport(input){
     }catch(e){ alert('Could not import: '+e.message); } input.value=''; };
   rd.readAsText(f);
 }
+try{ localStorage.setItem('skipgc','t'); }catch(e){}
 </script>
 </body>
 </html>
