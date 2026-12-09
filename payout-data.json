@@ -1785,7 +1785,7 @@
           "pref": {
             "bar": 0,
             "proshop": 60,
-            "cash": 0,
+            "cash": 70,
             "cheque": 0,
             "other": ""
           },
@@ -1841,7 +1841,7 @@
           "name": "Carr-Hilton, Mitch",
           "pref": {
             "bar": 0,
-            "proshop": 19,
+            "proshop": 56.15,
             "cash": 0,
             "cheque": 0,
             "other": ""
@@ -1879,7 +1879,7 @@
           "pref": {
             "bar": 0,
             "proshop": 0,
-            "cash": 44,
+            "cash": 105,
             "cheque": 0,
             "other": ""
           },
@@ -2010,7 +2010,7 @@
         {
           "name": "Hunt, Larry",
           "pref": {
-            "bar": 44,
+            "bar": 44.23,
             "proshop": 0,
             "cash": 0,
             "cheque": 0,
@@ -2069,7 +2069,7 @@
           "pref": {
             "bar": 0,
             "proshop": 0,
-            "cash": 89,
+            "cash": 404.23,
             "cheque": 0,
             "other": ""
           },
@@ -2124,7 +2124,7 @@
         {
           "name": "Rallison, Joan",
           "pref": {
-            "bar": 34,
+            "bar": 34.23,
             "proshop": 20,
             "cash": 0,
             "cheque": 0,
@@ -2143,7 +2143,7 @@
         {
           "name": "Rallison, Jordan",
           "pref": {
-            "bar": 49,
+            "bar": 86.15,
             "proshop": 0,
             "cash": 0,
             "cheque": 0,
@@ -2180,7 +2180,7 @@
         {
           "name": "Riordan, Kevin",
           "pref": {
-            "bar": 34,
+            "bar": 34.23,
             "proshop": 0,
             "cash": 0,
             "cheque": 0,
@@ -5125,7 +5125,7 @@
           "name": "Schwarz, Mike",
           "pref": {
             "bar": 20,
-            "proshop": 104,
+            "proshop": 114,
             "cash": 0,
             "cheque": 0,
             "other": ""
@@ -6335,9 +6335,9 @@
         {
           "name": "Sheldon, Rick",
           "pref": {
-            "bar": 0,
-            "proshop": 30,
-            "cash": 20,
+            "bar": 30,
+            "proshop": 20,
+            "cash": 0,
             "cheque": 0,
             "other": ""
           },
@@ -6346,9 +6346,9 @@
           "skins": 0,
           "pog": 0,
           "draw": 0,
-          "total": 30,
+          "total": 50,
           "weeks": 1,
-          "skill": null
+          "skill": 20
         },
         {
           "name": "Smith, Darrell",
@@ -6425,7 +6425,8 @@
         "net": 205.0,
         "skins": 32,
         "pog": 44,
-        "draw": 0
+        "draw": 0,
+        "skill": 20
       },
       "roster": [
         "Alberti, Silvio",
@@ -10143,7 +10144,7 @@
       "skins": 0,
       "pog": 0,
       "draw": 0,
-      "total": 40,
+      "total": 60,
       "weeks": 2,
       "played": 0
     },
