@@ -5466,9 +5466,15 @@ function renderAccounting(){
 
   // Summary + warnings
   const clubHalf=sum(r=>r.fiftyClub), cashOut=tOwed-tPaid;
-  const stat=(l,v,cls)=>`<div class="ac-stat"><span>${l}</span><b class="${cls||''}">${v}</b></div>`;
+  const stat=(l,v,cls,sub)=>`<div class="ac-stat"><span>${l}</span><b class="${cls||''}">${v}</b>${sub?`<small style="display:block;font-size:10px;color:var(--mut);margin-top:2px;">${sub}</small>`:''}</div>`;
+  // Skins / POG money still sitting in the pots (carried to next week)
+  let potSk=0,potPg=0;
+  try{ SKINS_HOLES.forEach(h=>{ potSk+=Number((skinsPots[h]||{}).pot)||0; }); POG_HOLES.forEach(h=>{ potPg+=Number((pogPots[h]||{}).pot)||0; }); }catch(e){}
+  const balance=totIn-totOut;
   document.getElementById('ac-summary').innerHTML=
     stat('Money in',acM(totIn))+stat('Winnings out',acM(totOut))+
+    stat('Balance (in − out)',acM(balance),balance<-0.005?'neg':'pos','money in less winnings credited')+
+    stat('Left in Skins/POG pots',acM(potSk+potPg),'','Skins '+acM(potSk)+' · POG '+acM(potPg))+
     stat('We owe the Bar',acM(SB.bal),SB.bal>0.005?'neg':'pos')+stat('We owe the Pro Shop',acM(SP.bal),SP.bal>0.005?'neg':'pos')+
     stat('Cash/cheque still owed',acM(cashOut),cashOut>0.005?'neg':'pos')+stat('50/50 club share',acM(clubHalf));
   const w=[];
