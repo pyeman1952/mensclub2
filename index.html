@@ -268,6 +268,7 @@ table.pt tr:last-child td{border-bottom:1px solid var(--bdr);}
   <button class="tbtn" id="btn-commit" title="Preview the full payout sheet, then confirm to publish results to the public page. Safe to re-run — will not double the leaderboard.">Preview &amp; Commit</button>
   <hr class="sdiv">
   <div class="nav-sec">Admin</div>
+  <button class="tbtn" data-tab="accounting" title="Money in, winnings out, the 50/50, what we owe the Bar and Pro Shop, and cash/cheque payouts.">💰 Accounting</button>
   <button class="tbtn" data-tab="players" title="Member roster — payout destination preference (Proshop or Bar) for each player. Auto-fills the payout screen on import.">👤 Players &amp; Prefs</button>
   <button class="tbtn" data-tab="balances" title="Set the current carry-over balances for each skins and POG hole at the start of the season or after a correction.">Edit POG &amp; Skins Balances</button>
   <button class="tbtn" data-tab="change-pin" title="Change the 4-digit PIN used to unlock this app.">Change PIN</button>
@@ -546,6 +547,101 @@ table.pt tr:last-child td{border-bottom:1px solid var(--bdr);}
       <div id="flight-weeks-summary" style="font-size:11px;color:var(--mut);"></div>
     </div>
   </div>
+</div>
+
+<!-- ══ ACCOUNTING ═════════════════════════════════════════════════ -->
+<div id="panel-accounting" class="panel hidden">
+<style>
+#panel-accounting .ac-card{margin-bottom:14px;}
+#panel-accounting .ac-scroll{overflow-x:auto;}
+#panel-accounting table.ac{width:100%;border-collapse:collapse;font-size:12px;}
+#panel-accounting table.ac th{background:var(--gl,#e8f1ea);text-align:left;padding:5px 7px;font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);white-space:nowrap;}
+#panel-accounting table.ac td{padding:5px 7px;border-top:1px solid var(--bdr,#ddd);white-space:nowrap;}
+#panel-accounting table.ac .r{text-align:right;font-variant-numeric:tabular-nums;}
+#panel-accounting table.ac tr.tot td{font-weight:700;background:#f7f7f2;}
+#panel-accounting .ac-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:14px;}
+#panel-accounting .ac-stat{border:1px solid var(--bdr,#ddd);border-radius:var(--rad,6px);padding:9px 11px;background:var(--wh,#fff);}
+#panel-accounting .ac-stat b{display:block;font-size:19px;margin-top:2px;font-variant-numeric:tabular-nums;}
+#panel-accounting .ac-stat span{font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);}
+#panel-accounting .ac-warn{background:#FFF4CC;border:1px solid #E6C84A;color:#5A4500;border-radius:6px;padding:7px 10px;font-size:12px;margin-bottom:12px;}
+#panel-accounting .ac-form{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;margin-top:10px;}
+#panel-accounting .ac-form label{display:flex;flex-direction:column;font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);gap:2px;}
+#panel-accounting .ac-form input,#panel-accounting .ac-form select{font-size:13px;padding:6px 7px;min-width:0;}
+#panel-accounting .ac-btn{padding:7px 12px;font-size:12px;font-weight:600;background:var(--gm,#2E6B3A);color:#fff;border:none;border-radius:var(--rad,6px);cursor:pointer;}
+#panel-accounting .ac-btn.alt{background:#fff;color:var(--gm,#2E6B3A);border:1px solid var(--gm,#2E6B3A);}
+#panel-accounting .ac-x{background:none;border:none;color:#c0392b;cursor:pointer;font-size:14px;}
+#panel-accounting .ac-note{font-size:11px;color:var(--mut);margin-top:6px;}
+#panel-accounting .neg{color:#c0392b;} #panel-accounting .pos{color:var(--gm,#2E6B3A);}
+</style>
+
+<div id="ac-warn"></div>
+<div class="ac-cards" id="ac-summary"></div>
+
+<div class="card ac-card"><h2>Money In <em>entry pools by week — net, skins and POG kept separate</em></h2><div class="cb">
+  <div class="ac-scroll" id="ac-in-table"></div>
+  <div class="ac-form">
+    <label>Other money in — date<input type="date" id="ac-in-date"></label>
+    <label>Week (optional)<select id="ac-in-week"></select></label>
+    <label>Amount ($)<input type="number" id="ac-in-amt" step="0.01" min="0" style="width:90px;"></label>
+    <label>What for<input type="text" id="ac-in-note" placeholder="e.g. sponsor, donation" style="width:170px;"></label>
+    <button class="ac-btn" onclick="acAddIn()">Add</button>
+  </div>
+</div></div>
+
+<div class="card ac-card"><h2>50/50 <em>tickets sold per week — winner gets half, club keeps half</em></h2><div class="cb">
+  <div class="ac-scroll" id="ac-fifty-table"></div>
+  <div class="ac-note">"auto" means sales were worked out as double the winner's payout recorded at commit. Type the real ticket total to override; clear the box to go back to auto.</div>
+</div></div>
+
+<div class="card ac-card"><h2>Winnings Out <em>what was won, and where each dollar was directed</em></h2><div class="cb">
+  <div class="ac-scroll" id="ac-out-table"></div>
+</div></div>
+
+<div class="card ac-card"><h2>Owed to Bar &amp; Pro Shop <em>running balance — winnings credited less payments made</em></h2><div class="cb">
+  <div class="ac-scroll" id="ac-stmt"></div>
+  <div class="ac-form">
+    <label>Record payment to<select id="ac-st-party"><option value="bar">Bar</option><option value="proshop">Pro Shop</option></select></label>
+    <label>Date<input type="date" id="ac-st-date"></label>
+    <label>Amount ($)<input type="number" id="ac-st-amt" step="0.01" min="0" style="width:90px;"></label>
+    <label>Method<select id="ac-st-method"><option>Cheque</option><option>Cash</option><option>Transfer</option><option>Other</option></select></label>
+    <label>Cheque / ref #<input type="text" id="ac-st-ref" style="width:90px;"></label>
+    <label>Note<input type="text" id="ac-st-note" style="width:140px;"></label>
+    <button class="ac-btn" onclick="acAddSettle()">Record</button>
+    <button class="ac-btn alt" onclick="acFillBalance()">Fill full balance</button>
+  </div>
+</div></div>
+
+<div class="card ac-card"><h2>Cash &amp; Cheque Winnings <em>owed to players and when paid</em></h2><div class="cb">
+  <div class="ac-scroll" id="ac-pay-table"></div>
+  <div class="ac-form">
+    <label>Player<input type="text" id="ac-player" placeholder="Last, First" style="width:170px;"></label>
+    <label>Date paid<input type="date" id="ac-po-date"></label>
+    <label>Amount ($)<input type="number" id="ac-po-amt" step="0.01" min="0" style="width:90px;"></label>
+    <label>Method<select id="ac-po-method"><option>Cash</option><option>Cheque</option></select></label>
+    <label>Cheque #<input type="text" id="ac-po-ref" style="width:80px;"></label>
+    <button class="ac-btn" onclick="acAddPayout()">Record</button>
+  </div>
+  <div class="ac-form" style="border-top:1px solid var(--bdr,#ddd);padding-top:10px;">
+    <label>Catch up — mark everything paid through<select id="ac-bulk-week"></select></label>
+    <label>Paid on<input type="date" id="ac-bulk-date"></label>
+    <button class="ac-btn alt" onclick="acBulkPaid()">Mark paid</button>
+  </div>
+  <div class="ac-note">Catch-up creates one payment per player for whatever is still outstanding through that week, using each player's usual cash or cheque method. Use it to back-date weeks that were already paid.</div>
+</div></div>
+
+<div class="card ac-card"><h2>Transaction Log <em>everything entered here, newest first</em></h2><div class="cb">
+  <div class="ac-scroll" id="ac-log"></div>
+</div></div>
+
+<div class="card ac-card"><h2>Backup <em>this ledger is stored on this device only</em></h2><div class="cb">
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+    <button class="ac-btn" onclick="acExport()">⬇ Export ledger</button>
+    <button class="ac-btn alt" onclick="document.getElementById('ac-import').click()">⬆ Import ledger</button>
+    <input type="file" id="ac-import" accept=".json,application/json" style="display:none;" onchange="acImport(this)">
+    <span id="ac-backup-msg" style="font-size:11px;color:var(--mut);"></span>
+  </div>
+  <div class="ac-note">Weekly results come from your committed weeks automatically. Only the things you type here (payments, 50/50 sales, other money in) are saved in this ledger, and they are kept off the public GitHub file on purpose. Export after each session and keep the file somewhere safe.</div>
+</div></div>
 </div>
 
 <!-- ══ PLAYERS & PREFS ════════════════════════════════════════════ -->
@@ -1574,10 +1670,11 @@ function refreshHistPanel(){
 // ── Tab switching ─────────────────────────────────────────────────────────────
 function showTab(tab){
   if(tab==='change-pin'){showPinModal();return;}
-  ['setup','payout','season','pots','balances','flights','grossnet','scramble','players'].forEach(t=>{
+  ['setup','payout','season','pots','balances','flights','grossnet','scramble','players','accounting'].forEach(t=>{
     document.getElementById(`panel-${t}`).classList.toggle('hidden',t!==tab);
   });
   if(tab==='players') renderRosterTable();
+  if(tab==='accounting') renderAccounting();
   document.querySelectorAll('.tbtn[data-tab]').forEach(b=>{
     b.classList.toggle('active',b.dataset.tab===tab);
   });
@@ -5159,7 +5256,7 @@ function scClear(){
 // auto-fixes "First Last" to "Last, First" when the person is known, and warns
 // when a new name is a near-miss of a known one (e.g. Allen vs Allan).
 (function(){
-  const NAME_ID=/^(sp-name-|nf-name-|pog-name-|sk-name-|rd-name|ff-winner)/;
+  const NAME_ID=/^(sp-name-|nf-name-|pog-name-|sk-name-|rd-name|ff-winner|ac-player)/;
   const isNameInput=el=>el&&el.tagName==='INPUT'&&el.type==='text'&&NAME_ID.test(el.id||'');
   const canon=n=>{ // "Last, First"
     const s=(n||'').replace(/\s*\[TIE\?\]/gi,'').trim().replace(/\s+/g,' ');
@@ -5232,6 +5329,215 @@ function scClear(){
     if(/\s|,/.test(v)){ const s=closest(v,known.values()); if(s) showHint(el,s); }
   });
 })();
+
+// ══ ACCOUNTING TAB ═══════════════════════════════════════════════════════════
+// Money in, winnings out, 50/50, owing to Bar / Pro Shop, and cash/cheque payouts.
+// Weekly figures are derived from committed weeks (weeksLog). Only manual entries
+// (payments, 50/50 sales overrides, other money in) are stored, on this device.
+const ACCT_KEY='golfAcct_v1';
+let acct={entries:[],fifty:{},lastExport:null};
+(function acLoad(){
+  try{ const s=localStorage.getItem(ACCT_KEY); if(s) acct=Object.assign(acct,JSON.parse(s)); }catch(e){}
+  if(!Array.isArray(acct.entries)) acct.entries=[]; if(!acct.fifty||typeof acct.fifty!=='object') acct.fifty={};
+})();
+function acSave(){ try{ localStorage.setItem(ACCT_KEY,JSON.stringify(acct)); }catch(e){ alert('Could not save the ledger on this device: '+e.message); } }
+const acEsc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const acM=n=>{ n=Math.round((Number(n)||0)*100)/100; return (n<0?'-':'')+'$'+Math.abs(n).toFixed(2); };
+const acIso=d=>(d instanceof Date&&!isNaN(d))?d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'):'';
+const acDay=iso=>{ const d=new Date(iso+'T00:00:00'); return isNaN(d)?new Date(0):d; };
+const acShort=d=>(d instanceof Date&&!isNaN(d))?d.toLocaleDateString('en-CA',{month:'short',day:'numeric'}):'';
+function acWeekDate(w){ let d=new Date(w.date); if(isNaN(d)) d=new Date(w.recordedAt||0); return d; }
+function acWeekLabel(w){ const m=/week\s*(\d+)/i.exec(w.name||''); return m?('Wk '+m[1]):(w.name||w.id); }
+function acWeeks(){
+  const seen={}; (typeof weeksLog!=='undefined'?weeksLog:[]).forEach(w=>{ if(w&&w.id&&!w.cancelled) seen[w.id]=w; });
+  return Object.values(seen).sort((a,b)=>acWeekDate(a)-acWeekDate(b));
+}
+function acBuckets(mw){
+  const z={bar:0,proshop:0,cash:0,cheque:0}, p=mw.pref;
+  if(p&&typeof p==='object'){ Object.keys(z).forEach(k=>z[k]=Number(p[k])||0); }
+  else{ const s=String(p||'').toLowerCase().replace(/\s/g,''), t=Number(mw.total)||0;
+    if(s==='bar') z.bar=t; else if(s==='proshop') z.proshop=t; else if(s==='cash') z.cash=t; else if(s==='cheque'||s==='check') z.cheque=t; }
+  return z;
+}
+function acCompute(){
+  const rows=acWeeks().map(w=>{
+    const t=w.totals||{}, ffAmt=Number(w.ff&&w.ff.amount)||Number(w.ffAmount)||0, ov=acct.fifty[w.id];
+    const r={w,id:w.id,date:acWeekDate(w),label:acWeekLabel(w),
+      inNet:Number(w.gnPool)||0,inSk:Number(w.skinsPool)||0,inPog:Number(w.pogPool)||0,
+      out:{gn:(Number(t.gross)||0)+(Number(t.net)||0),sk:Number(t.skins)||0,pg:Number(t.pog)||0,skill:Number(t.skill)||0,draw:Number(t.draw)||0},
+      dest:{bar:0,proshop:0,cash:0,cheque:0},undirected:0,total:0,players:{}};
+    (w.moneyWinners||[]).forEach(mw=>{
+      const b=acBuckets(mw), tot=Number(mw.total)||0; let sum=0;
+      Object.keys(b).forEach(k=>{ r.dest[k]+=b[k]; sum+=b[k]; });
+      r.total+=tot; if(Math.abs(tot-sum)>0.005) r.undirected+=tot-sum;
+      const key=(typeof mwKey==='function'?mwKey(mw.name):mw.name); if(key){ const p=r.players[key]=r.players[key]||{cash:0,cheque:0}; p.cash+=b.cash; p.cheque+=b.cheque; }
+    });
+    r.fiftyAuto=(ov==null||ov==='');
+    r.fiftySales=r.fiftyAuto?ffAmt*2:Number(ov)||0;
+    r.fiftyWinner=ffAmt||r.fiftySales/2;
+    r.fiftyClub=r.fiftySales-r.fiftyWinner;
+    r.other=acct.entries.filter(e=>e.type==='in'&&e.weekId===w.id).reduce((s,e)=>s+e.amount,0);
+    r.totalIn=r.inNet+r.inSk+r.inPog+r.fiftySales+r.other;
+    return r;
+  });
+  const looseIn=acct.entries.filter(e=>e.type==='in'&&!rows.some(r=>r.id===e.weekId)).reduce((s,e)=>s+e.amount,0);
+  return {rows,looseIn};
+}
+function acStatement(C,party){
+  const ev=[];
+  C.rows.forEach(r=>{ if(r.dest[party]) ev.push({d:r.date,kind:0,label:r.label+' winnings credited',amt:r.dest[party]}); });
+  acct.entries.filter(e=>e.type==='settle'&&e.party===party).forEach(e=>ev.push({d:acDay(e.date),kind:1,id:e.id,
+    label:'Payment'+(e.method?' — '+e.method+(e.ref?' #'+e.ref:''):'')+(e.note?' ('+e.note+')':''),amt:-e.amount}));
+  ev.sort((a,b)=>a.d-b.d||a.kind-b.kind); let bal=0; ev.forEach(x=>{ bal+=x.amt; x.bal=bal; });
+  return {ev,bal};
+}
+function acPlayers(C,throughId){
+  const m={}; let stop=false;
+  C.rows.forEach(r=>{ if(stop) return;
+    Object.entries(r.players).forEach(([k,p])=>{ const x=m[k]=m[k]||{name:k,cash:0,cheque:0,paid:0}; x.cash+=p.cash; x.cheque+=p.cheque; });
+    if(throughId&&r.id===throughId) stop=true; });
+  acct.entries.filter(e=>e.type==='payout').forEach(e=>{ const x=m[e.player]=m[e.player]||{name:e.player,cash:0,cheque:0,paid:0}; x.paid+=e.amount; });
+  return Object.values(m).map(x=>Object.assign(x,{owed:x.cash+x.cheque,out:x.cash+x.cheque-x.paid,method:x.cash>=x.cheque?'Cash':'Cheque'}))
+    .filter(x=>x.owed>0||x.paid>0).sort((a,b)=>a.name.localeCompare(b.name));
+}
+const acTh=(cols)=>'<tr>'+cols.map((c,i)=>`<th${c[1]?' class="r"':''}>${c[0]}</th>`).join('')+'</tr>';
+
+function renderAccounting(){
+  const C=acCompute(), R=C.rows;
+  const today=acIso(new Date());
+  ['ac-in-date','ac-st-date','ac-po-date','ac-bulk-date'].forEach(id=>{ const el=document.getElementById(id); if(el&&!el.value) el.value=today; });
+  const opts='<option value="">— none —</option>'+R.map(r=>`<option value="${acEsc(r.id)}">${acEsc(r.label)} · ${acShort(r.date)}</option>`).join('');
+  const sel=document.getElementById('ac-in-week'); if(sel){ const v=sel.value; sel.innerHTML=opts; sel.value=v; }
+  const bw=document.getElementById('ac-bulk-week'); if(bw){ const v=bw.value; bw.innerHTML=R.map(r=>`<option value="${acEsc(r.id)}">${acEsc(r.label)} · ${acShort(r.date)}</option>`).join(''); bw.value=v||(R.length?R[R.length-1].id:''); }
+
+  // Money in
+  const sum=(f)=>R.reduce((s,r)=>s+f(r),0);
+  let h='<table class="ac">'+acTh([['Week'],['Date'],['Net',1],['Skins',1],['POG',1],['50/50',1],['Other',1],['Total in',1]]);
+  R.forEach(r=>{ h+=`<tr><td>${acEsc(r.label)}</td><td>${acShort(r.date)}</td><td class="r">${acM(r.inNet)}</td><td class="r">${acM(r.inSk)}</td><td class="r">${acM(r.inPog)}</td><td class="r">${acM(r.fiftySales)}</td><td class="r">${r.other?acM(r.other):'—'}</td><td class="r"><b>${acM(r.totalIn)}</b></td></tr>`; });
+  if(C.looseIn) h+=`<tr><td colspan="6">Other money in (no week)</td><td class="r">${acM(C.looseIn)}</td><td class="r"><b>${acM(C.looseIn)}</b></td></tr>`;
+  const totIn=sum(r=>r.totalIn)+C.looseIn;
+  h+=`<tr class="tot"><td colspan="2">Season</td><td class="r">${acM(sum(r=>r.inNet))}</td><td class="r">${acM(sum(r=>r.inSk))}</td><td class="r">${acM(sum(r=>r.inPog))}</td><td class="r">${acM(sum(r=>r.fiftySales))}</td><td class="r">${acM(sum(r=>r.other)+C.looseIn)}</td><td class="r">${acM(totIn)}</td></tr></table>`;
+  document.getElementById('ac-in-table').innerHTML=R.length?h:'<div class="ac-note">No committed weeks yet.</div>';
+
+  // 50/50
+  h='<table class="ac">'+acTh([['Week'],['Date'],['Tickets sold ($)',1],['Winner’s half',1],['Club half',1],['']]);
+  R.forEach(r=>{ const v=r.fiftyAuto?'':r.fiftySales;
+    h+=`<tr><td>${acEsc(r.label)}</td><td>${acShort(r.date)}</td><td class="r"><input type="number" step="0.01" min="0" value="${v}" placeholder="${r.fiftyAuto&&r.fiftySales?r.fiftySales.toFixed(2):'0'}" style="width:84px;text-align:right;font-size:12px;" onchange="acSetFifty('${acEsc(r.id)}',this.value)"></td><td class="r">${r.fiftySales?acM(r.fiftyWinner):'—'}</td><td class="r">${r.fiftySales?acM(r.fiftyClub):'—'}</td><td style="color:var(--mut);font-size:10px;">${r.fiftySales?(r.fiftyAuto?'auto':'entered'):''}</td></tr>`; });
+  h+=`<tr class="tot"><td colspan="2">Season</td><td class="r">${acM(sum(r=>r.fiftySales))}</td><td class="r">${acM(sum(r=>r.fiftySales?r.fiftyWinner:0))}</td><td class="r">${acM(sum(r=>r.fiftyClub))}</td><td></td></tr></table>`;
+  document.getElementById('ac-fifty-table').innerHTML=R.length?h:'';
+
+  // Winnings out
+  h='<table class="ac">'+acTh([['Week'],['Net/Gross',1],['Skins',1],['POG',1],['Skill',1],['Draws',1],['Total out',1],['→ Bar',1],['→ Pro Shop',1],['→ Cash',1],['→ Cheque',1],['Not directed',1]]);
+  R.forEach(r=>{ h+=`<tr><td>${acEsc(r.label)}</td><td class="r">${acM(r.out.gn)}</td><td class="r">${acM(r.out.sk)}</td><td class="r">${acM(r.out.pg)}</td><td class="r">${acM(r.out.skill)}</td><td class="r">${acM(r.out.draw)}</td><td class="r"><b>${acM(r.total)}</b></td><td class="r">${acM(r.dest.bar)}</td><td class="r">${acM(r.dest.proshop)}</td><td class="r">${acM(r.dest.cash)}</td><td class="r">${acM(r.dest.cheque)}</td><td class="r ${Math.abs(r.undirected)>0.005?'neg':''}">${Math.abs(r.undirected)>0.005?acM(r.undirected):'—'}</td></tr>`; });
+  const sd=k=>sum(r=>r.dest[k]), so=k=>sum(r=>r.out[k]), totOut=sum(r=>r.total), undir=sum(r=>r.undirected);
+  h+=`<tr class="tot"><td>Season</td><td class="r">${acM(so('gn'))}</td><td class="r">${acM(so('sk'))}</td><td class="r">${acM(so('pg'))}</td><td class="r">${acM(so('skill'))}</td><td class="r">${acM(so('draw'))}</td><td class="r">${acM(totOut)}</td><td class="r">${acM(sd('bar'))}</td><td class="r">${acM(sd('proshop'))}</td><td class="r">${acM(sd('cash'))}</td><td class="r">${acM(sd('cheque'))}</td><td class="r">${Math.abs(undir)>0.005?acM(undir):'—'}</td></tr></table>`;
+  document.getElementById('ac-out-table').innerHTML=R.length?h:'';
+
+  // Statements
+  const SB=acStatement(C,'bar'), SP=acStatement(C,'proshop');
+  const stmt=(name,S)=>{
+    let t=`<div style="font-weight:700;margin:4px 0;">${name} — we owe <span class="${S.bal>0.005?'neg':'pos'}">${acM(S.bal)}</span></div><table class="ac">`+acTh([['Date'],['Item'],['Amount',1],['Balance',1],['']]);
+    if(!S.ev.length) t+='<tr><td colspan="5" style="color:var(--mut)">Nothing credited yet.</td></tr>';
+    S.ev.slice().reverse().forEach(x=>{ t+=`<tr><td>${acShort(x.d)}</td><td>${acEsc(x.label)}</td><td class="r ${x.amt<0?'pos':''}">${acM(x.amt)}</td><td class="r">${acM(x.bal)}</td><td>${x.id?`<button class="ac-x" title="Delete" onclick="acDel('${x.id}')">✕</button>`:''}</td></tr>`; });
+    return t+'</table>';
+  };
+  document.getElementById('ac-stmt').innerHTML=stmt('Bar',SB)+'<div style="height:14px"></div>'+stmt('Pro Shop',SP);
+
+  // Cash / cheque
+  const P=acPlayers(C);
+  h='<table class="ac">'+acTh([['Player'],['Won (cash/cheque)',1],['Paid',1],['Still owed',1],['Usual',0],['']]);
+  if(!P.length) h+='<tr><td colspan="6" style="color:var(--mut)">No cash or cheque winnings yet.</td></tr>';
+  P.forEach(x=>{ const o=Math.round(x.out*100)/100;
+    h+=`<tr><td>${acEsc(x.name)}</td><td class="r">${acM(x.owed)}</td><td class="r">${acM(x.paid)}</td><td class="r ${o>0.005?'neg':(o<-0.005?'pos':'')}"><b>${acM(o)}</b></td><td>${x.method}</td><td>${o>0.005?`<button class="ac-btn alt" style="padding:3px 8px;" onclick="acPayPrefill(${JSON.stringify(x.name).replace(/"/g,'&quot;')},${o},'${x.method}')">Pay</button>`:'<span style="color:var(--gm)">✓</span>'}</td></tr>`; });
+  const tOwed=P.reduce((s,x)=>s+x.owed,0), tPaid=P.reduce((s,x)=>s+x.paid,0);
+  h+=`<tr class="tot"><td>Total</td><td class="r">${acM(tOwed)}</td><td class="r">${acM(tPaid)}</td><td class="r">${acM(tOwed-tPaid)}</td><td></td><td></td></tr></table>`;
+  document.getElementById('ac-pay-table').innerHTML=h;
+
+  // Log
+  const L=acct.entries.slice().sort((a,b)=>acDay(b.date)-acDay(a.date)||b.id.localeCompare(a.id));
+  h='<table class="ac">'+acTh([['Date'],['Type'],['Detail'],['Amount',1],['']]);
+  if(!L.length) h+='<tr><td colspan="5" style="color:var(--mut)">No manual entries yet.</td></tr>';
+  L.forEach(e=>{ let ty,de;
+    if(e.type==='in'){ ty='Money in'; de=(e.note||'')+(e.weekId?' · '+(R.find(r=>r.id===e.weekId)||{label:''}).label:''); }
+    else if(e.type==='settle'){ ty='Paid '+(e.party==='bar'?'Bar':'Pro Shop'); de=[e.method,e.ref?'#'+e.ref:'',e.note].filter(Boolean).join(' · '); }
+    else { ty='Paid player'; de=[e.player,e.method,e.ref?'#'+e.ref:'',e.note].filter(Boolean).join(' · '); }
+    h+=`<tr><td>${acShort(acDay(e.date))} ${acDay(e.date).getFullYear()}</td><td>${ty}</td><td>${acEsc(de)}</td><td class="r">${acM(e.amount)}</td><td><button class="ac-x" title="Delete" onclick="acDel('${e.id}')">✕</button></td></tr>`; });
+  document.getElementById('ac-log').innerHTML=h+'</table>';
+
+  // Summary + warnings
+  const clubHalf=sum(r=>r.fiftyClub), cashOut=tOwed-tPaid;
+  const stat=(l,v,cls)=>`<div class="ac-stat"><span>${l}</span><b class="${cls||''}">${v}</b></div>`;
+  document.getElementById('ac-summary').innerHTML=
+    stat('Money in',acM(totIn))+stat('Winnings out',acM(totOut))+
+    stat('We owe the Bar',acM(SB.bal),SB.bal>0.005?'neg':'pos')+stat('We owe the Pro Shop',acM(SP.bal),SP.bal>0.005?'neg':'pos')+
+    stat('Cash/cheque still owed',acM(cashOut),cashOut>0.005?'neg':'pos')+stat('50/50 club share',acM(clubHalf));
+  const w=[];
+  if(Math.abs(undir)>0.005) w.push(`${acM(undir)} of winnings across the season has no Bar / Pro Shop / Cash / Cheque direction (see "Not directed" in Winnings Out), so it is not counted as owed to anyone.`);
+  if(P.some(x=>x.out<-0.005)) w.push('Some players show more paid than won — check the Transaction Log for a duplicate or a misspelled name.');
+  document.getElementById('ac-warn').innerHTML=w.map(t=>`<div class="ac-warn">⚠ ${acEsc(t)}</div>`).join('');
+  const bm=document.getElementById('ac-backup-msg'); if(bm) bm.textContent=acct.lastExport?('Last exported '+new Date(acct.lastExport).toLocaleString()):'Never exported yet';
+}
+
+// ── Actions ──────────────────────────────────────────────────────────────────
+const acId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const acVal=id=>(document.getElementById(id)||{}).value||'';
+function acAmt(id){ const a=parseFloat(acVal(id)); if(!(a>0)){ alert('Enter an amount greater than zero.'); return null; } return Math.round(a*100)/100; }
+function acClear(ids){ ids.forEach(i=>{ const e=document.getElementById(i); if(e) e.value=''; }); }
+function acSetFifty(id,v){ if(v===''||v==null) delete acct.fifty[id]; else acct.fifty[id]=Math.max(0,parseFloat(v)||0); acSave(); renderAccounting(); }
+function acAddIn(){
+  const a=acAmt('ac-in-amt'); if(a==null) return;
+  let date=acVal('ac-in-date'); const wk=acVal('ac-in-week');
+  acct.entries.push({id:acId(),type:'in',date:date||acIso(new Date()),weekId:wk||null,amount:a,note:acVal('ac-in-note').trim()});
+  acSave(); acClear(['ac-in-amt','ac-in-note']); renderAccounting();
+}
+function acAddSettle(){
+  const a=acAmt('ac-st-amt'); if(a==null) return;
+  acct.entries.push({id:acId(),type:'settle',party:acVal('ac-st-party'),date:acVal('ac-st-date')||acIso(new Date()),amount:a,method:acVal('ac-st-method'),ref:acVal('ac-st-ref').trim(),note:acVal('ac-st-note').trim()});
+  acSave(); acClear(['ac-st-amt','ac-st-ref','ac-st-note']); renderAccounting();
+}
+function acFillBalance(){
+  const C=acCompute(), party=acVal('ac-st-party'), S=acStatement(C,party);
+  document.getElementById('ac-st-amt').value=S.bal>0?S.bal.toFixed(2):'';
+}
+function acAddPayout(){
+  const raw=acVal('ac-player').trim(); if(!raw){ alert('Enter the player name.'); return; }
+  const a=acAmt('ac-po-amt'); if(a==null) return;
+  const player=(typeof mwKey==='function'?mwKey(raw):raw);
+  const known=acPlayers(acCompute()).some(x=>x.name===player);
+  if(!known && !confirm(`"${player}" has no cash or cheque winnings on record. Record the payment anyway?`)) return;
+  acct.entries.push({id:acId(),type:'payout',player,date:acVal('ac-po-date')||acIso(new Date()),amount:a,method:acVal('ac-po-method'),ref:acVal('ac-po-ref').trim(),note:''});
+  acSave(); acClear(['ac-player','ac-po-amt','ac-po-ref']); renderAccounting();
+}
+function acPayPrefill(name,amt,method){
+  document.getElementById('ac-player').value=name; document.getElementById('ac-po-amt').value=amt.toFixed(2);
+  document.getElementById('ac-po-method').value=method; document.getElementById('ac-po-ref').focus();
+}
+function acBulkPaid(){
+  const wk=acVal('ac-bulk-week'), date=acVal('ac-bulk-date')||acIso(new Date()); if(!wk) return;
+  const C=acCompute(), P=acPlayers(C,wk).filter(x=>x.out>0.005);
+  if(!P.length){ alert('Nothing outstanding through that week.'); return; }
+  const total=P.reduce((s,x)=>s+x.out,0), lbl=(C.rows.find(r=>r.id===wk)||{}).label;
+  if(!confirm(`Mark ${P.length} player(s) paid, ${acM(total)} in total, through ${lbl}, dated ${date}?`)) return;
+  P.forEach(x=>acct.entries.push({id:acId(),type:'payout',player:x.name,date,amount:Math.round(x.out*100)/100,method:x.method,ref:'',note:'catch-up through '+lbl}));
+  acSave(); renderAccounting();
+}
+function acDel(id){ if(!confirm('Delete this entry?')) return; acct.entries=acct.entries.filter(e=>e.id!==id); acSave(); renderAccounting(); }
+function acExport(){
+  acct.lastExport=new Date().toISOString(); acSave();
+  const blob=new Blob([JSON.stringify({version:1,exportedAt:acct.lastExport,entries:acct.entries,fifty:acct.fifty},null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='accounting-ledger-'+acIso(new Date())+'.json';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),1500); renderAccounting();
+}
+function acImport(input){
+  const f=input.files&&input.files[0]; if(!f) return;
+  const rd=new FileReader();
+  rd.onload=()=>{ try{
+      const d=JSON.parse(rd.result); if(!d||!Array.isArray(d.entries)) throw new Error('not a ledger file');
+      if(!confirm(`Replace the ledger on this device with ${d.entries.length} entries from this file?`)) return;
+      acct.entries=d.entries; acct.fifty=d.fifty||{}; acSave(); renderAccounting();
+    }catch(e){ alert('Could not import: '+e.message); } input.value=''; };
+  rd.readAsText(f);
+}
 </script>
 </body>
 </html>
