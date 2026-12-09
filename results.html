@@ -229,7 +229,6 @@ table.gt td{padding:7px 8px;border-bottom:1px solid #F0F0F0;}
     <div id="lb-unlocked">
       <div style="display:flex;align-items:center;gap:16px;margin-bottom:10px;">
         <input class="lb-search" type="text" id="lb-search" placeholder="Search player…" style="margin-bottom:0;">
-        <span id="hit-counter" style="font-size:11px;color:var(--mut);white-space:nowrap;display:none;"></span>
       </div>
       <div id="lb-content"><div class="loading"><div class="spinner"></div>Loading leaderboard…</div></div>
     </div>
@@ -630,42 +629,11 @@ function renderPots(){
 
 // ── Leaderboard (no PIN) ──────────────────────────────────────────────────────
 
-// ── Hit counter ───────────────────────────────────────────────────────────────
-// Track locally in localStorage as reliable fallback; also try remote API
-function localHit(){
-  try {
-    const n=(parseInt(localStorage.getItem('mc_hits')||'0'))+1;
-    localStorage.setItem('mc_hits',n);
-    return n;
-  } catch(e){ return null; }
-}
-async function fetchHitCount(){
-  try {
-    const r = await fetch('https://api.counterapi.dev/v1/pyeman1952-mensclub2/visits/up');
-    if(!r.ok) return null;
-    const d = await r.json();
-    return d.count||null;
-  } catch(e){ return null; }
-}
-let hitCountFetched = false;
-async function showHitCount(){
-  if(hitCountFetched) return;
-  hitCountFetched = true;
-  const el = document.getElementById('hit-counter');
-  if(!el) return;
-  const local = localHit();
-  el.textContent = `Page views: ${local||'—'}`;
-  el.style.display = '';
-  // Try to get remote count and update if available
-  const remote = await fetchHitCount();
-  if(remote !== null){
-    el.textContent = `Page views: ${remote}`;
-  }
-}
+// ── Visit tracking: GoatCounter (script tag at end of page) ──────────────────
+try{ if(/[?&]me(=|&|$)/.test(location.search)) localStorage.setItem('skipgc','t'); }catch(e){}
 
 function showLbContent(){
   if(appData) renderLeaderboard();
-  showHitCount();
 }
 
 // ── Tab switching ─────────────────────────────────────────────────────────────
@@ -1264,11 +1232,11 @@ function drawStatsChart(grossPts, netPts){
 
 // ── Stats tab ─── end ─────────────────────────────────────────────────────────
 
-// Increment hit counter on every page load (silently — display only shown after PIN)
-fetch('https://api.counterapi.dev/v1/pyeman1952-mensclub2/visits/up').catch(()=>{});
 
 // Load data
 loadData();
 </script>
+<script data-goatcounter="https://sunnydalemensclub.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
