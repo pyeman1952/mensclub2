@@ -5153,6 +5153,85 @@ function scClear(){
   scTogglePots();
   scInit();
 }
+
+// ══ NAME AUTOCOMPLETE + NEAR-MATCH CHECK ═════════════════════════════════════
+// Suggests known players while typing (roster + every name in committed weeks),
+// auto-fixes "First Last" to "Last, First" when the person is known, and warns
+// when a new name is a near-miss of a known one (e.g. Allen vs Allan).
+(function(){
+  const NAME_ID=/^(sp-name-|nf-name-|pog-name-|sk-name-|rd-name|ff-winner)/;
+  const isNameInput=el=>el&&el.tagName==='INPUT'&&el.type==='text'&&NAME_ID.test(el.id||'');
+  const canon=n=>{ // "Last, First"
+    const s=(n||'').replace(/\s*\[TIE\?\]/gi,'').trim().replace(/\s+/g,' ');
+    if(!s) return '';
+    if(s.includes(',')){ const [l,...f]=s.split(','); return `${l.trim()}, ${f.join(',').trim()}`.replace(/,\s*$/,''); }
+    const p=s.split(' ');
+    return p.length>=2?`${p[p.length-1]}, ${p.slice(0,-1).join(' ')}`:s;
+  };
+  const wordKey=n=>canon(n).toLowerCase().replace(/[^a-z\s]/g,' ').split(/\s+/).filter(Boolean).sort().join(' ');
+  function knownNames(){
+    const set=new Map(); // wordKey -> canonical display name
+    const add=n=>{ const c=canon(n); if(c&&c.includes(',')){ const k=wordKey(c); if(!set.has(k)) set.set(k,c); } };
+    try{ (typeof getRoster==='function'?getRoster():[]).forEach(r=>add(r.name)); }catch(e){}
+    const weeks=[]; try{ if(typeof weeksLog!=='undefined'&&Array.isArray(weeksLog)) weeks.push(...weeksLog); }catch(e){}
+    try{ if(window.weeksData&&Array.isArray(window.weeksData.weeks)) weeks.push(...window.weeksData.weeks); }catch(e){}
+    weeks.forEach(w=>{ (w.moneyWinners||[]).forEach(m=>add(m.name)); (w.net||[]).forEach(r=>add(r.pname));
+      (w.skill||w.skillData||[]).forEach(r=>add(r.winner)); });
+    return set;
+  }
+  function lev(a,b){
+    const m=a.length,n=b.length; if(!m) return n; if(!n) return m;
+    let prev=Array.from({length:n+1},(_,j)=>j);
+    for(let i=1;i<=m;i++){ const cur=[i];
+      for(let j=1;j<=n;j++) cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
+      prev=cur; }
+    return prev[n];
+  }
+  function closest(name,known){
+    const t=canon(name).toLowerCase(); let best=null,bd=99;
+    known.forEach(c=>{
+      const k=c.toLowerCase(); let d=lev(t,k);
+      // same last name and one first name is the start of the other (Gord / Gordon)
+      const [tl,tf='']=t.split(', '),[kl,kf='']=k.split(', ');
+      if(tl===kl&&tf&&kf&&(tf.startsWith(kf)||kf.startsWith(tf))) d=Math.min(d,1);
+      if(d<bd){bd=d;best=c;}
+    });
+    const lim=t.length>=9?2:1;
+    return bd<=lim?best:null;
+  }
+  function refreshList(){
+    let dl=document.getElementById('player-names-dl');
+    if(!dl){ dl=document.createElement('datalist'); dl.id='player-names-dl'; document.body.appendChild(dl); }
+    const names=[...knownNames().values()].sort((a,b)=>a.localeCompare(b));
+    dl.innerHTML=names.map(n=>`<option value="${n.replace(/"/g,'&quot;')}"></option>`).join('');
+  }
+  function clearHint(el){ const h=el.parentNode&&el.parentNode.querySelector('.nm-hint'); if(h) h.remove(); }
+  function showHint(el,sugg){
+    clearHint(el);
+    const h=document.createElement('div'); h.className='nm-hint';
+    h.style.cssText='font-size:11px;margin-top:3px;padding:3px 6px;border-radius:4px;background:#FFF4CC;color:#5A4500;border:1px solid #E6C84A;';
+    h.innerHTML=`Did you mean <b></b>? `;
+    h.querySelector('b').textContent=sugg;
+    const mk=(t,fn)=>{ const b=document.createElement('button'); b.type='button'; b.textContent=t;
+      b.style.cssText='margin-left:6px;font-size:11px;padding:1px 7px;border:1px solid #B8962E;border-radius:3px;background:#fff;cursor:pointer;';
+      b.onclick=fn; h.appendChild(b); };
+    mk('Use it',()=>{ el.value=sugg; el.dispatchEvent(new Event('input',{bubbles:true})); clearHint(el); });
+    mk('New player',()=>clearHint(el));
+    el.insertAdjacentElement('afterend',h);
+  }
+  document.addEventListener('focusin',e=>{
+    const el=e.target; if(!isNameInput(el)) return;
+    el.setAttribute('list','player-names-dl'); el.setAttribute('autocomplete','off'); refreshList();
+  });
+  document.addEventListener('change',e=>{
+    const el=e.target; if(!isNameInput(el)) return;
+    clearHint(el);
+    const v=(el.value||'').trim(); if(!v) return;
+    const known=knownNames(), hit=known.get(wordKey(v));
+    if(hit){ if(el.value!==hit){ el.value=hit; el.dispatchEvent(new Event('input',{bubbles:true})); } return; } // known: use canonical spelling
+    if(/\s|,/.test(v)){ const s=closest(v,known.values()); if(s) showHint(el,s); }
+  });
+})();
 </script>
 </body>
 </html>
