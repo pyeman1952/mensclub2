@@ -117,7 +117,7 @@
           "score": "64",
           "hcp": "12",
           "cb": false,
-          "prize": "40",
+          "prize": "",
           "flt": "B"
         },
         {
@@ -897,19 +897,19 @@
         {
           "name": "Murray, Scott",
           "pref": {
-            "bar": 89,
+            "bar": 49.0,
             "proshop": 0,
             "cash": 0,
             "cheque": 0,
-            "other": "Turkey entered as $40"
+            "other": "Turkey"
           },
           "gross": 0,
-          "net": 40,
+          "net": 0.0,
           "skins": 49,
           "pog": 0,
           "skill": 0,
           "draw": 0,
-          "total": 89,
+          "total": 49.0,
           "weeks": 1,
           "flt": "B"
         },
@@ -1103,7 +1103,7 @@
       ],
       "totals": {
         "gross": 0,
-        "net": 470,
+        "net": 430.0,
         "skins": 199,
         "pog": 308,
         "skill": 80,
@@ -1329,7 +1329,7 @@
           "score": "65",
           "hcp": "11",
           "cb": false,
-          "prize": "40",
+          "prize": "",
           "flt": "B"
         },
         {
@@ -1728,7 +1728,7 @@
         },
         {
           "hole": 5,
-          "winner": "Allen, Keith",
+          "winner": "Allan, Keith",
           "prize": "KP 2nd shot, Flight C Sponsored by Speer Golf",
           "cash": 0,
           "pref": ""
@@ -2271,30 +2271,11 @@
           "total": 65,
           "weeks": 1,
           "flt": "A"
-        },
-        {
-          "name": "Webber, Carl",
-          "pref": {
-            "bar": 40,
-            "proshop": 0,
-            "cash": 0,
-            "cheque": 0,
-            "other": ""
-          },
-          "gross": 0,
-          "net": 40,
-          "skins": 0,
-          "pog": 0,
-          "skill": 0,
-          "draw": 0,
-          "total": 40,
-          "weeks": 1,
-          "flt": "B"
         }
       ],
       "totals": {
         "gross": 0,
-        "net": 475,
+        "net": 435.0,
         "skins": 268,
         "pog": 535,
         "skill": 80,
@@ -2532,7 +2513,7 @@
           "score": "67",
           "hcp": "",
           "cb": false,
-          "prize": "40",
+          "prize": "",
           "flt": "C"
         },
         {
@@ -2871,7 +2852,7 @@
         },
         {
           "hole": 5,
-          "winner": "Lund, Gord",
+          "winner": "Lund, Gordon",
           "prize": "KP 2nd shot 14+ Sponsored by Speer Golf",
           "cash": 20,
           "pref": ""
@@ -3029,24 +3010,6 @@
           "skill": 0,
           "draw": 0,
           "total": 20,
-          "weeks": 1
-        },
-        {
-          "name": "Friesen, Crystal",
-          "pref": {
-            "bar": 0,
-            "proshop": 0,
-            "cash": 40,
-            "cheque": 0,
-            "other": "Turkey entered as $40"
-          },
-          "gross": 0,
-          "net": 40,
-          "skins": 0,
-          "pog": 0,
-          "skill": 0,
-          "draw": 0,
-          "total": 40,
           "weeks": 1
         },
         {
@@ -3376,7 +3339,7 @@
       ],
       "totals": {
         "gross": 230,
-        "net": 215,
+        "net": 175.0,
         "skins": 75,
         "pog": 42,
         "skill": 0,
@@ -3646,7 +3609,7 @@
           "score": "66",
           "hcp": "26",
           "cb": false,
-          "prize": "40",
+          "prize": "",
           "flt": "D"
         },
         {
@@ -4077,18 +4040,18 @@
           "name": "Dewitt, Steve",
           "pref": {
             "bar": 0,
-            "proshop": 139,
+            "proshop": 99.0,
             "cash": 0,
             "cheque": 0,
-            "other": "Turkey entered as $40"
+            "other": "Turkey"
           },
           "gross": 0,
-          "net": 40,
+          "net": 0.0,
           "skins": 99,
           "pog": 0,
           "skill": 0,
           "draw": 0,
-          "total": 139,
+          "total": 99.0,
           "weeks": 1
         },
         {
@@ -4292,7 +4255,7 @@
       ],
       "totals": {
         "gross": 140,
-        "net": 140,
+        "net": 100.0,
         "skins": 129,
         "pog": 0,
         "draw": 0
@@ -4612,7 +4575,7 @@
           "score": "69",
           "hcp": "20",
           "cb": false,
-          "prize": "40",
+          "prize": "",
           "flt": "D"
         },
         {
@@ -5090,18 +5053,18 @@
           "name": "Lychak, Dennis",
           "pref": {
             "bar": 20,
-            "proshop": 73,
+            "proshop": 33.0,
             "cash": 0,
             "cheque": 0,
             "other": ""
           },
           "gross": 0,
-          "net": 40,
+          "net": 0.0,
           "skins": 33,
           "pog": 0,
           "skill": 20,
           "draw": 0,
-          "total": 93,
+          "total": 53.0,
           "weeks": 1
         },
         {
@@ -5251,7 +5214,7 @@
       ],
       "totals": {
         "gross": 180,
-        "net": 175,
+        "net": 135.0,
         "skins": 350,
         "pog": 245,
         "draw": 0
@@ -5599,7 +5562,7 @@
           "score": "66",
           "hcp": "17",
           "cb": false,
-          "prize": "40",
+          "prize": "",
           "flt": "C"
         },
         {
@@ -5652,7 +5615,7 @@
         },
         {
           "place": 6,
-          "pname": "Keith Allan",
+          "pname": "Allan, Keith",
           "gross": "88",
           "netOut": "",
           "netIn": "",
@@ -6356,17 +6319,17 @@
           "name": "Schwarz, Mike",
           "pref": {
             "bar": 0,
-            "proshop": 56,
+            "proshop": 16.0,
             "cash": 0,
             "cheque": 0,
-            "other": "Turkey entered as $40"
+            "other": "Turkey"
           },
           "gross": 0,
-          "net": 40,
+          "net": 0.0,
           "skins": 16,
           "pog": 0,
           "draw": 0,
-          "total": 56,
+          "total": 16.0,
           "weeks": 1
         },
         {
@@ -6459,7 +6422,7 @@
       ],
       "totals": {
         "gross": 215,
-        "net": 245,
+        "net": 205.0,
         "skins": 32,
         "pog": 44,
         "draw": 0
@@ -6563,7 +6526,7 @@
         "sk_13": {
           "pot": 38,
           "updatedAt": "October 18, 2026",
-          "lastWinner": "Keith Allan"
+          "lastWinner": "Allan, Keith"
         },
         "sk_14": {
           "pot": 89,
@@ -6777,7 +6740,7 @@
           "score": "70",
           "hcp": "4",
           "cb": false,
-          "prize": "40",
+          "prize": "",
           "flt": "A"
         },
         {
@@ -7283,16 +7246,16 @@
           "pref": {
             "bar": 0,
             "proshop": 12,
-            "cash": 40,
+            "cash": 0.0,
             "cheque": 0,
             "other": ""
           },
           "gross": 0,
-          "net": 40,
+          "net": 0.0,
           "skins": 12,
           "pog": 0,
           "draw": 0,
-          "total": 52,
+          "total": 12.0,
           "weeks": 1
         },
         {
@@ -7417,7 +7380,7 @@
       ],
       "totals": {
         "gross": 120,
-        "net": 110,
+        "net": 70.0,
         "skins": 18,
         "pog": 0,
         "draw": 0
@@ -7491,7 +7454,7 @@
         "sk_13": {
           "pot": 12,
           "updatedAt": "October 18, 2026",
-          "lastWinner": "Keith Allan"
+          "lastWinner": "Allan, Keith"
         },
         "sk_14": {
           "pot": 6,
@@ -7603,7 +7566,7 @@
           },
           {
             "place": 2,
-            "pname": "Keith Allan",
+            "pname": "Allan, Keith",
             "score": "87",
             "cb": false,
             "prize": "30"
@@ -7638,7 +7601,7 @@
           "score": "65",
           "hcp": "26",
           "cb": false,
-          "prize": "40",
+          "prize": "",
           "flt": "C"
         },
         {
@@ -7834,7 +7797,7 @@
         },
         {
           "hole": 13,
-          "winner": "Keith Allan",
+          "winner": "Allan, Keith",
           "score": "2",
           "gross": "",
           "runPot": 19,
@@ -8033,7 +7996,7 @@
       "ff": null,
       "moneyWinners": [
         {
-          "name": "Keith Allan",
+          "name": "Allan, Keith",
           "pref": "Bar",
           "gross": 30,
           "net": 0,
@@ -8041,17 +8004,6 @@
           "pog": 0,
           "draw": 0,
           "total": 49,
-          "weeks": 1
-        },
-        {
-          "name": "Randy Arduini",
-          "pref": "Bar",
-          "gross": 0,
-          "net": 40,
-          "skins": 0,
-          "pog": 0,
-          "draw": 0,
-          "total": 40,
           "weeks": 1
         },
         {
@@ -8277,7 +8229,7 @@
       ],
       "totals": {
         "gross": 270,
-        "net": 210,
+        "net": 170.0,
         "skins": 114,
         "pog": 0,
         "draw": 0
@@ -8372,7 +8324,7 @@
           "place": 2,
           "posLabel": "2nd",
           "flt": "C",
-          "pname": "Keith Allan",
+          "pname": "Allan, Keith",
           "out": "",
           "inV": "",
           "score": "87",
@@ -8497,7 +8449,7 @@
         "sk_13": {
           "pot": 0,
           "updatedAt": "October 18, 2026",
-          "lastWinner": "Keith Allan"
+          "lastWinner": "Allan, Keith"
         },
         "sk_14": {
           "pot": 57,
@@ -8602,7 +8554,7 @@
         "C": [
           {
             "place": 1,
-            "pname": "Keith Allen",
+            "pname": "Allan, Keith",
             "score": "85",
             "cb": false,
             "prize": "40"
@@ -8616,7 +8568,7 @@
           },
           {
             "place": 3,
-            "pname": "Gord Lund",
+            "pname": "Lund, Gordon",
             "score": "88",
             "cb": false,
             "prize": "20"
@@ -8644,7 +8596,7 @@
           "score": "62",
           "hcp": "31",
           "cb": false,
-          "prize": "40",
+          "prize": "",
           "flt": "C"
         },
         {
@@ -8719,7 +8671,7 @@
         },
         {
           "place": 9,
-          "pname": "Gord Bohmer",
+          "pname": "Bohmer, Gord",
           "gross": "82",
           "score": "73",
           "hcp": "9",
@@ -8751,7 +8703,7 @@
       "skins": [
         {
           "hole": 1,
-          "winner": "Gord Bohmer",
+          "winner": "Bohmer, Gord",
           "score": "2",
           "gross": "",
           "runPot": 38,
@@ -9062,7 +9014,7 @@
           "weeks": 1
         },
         {
-          "name": "Keith Allen",
+          "name": "Allan, Keith",
           "pref": "Bar",
           "gross": 40,
           "net": 0,
@@ -9095,7 +9047,7 @@
           "weeks": 1
         },
         {
-          "name": "Gord Bohmer",
+          "name": "Bohmer, Gord",
           "pref": "Pro Shop",
           "gross": 0,
           "net": 15,
@@ -9183,7 +9135,7 @@
           "weeks": 1
         },
         {
-          "name": "Gord Lund",
+          "name": "Lund, Gordon",
           "pref": "Pro Shop",
           "gross": 20,
           "net": 0,
@@ -9208,11 +9160,11 @@
           "name": "Mike Matheson",
           "pref": "Pro Shop",
           "gross": 0,
-          "net": 40,
+          "net": 0.0,
           "skins": 38,
           "pog": 0,
           "draw": 0,
-          "total": 78,
+          "total": 38.0,
           "weeks": 1
         },
         {
@@ -9328,7 +9280,7 @@
       ],
       "totals": {
         "gross": 270,
-        "net": 255,
+        "net": 215.0,
         "skins": 304,
         "pog": 196,
         "draw": 0
@@ -9411,7 +9363,7 @@
           "place": 1,
           "posLabel": "1st",
           "flt": "C",
-          "pname": "Keith Allan",
+          "pname": "Allan, Keith",
           "out": "44",
           "inV": "41",
           "score": "85",
@@ -9435,7 +9387,7 @@
           "place": 3,
           "posLabel": "3rd",
           "flt": "C",
-          "pname": "Gord Lund",
+          "pname": "Lund, Gordon",
           "out": "47",
           "inV": "41",
           "score": "88",
@@ -9498,7 +9450,7 @@
         "sk_1": {
           "pot": 0,
           "updatedAt": "Oct 11, 2026",
-          "lastWinner": "Gord Bohmer"
+          "lastWinner": "Bohmer, Gord"
         },
         "sk_2": {
           "pot": 38,
@@ -9592,25 +9544,25 @@
     "Allan, Keith": {
       "name": "Allan, Keith",
       "pref": "Bar",
-      "gross": 30,
+      "gross": 70,
       "net": 30,
       "skins": 19,
       "pog": 0,
       "draw": 0,
-      "total": 79,
-      "weeks": 3,
+      "total": 119,
+      "weeks": 4,
       "played": 0
     },
     "Arduini, Randy": {
       "name": "Arduini, Randy",
       "pref": "Bar",
       "gross": 0,
-      "net": 75,
+      "net": 35,
       "skins": 0,
       "pog": 0,
       "draw": 0,
-      "total": 75,
-      "weeks": 3,
+      "total": 35,
+      "weeks": 2,
       "played": 0
     },
     "Barr, Bob": {
@@ -9647,11 +9599,11 @@
       "name": "Dewitt, Steve",
       "pref": "Pro Shop",
       "gross": 30,
-      "net": 95,
+      "net": 55,
       "skins": 179,
       "pog": 0,
       "draw": 0,
-      "total": 304,
+      "total": 264.0,
       "weeks": 5,
       "played": 0
     },
@@ -9701,12 +9653,12 @@
         "other": ""
       },
       "gross": 25,
-      "net": 65,
+      "net": 25,
       "skins": 0,
       "pog": 0,
       "draw": 0,
-      "total": 90,
-      "weeks": 4,
+      "total": 50,
+      "weeks": 3,
       "played": 0
     },
     "Green, Jim": {
@@ -9750,7 +9702,7 @@
       "pref": "Bar",
       "gross": 20,
       "net": 115,
-      "skins": 46.230000000000004,
+      "skins": 46.23,
       "pog": 0,
       "draw": 0,
       "total": 201.23,
@@ -9839,11 +9791,11 @@
       "name": "Murray, Scott",
       "pref": "Bar",
       "gross": 0,
-      "net": 100,
+      "net": 60,
       "skins": 49,
       "pog": 0,
       "draw": 0,
-      "total": 149,
+      "total": 109.0,
       "weeks": 4,
       "played": 0
     },
@@ -9929,11 +9881,11 @@
       "name": "Schwarz, Mike",
       "pref": "Pro Shop",
       "gross": 30,
-      "net": 90,
+      "net": 50,
       "skins": 110,
       "pog": 0,
       "draw": 0,
-      "total": 270,
+      "total": 230.0,
       "weeks": 4,
       "played": 0
     },
@@ -10109,11 +10061,11 @@
       "name": "Lychak, Dennis",
       "pref": "Pro Shop",
       "gross": 40,
-      "net": 80,
+      "net": 40,
       "skins": 67.23,
       "pog": 365,
       "draw": 0,
-      "total": 572.23,
+      "total": 532.23,
       "weeks": 6,
       "played": 0
     },
@@ -10170,10 +10122,10 @@
       "pref": "Bar",
       "gross": 0,
       "net": 55,
-      "skins": 57.230000000000004,
+      "skins": 57.23,
       "pog": 0,
       "draw": 0,
-      "total": 112.22999999999999,
+      "total": 112.23,
       "weeks": 4,
       "played": 0
     },
@@ -10193,18 +10145,6 @@
       "draw": 0,
       "total": 40,
       "weeks": 2,
-      "played": 0
-    },
-    "Webber, Carl": {
-      "name": "Webber, Carl",
-      "pref": "Pro Shop",
-      "gross": 20,
-      "net": 55,
-      "skins": 0,
-      "pog": 0,
-      "draw": 0,
-      "total": 75,
-      "weeks": 3,
       "played": 0
     },
     "Dawson, Rick": {
@@ -10233,31 +10173,25 @@
     },
     "Lund, Gordon": {
       "name": "Lund, Gordon",
-      "pref": {
-        "bar": 20,
-        "proshop": 0,
-        "cash": 0,
-        "cheque": 0,
-        "other": ""
-      },
-      "gross": 0,
+      "pref": "Pro Shop",
+      "gross": 20,
       "net": 20,
       "skins": 0,
       "pog": 0,
       "draw": 0,
-      "total": 20,
-      "weeks": 1,
+      "total": 40,
+      "weeks": 2,
       "played": 0
     },
     "Matheson, Mike": {
       "name": "Matheson, Mike",
       "pref": "Pro Shop",
       "gross": 20,
-      "net": 60,
+      "net": 20,
       "skins": 38,
       "pog": 0,
       "draw": 0,
-      "total": 118,
+      "total": 78.0,
       "weeks": 3,
       "played": 0
     },
@@ -10355,6 +10289,18 @@
       "draw": 0,
       "total": 70,
       "weeks": 3,
+      "played": 0
+    },
+    "Webber, Carl": {
+      "name": "Webber, Carl",
+      "pref": "Pro Shop",
+      "gross": 20,
+      "net": 15,
+      "skins": 0,
+      "pog": 0,
+      "draw": 0,
+      "total": 35,
+      "weeks": 2,
       "played": 0
     },
     "Yarrow, Ben": {
@@ -10469,11 +10415,11 @@
         "other": ""
       },
       "gross": 0,
-      "net": 40,
+      "net": 0,
       "skins": 12,
       "pog": 0,
       "draw": 0,
-      "total": 52,
+      "total": 12.0,
       "weeks": 1,
       "played": 0
     },
@@ -10525,18 +10471,6 @@
       "weeks": 1,
       "played": 0
     },
-    "Allen, Keith": {
-      "name": "Allen, Keith",
-      "pref": "Bar",
-      "gross": 40,
-      "net": 0,
-      "skins": 0,
-      "pog": 0,
-      "draw": 0,
-      "total": 40,
-      "weeks": 1,
-      "played": 0
-    },
     "Bohmer, Gord": {
       "name": "Bohmer, Gord",
       "pref": "Pro Shop",
@@ -10546,18 +10480,6 @@
       "pog": 0,
       "draw": 0,
       "total": 53,
-      "weeks": 1,
-      "played": 0
-    },
-    "Lund, Gord": {
-      "name": "Lund, Gord",
-      "pref": "Pro Shop",
-      "gross": 20,
-      "net": 0,
-      "skins": 0,
-      "pog": 0,
-      "draw": 0,
-      "total": 20,
       "weeks": 1,
       "played": 0
     }
