@@ -629,6 +629,37 @@ table.pt tr:last-child td{border-bottom:1px solid var(--bdr);}
   <div class="ac-note">Catch-up creates one payment per player for whatever is still outstanding through that week, using each player's usual cash or cheque method. Use it to back-date weeks that were already paid.</div>
 </div></div>
 
+<div class="card ac-card" id="ac-edit-card" style="display:none;border:2px solid #0D47A1;"><h2>Edit entry <em>change the details, then save</em></h2><div class="cb">
+  <div class="ac-form" id="ac-edit"></div>
+  <div class="ac-form"><button class="ac-btn" onclick="acEditSave()">Save changes</button><button class="ac-btn alt" onclick="acEditCancel()">Cancel</button></div>
+</div></div>
+
+<div class="card ac-card" id="ac-bs-card"><h2>Balance Sheet <em>what the club has, what it owes, and what is left — click an account to open it</em></h2><div class="cb">
+  <div id="ac-bs"></div>
+  <div class="ac-form" style="border-top:1px solid var(--bdr,#ddd);padding-top:10px;">
+    <label>New account<input type="text" id="ac-na-name" placeholder="e.g. Bank account" style="width:170px;"></label>
+    <label>Type<select id="ac-na-type"><option value="asset">Asset (club has)</option><option value="liability">Liability (club owes)</option></select></label>
+    <label>Opening balance ($)<input type="number" id="ac-na-open" step="0.01" style="width:100px;"></label>
+    <label>As of<input type="date" id="ac-na-date"></label>
+    <button class="ac-btn" onclick="acAddAccount()">Add account</button>
+  </div>
+  <div class="ac-note">The first two lines of each side come straight from the weekly entries and payments above. The "cash from weekly play" line does not include money the club held before the season started, so add that as an account with an opening balance (for example, a bank account).</div>
+</div></div>
+
+<div class="card ac-card" id="ac-detail-card" style="display:none;"><h2 id="ac-detail-title">Account</h2><div class="cb"><div id="ac-detail"></div></div></div>
+
+<div class="card ac-card"><h2>Sponsor Passes <em>money in now, golf owed until the pass is used</em></h2><div class="cb">
+  <div class="ac-form">
+    <label>What happened<select id="ac-ps-kind" onchange="acPassOptions()"><option value="paid">Sponsor paid for a pass</option><option value="used">Pass was used in the Pro Shop</option><option value="expired">Pass expired unused</option></select></label>
+    <label>Sponsor<input type="text" id="ac-ps-who" placeholder="Sponsor name" style="width:150px;"></label>
+    <label>Date<input type="date" id="ac-ps-date"></label>
+    <label>Amount ($)<input type="number" id="ac-ps-amt" step="0.01" min="0" style="width:90px;"></label>
+    <label id="ac-ps-bank-wrap">Paid into<select id="ac-ps-bank"></select></label>
+    <button class="ac-btn" onclick="acAddPass()">Record</button>
+  </div>
+  <div class="ac-note"><b>Paid:</b> the money goes into the account you choose and "Passes outstanding" (a liability) goes up by the same amount, so net worth does not change. <b>Used:</b> "Passes outstanding" goes down and the amount is added to what we owe the Pro Shop. <b>Expired:</b> "Passes outstanding" goes down with nothing owed to the Pro Shop, so the club keeps the money. Sponsor money is kept separate from the weekly entries.</div>
+</div></div>
+
 <div class="card ac-card"><h2>Transaction Log <em>everything entered here, newest first</em></h2><div class="cb">
   <div class="ac-scroll" id="ac-log"></div>
 </div></div>
@@ -5335,10 +5366,10 @@ function scClear(){
 // Weekly figures are derived from committed weeks (weeksLog). Only manual entries
 // (payments, 50/50 sales overrides, other money in) are stored, on this device.
 const ACCT_KEY='golfAcct_v1';
-let acct={entries:[],fifty:{},lastExport:null};
+let acct={entries:[],fifty:{},accounts:[],lastExport:null};
 (function acLoad(){
   try{ const s=localStorage.getItem(ACCT_KEY); if(s) acct=Object.assign(acct,JSON.parse(s)); }catch(e){}
-  if(!Array.isArray(acct.entries)) acct.entries=[]; if(!acct.fifty||typeof acct.fifty!=='object') acct.fifty={};
+  if(!Array.isArray(acct.entries)) acct.entries=[]; if(!acct.fifty||typeof acct.fifty!=='object') acct.fifty={}; if(!Array.isArray(acct.accounts)) acct.accounts=[];
 })();
 function acSave(){ try{ localStorage.setItem(ACCT_KEY,JSON.stringify(acct)); }catch(e){ alert('Could not save the ledger on this device: '+e.message); } }
 const acEsc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -5388,6 +5419,7 @@ function acStatement(C,party){
   C.rows.forEach(r=>{ if(r.dest[party]) ev.push({d:r.date,kind:0,label:r.label+' winnings credited',amt:r.dest[party]}); });
   acct.entries.filter(e=>e.type==='settle'&&e.party===party).forEach(e=>ev.push({d:acDay(e.date),kind:1,id:e.id,
     label:'Payment'+(e.method?' — '+e.method+(e.ref?' #'+e.ref:''):'')+(e.note?' ('+e.note+')':''),amt:-e.amount}));
+  acct.entries.filter(e=>e.type==='credit'&&e.party===party).forEach(e=>ev.push({d:acDay(e.date),kind:0,id:e.id,label:(e.note||'Credit'),amt:e.amount}));
   ev.sort((a,b)=>a.d-b.d||a.kind-b.kind); let bal=0; ev.forEach(x=>{ bal+=x.amt; x.bal=bal; });
   return {ev,bal};
 }
@@ -5438,7 +5470,7 @@ function renderAccounting(){
   const stmt=(name,S)=>{
     let t=`<div style="font-weight:700;margin:4px 0;">${name} — we owe <span class="${S.bal>0.005?'neg':'pos'}">${acM(S.bal)}</span></div><table class="ac">`+acTh([['Date'],['Item'],['Amount',1],['Balance',1],['']]);
     if(!S.ev.length) t+='<tr><td colspan="5" style="color:var(--mut)">Nothing credited yet.</td></tr>';
-    S.ev.slice().reverse().forEach(x=>{ t+=`<tr><td>${acShort(x.d)}</td><td>${acEsc(x.label)}</td><td class="r ${x.amt<0?'pos':''}">${acM(x.amt)}</td><td class="r">${acM(x.bal)}</td><td>${x.id?`<button class="ac-x" title="Delete" onclick="acDel('${x.id}')">✕</button>`:''}</td></tr>`; });
+    S.ev.slice().reverse().forEach(x=>{ t+=`<tr><td>${acShort(x.d)}</td><td>${acEsc(x.label)}</td><td class="r ${x.amt<0?'pos':''}">${acM(x.amt)}</td><td class="r">${acM(x.bal)}</td><td>${x.id?`<button class="ac-x" title="Edit" onclick="acEdit('${x.id}')">✎</button><button class="ac-x" title="Delete" onclick="acDel('${x.id}')">✕</button>`:''}</td></tr>`; });
     return t+'</table>';
   };
   document.getElementById('ac-stmt').innerHTML=stmt('Bar',SB)+'<div style="height:14px"></div>'+stmt('Pro Shop',SP);
@@ -5460,8 +5492,10 @@ function renderAccounting(){
   L.forEach(e=>{ let ty,de;
     if(e.type==='in'){ ty='Money in'; de=(e.note||'')+(e.weekId?' · '+(R.find(r=>r.id===e.weekId)||{label:''}).label:''); }
     else if(e.type==='settle'){ ty='Paid '+(e.party==='bar'?'Bar':'Pro Shop'); de=[e.method,e.ref?'#'+e.ref:'',e.note].filter(Boolean).join(' · '); }
+    else if(e.type==='credit'){ ty='Credit '+(e.party==='bar'?'Bar':'Pro Shop'); de=e.note||''; }
+    else if(e.type==='aent'){ const A=acct.accounts.find(a=>a.id===e.acct); ty='Account entry'; de=[(A?A.name:'(deleted account)'),e.memo].filter(Boolean).join(' · '); }
     else { ty='Paid player'; de=[e.player,e.method,e.ref?'#'+e.ref:'',e.note].filter(Boolean).join(' · '); }
-    h+=`<tr><td>${acShort(acDay(e.date))} ${acDay(e.date).getFullYear()}</td><td>${ty}</td><td>${acEsc(de)}</td><td class="r">${acM(e.amount)}</td><td><button class="ac-x" title="Delete" onclick="acDel('${e.id}')">✕</button></td></tr>`; });
+    h+=`<tr><td>${acShort(acDay(e.date))} ${acDay(e.date).getFullYear()}</td><td>${ty}</td><td>${acEsc(de)}</td><td class="r">${acM(e.amount)}</td><td><button class="ac-x" title="Edit" onclick="acEdit('${e.id}')">✎</button><button class="ac-x" title="Delete" onclick="acDel('${e.id}')">✕</button></td></tr>`; });
   document.getElementById('ac-log').innerHTML=h+'</table>';
 
   // Summary + warnings
@@ -5481,6 +5515,7 @@ function renderAccounting(){
   if(Math.abs(undir)>0.005) w.push(`${acM(undir)} of winnings across the season has no Bar / Pro Shop / Cash / Cheque direction (see "Not directed" in Winnings Out), so it is not counted as owed to anyone.`);
   if(P.some(x=>x.out<-0.005)) w.push('Some players show more paid than won — check the Transaction Log for a duplicate or a misspelled name.');
   document.getElementById('ac-warn').innerHTML=w.map(t=>`<div class="ac-warn">⚠ ${acEsc(t)}</div>`).join('');
+  try{ acRenderBS({totIn,SB,SP,cashOut,pots:potSk+potPg}); acRenderDetail(); acPassOptions(); }catch(e){ console.error('accounts',e); }
   const bm=document.getElementById('ac-backup-msg'); if(bm) bm.textContent=acct.lastExport?('Last exported '+new Date(acct.lastExport).toLocaleString()):'Never exported yet';
 }
 
@@ -5527,10 +5562,15 @@ function acBulkPaid(){
   P.forEach(x=>acct.entries.push({id:acId(),type:'payout',player:x.name,date,amount:Math.round(x.out*100)/100,method:x.method,ref:'',note:'catch-up through '+lbl}));
   acSave(); renderAccounting();
 }
-function acDel(id){ if(!confirm('Delete this entry?')) return; acct.entries=acct.entries.filter(e=>e.id!==id); acSave(); renderAccounting(); }
+function acDel(id){
+  const e=acct.entries.find(x=>x.id===id); if(!e) return;
+  const grp=e.grp?acct.entries.filter(x=>x.grp===e.grp):[e];
+  if(!confirm(grp.length>1?'Delete this entry and its '+(grp.length-1)+' linked entr'+(grp.length>2?'ies':'y')+' (they belong together)?':'Delete this entry?')) return;
+  const ids=grp.map(x=>x.id); acct.entries=acct.entries.filter(x=>!ids.includes(x.id)); acSave(); acEditId=null; acEditAcctId=null; renderAccounting();
+}
 function acExport(){
   acct.lastExport=new Date().toISOString(); acSave();
-  const blob=new Blob([JSON.stringify({version:1,exportedAt:acct.lastExport,entries:acct.entries,fifty:acct.fifty},null,2)],{type:'application/json'});
+  const blob=new Blob([JSON.stringify({version:1,exportedAt:acct.lastExport,entries:acct.entries,fifty:acct.fifty,accounts:acct.accounts},null,2)],{type:'application/json'});
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='accounting-ledger-'+acIso(new Date())+'.json';
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),1500); renderAccounting();
 }
@@ -5540,11 +5580,142 @@ function acImport(input){
   rd.onload=()=>{ try{
       const d=JSON.parse(rd.result); if(!d||!Array.isArray(d.entries)) throw new Error('not a ledger file');
       if(!confirm(`Replace the ledger on this device with ${d.entries.length} entries from this file?`)) return;
-      acct.entries=d.entries; acct.fifty=d.fifty||{}; acSave(); renderAccounting();
+      acct.entries=d.entries; acct.fifty=d.fifty||{}; acct.accounts=Array.isArray(d.accounts)?d.accounts:[]; acSave(); renderAccounting();
     }catch(e){ alert('Could not import: '+e.message); } input.value=''; };
   rd.readAsText(f);
 }
 try{ localStorage.setItem('skipgc','t'); }catch(e){}
+
+// ── Accounts, balance sheet, sponsor passes ─────────────────────────────────
+let acOpenId=null, acEditId=null, acEditAcctId=null;
+function acBal(a){ return Math.round(((Number(a.opening)||0)+acct.entries.filter(e=>e.type==='aent'&&e.acct===a.id).reduce((s,e)=>s+e.amount,0))*100)/100; }
+function acAddAccount(){
+  const name=acVal('ac-na-name').trim(); if(!name){ alert('Enter an account name.'); return; }
+  if(acct.accounts.some(a=>a.name.toLowerCase()===name.toLowerCase())){ alert('An account with that name already exists.'); return; }
+  const op=Math.round((parseFloat(acVal('ac-na-open'))||0)*100)/100;
+  acct.accounts.push({id:acId(),name,type:acVal('ac-na-type'),opening:op,openDate:acVal('ac-na-date')||acIso(new Date())});
+  acSave(); acClear(['ac-na-name','ac-na-open']); renderAccounting();
+}
+function acPassAcct(){
+  let P=acct.accounts.find(a=>a.sys==='passes');
+  if(!P){ P={id:acId(),name:'Passes outstanding',type:'liability',opening:0,openDate:acIso(new Date()),sys:'passes'}; acct.accounts.push(P); }
+  return P;
+}
+function acPassOptions(){
+  const kind=acVal('ac-ps-kind'), w=document.getElementById('ac-ps-bank-wrap'); if(w) w.style.display=(kind==='paid')?'':'none';
+  const sel=document.getElementById('ac-ps-bank'); if(!sel) return; const v=sel.value;
+  const A=acct.accounts.filter(a=>a.type==='asset');
+  sel.innerHTML=A.length?A.map(a=>`<option value="${acEsc(a.id)}">${acEsc(a.name)}</option>`).join(''):'<option value="">(add an asset account first)</option>';
+  if(v) sel.value=v;
+  const d=document.getElementById('ac-ps-date'); if(d&&!d.value) d.value=acIso(new Date());
+}
+function acAddPass(){
+  const kind=acVal('ac-ps-kind'), a=acAmt('ac-ps-amt'); if(a==null) return;
+  const date=acVal('ac-ps-date')||acIso(new Date()), who=acVal('ac-ps-who').trim(), tag=who?' — '+who:'', grp=acId();
+  if(kind==='paid'){
+    const bank=acVal('ac-ps-bank'); if(!bank){ alert('Add an asset account first (for example "Bank account") in the Balance Sheet, then choose it here.'); return; }
+    const P=acPassAcct();
+    acct.entries.push({id:acId(),type:'aent',acct:bank,date,amount:a,memo:'Sponsor pass paid'+tag,grp});
+    acct.entries.push({id:acId(),type:'aent',acct:P.id,date,amount:a,memo:'Sponsor pass paid'+tag,grp});
+  }else if(kind==='used'){
+    const P=acPassAcct();
+    acct.entries.push({id:acId(),type:'aent',acct:P.id,date,amount:-a,memo:'Pass used'+tag,grp});
+    acct.entries.push({id:acId(),type:'credit',party:'proshop',date,amount:a,note:'Pass used'+tag,grp});
+  }else{
+    const P=acPassAcct();
+    acct.entries.push({id:acId(),type:'aent',acct:P.id,date,amount:-a,memo:'Pass expired unused, kept by club'+tag});
+  }
+  acSave(); acClear(['ac-ps-amt','ac-ps-who']); renderAccounting();
+}
+function acRenderBS(x){
+  const settled=acct.entries.filter(e=>e.type==='settle').reduce((s,e)=>s+e.amount,0), paid=acct.entries.filter(e=>e.type==='payout').reduce((s,e)=>s+e.amount,0);
+  const cash=x.totIn-settled-paid;
+  const U=acct.accounts.map(a=>Object.assign({},a,{bal:acBal(a)}));
+  const A=[{name:'Cash from weekly play',sub:'money in less payments made',amt:cash,go:'ac-in-table'}].concat(U.filter(a=>a.type==='asset').map(a=>({name:a.name,amt:a.bal,id:a.id})));
+  const L=[{name:'Owed to the Bar',amt:x.SB.bal,go:'ac-stmt'},{name:'Owed to the Pro Shop',amt:x.SP.bal,go:'ac-stmt'},{name:'Cash and cheque winnings unpaid',amt:x.cashOut,go:'ac-pay-table'},{name:'Skins and POG pots held for players',amt:x.pots,go:'ac-summary'}].concat(U.filter(a=>a.type==='liability').map(a=>({name:a.name,amt:a.bal,id:a.id})));
+  const tA=A.reduce((s,r)=>s+r.amt,0), tL=L.reduce((s,r)=>s+r.amt,0), net=tA-tL;
+  const row=r=>{
+    const click=r.id?`onclick="acOpen('${r.id}')"`:`onclick="document.getElementById('${r.go}').scrollIntoView({behavior:'smooth',block:'center'})"`;
+    return `<tr style="cursor:pointer;" ${click}><td>${acEsc(r.name)}${r.id?'':' <small style="color:var(--mut);">from the app</small>'}${r.sub?'<small style="display:block;color:var(--mut);">'+acEsc(r.sub)+'</small>':''}</td><td class="r">${acM(r.amt)}</td></tr>`;
+  };
+  const tbl=(t,rows,tot)=>`<table class="ac"><tr><th>${t}</th><th class="r">Balance</th></tr>${rows.map(row).join('')}<tr class="tot"><td>Total</td><td class="r">${acM(tot)}</td></tr></table>`;
+  const stat=(l,v,cls)=>`<div class="ac-stat"><span>${l}</span><b class="${cls||''}">${v}</b></div>`;
+  document.getElementById('ac-bs').innerHTML=
+    '<div class="ac-summary" style="margin-bottom:12px;">'+stat('Total assets',acM(tA))+stat('Total liabilities',acM(tL))+stat('Club net worth',acM(net),net<-0.005?'neg':'pos')+'</div>'+
+    '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;"><div>'+tbl('Assets: what the club has',A,tA)+'</div><div>'+tbl('Liabilities: what the club owes',L,tL)+'</div></div>';
+  const nd=document.getElementById('ac-na-date'); if(nd&&!nd.value) nd.value=acIso(new Date());
+}
+function acOpen(id){ acOpenId=id; renderAccounting(); const c=document.getElementById('ac-detail-card'); if(c) c.scrollIntoView({behavior:'smooth',block:'start'}); }
+function acCloseDetail(){ acOpenId=null; renderAccounting(); }
+function acRenderDetail(){
+  const card=document.getElementById('ac-detail-card'); if(!card) return;
+  const a=acct.accounts.find(x=>x.id===acOpenId);
+  if(!a){ card.style.display='none'; acOpenId=null; return; }
+  card.style.display='';
+  document.getElementById('ac-detail-title').innerHTML=acEsc(a.name)+' <em>'+(a.type==='asset'?'asset: what the club has':'liability: what the club owes')+'</em>';
+  const E=acct.entries.filter(e=>e.type==='aent'&&e.acct===a.id).sort((p,q)=>acDay(p.date)-acDay(q.date)||p.id.localeCompare(q.id));
+  let bal=Number(a.opening)||0, h='<table class="ac">'+acTh([['Date'],['Item'],['Change',1],['Balance',1],['']]);
+  h+=`<tr><td>${acShort(acDay(a.openDate))} ${acDay(a.openDate).getFullYear()}</td><td>Opening balance</td><td class="r">${acM(a.opening)}</td><td class="r">${acM(bal)}</td><td></td></tr>`;
+  E.forEach(e=>{ bal+=e.amount; h+=`<tr><td>${acShort(acDay(e.date))} ${acDay(e.date).getFullYear()}</td><td>${acEsc(e.memo||'')}</td><td class="r ${e.amount<0?'neg':'pos'}">${acM(e.amount)}</td><td class="r">${acM(bal)}</td><td><button class="ac-x" title="Edit" onclick="acEdit('${e.id}')">✎</button><button class="ac-x" title="Delete" onclick="acDel('${e.id}')">✕</button></td></tr>`; });
+  h+=`<tr class="tot"><td colspan="3">Balance</td><td class="r">${acM(bal)}</td><td></td></tr></table>`;
+  h+=`<div class="ac-form"><label>Date<input type="date" id="ac-ae-date" value="${acIso(new Date())}"></label><label>Change<select id="ac-ae-dir"><option value="1">Increase</option><option value="-1">Decrease</option></select></label><label>Amount ($)<input type="number" id="ac-ae-amt" step="0.01" min="0" style="width:90px;"></label><label>Note<input type="text" id="ac-ae-memo" placeholder="e.g. Sponsor deposit" style="width:200px;"></label><button class="ac-btn" onclick="acAddAEntry()">Add entry</button></div>`;
+  h+=`<div class="ac-form"><button class="ac-btn alt" onclick="acEditAccount('${a.id}')">Rename / change opening balance</button><button class="ac-btn alt" onclick="acDelAccount('${a.id}')">Delete account</button><button class="ac-btn alt" onclick="acCloseDetail()">Close</button></div>`;
+  document.getElementById('ac-detail').innerHTML=h;
+}
+function acAddAEntry(){
+  const a=acAmt('ac-ae-amt'); if(a==null||!acOpenId) return;
+  acct.entries.push({id:acId(),type:'aent',acct:acOpenId,date:acVal('ac-ae-date')||acIso(new Date()),amount:a*(parseInt(acVal('ac-ae-dir'))||1),memo:acVal('ac-ae-memo').trim()});
+  acSave(); renderAccounting();
+}
+function acDelAccount(id){
+  const a=acct.accounts.find(x=>x.id===id); if(!a) return;
+  const n=acct.entries.filter(e=>e.type==='aent'&&e.acct===id).length;
+  if(!confirm('Delete "'+a.name+'"'+(n?' and its '+n+' entr'+(n>1?'ies':'y'):'')+'?')) return;
+  acct.accounts=acct.accounts.filter(x=>x.id!==id); acct.entries=acct.entries.filter(e=>!(e.type==='aent'&&e.acct===id));
+  if(acOpenId===id) acOpenId=null; acSave(); renderAccounting();
+}
+function acSel(id,opts,val){ return `<select id="ac-ed-${id}">`+opts.map(o=>`<option value="${acEsc(o[0])}"${o[0]===val?' selected':''}>${acEsc(o[1])}</option>`).join('')+'</select>'; }
+function acEditShow(html){
+  document.getElementById('ac-edit').innerHTML=html;
+  const c=document.getElementById('ac-edit-card'); c.style.display=''; c.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function acEditAccount(id){
+  const a=acct.accounts.find(x=>x.id===id); if(!a) return; acEditId=null; acEditAcctId=id;
+  acEditShow(`<label>Name<input type="text" id="ac-ed-name" value="${acEsc(a.name)}" style="width:200px;"></label><label>Opening balance ($)<input type="number" id="ac-ed-open" step="0.01" value="${a.opening}" style="width:110px;"></label><label>As of<input type="date" id="ac-ed-odate" value="${acEsc(a.openDate||'')}"></label>`);
+}
+function acEdit(id){
+  const e=acct.entries.find(x=>x.id===id); if(!e) return; acEditId=id; acEditAcctId=null;
+  const R=acCompute().rows, inp=(l,i,v,t,x)=>`<label>${l}<input type="${t||'text'}" id="ac-ed-${i}" value="${acEsc(v==null?'':v)}" ${x||''}></label>`;
+  const M=[['Cash','Cash'],['Cheque','Cheque'],['Transfer','Transfer'],['Other','Other']];
+  let h=inp('Date','date',e.date,'date');
+  h+=inp(e.type==='aent'?'Change ($, minus subtracts)':'Amount ($)','amt',e.amount,'number','step="0.01" style="width:110px;"');
+  if(e.type==='settle'){ h+=`<label>Party${acSel('party',[['bar','Bar'],['proshop','Pro Shop']],e.party)}</label><label>Method${acSel('method',M,e.method)}</label>`+inp('Cheque / ref #','ref',e.ref,'text','style="width:90px;"')+inp('Note','note',e.note,'text','style="width:160px;"'); }
+  else if(e.type==='payout'){ h+=inp('Player','player',e.player,'text','style="width:170px;"')+`<label>Method${acSel('method',M.slice(0,2),e.method)}</label>`+inp('Cheque #','ref',e.ref,'text','style="width:90px;"')+inp('Note','note',e.note,'text','style="width:160px;"'); }
+  else if(e.type==='in'){ h+=`<label>Week${acSel('week',[['','— none —']].concat(R.map(r=>[r.id,r.label+' · '+acShort(r.date)])),e.weekId||'')}</label>`+inp('Note','note',e.note,'text','style="width:200px;"'); }
+  else if(e.type==='credit'){ h+=`<label>Party${acSel('party',[['bar','Bar'],['proshop','Pro Shop']],e.party)}</label>`+inp('Note','note',e.note,'text','style="width:220px;"'); }
+  else { h+=inp('Note','memo',e.memo,'text','style="width:240px;"'); }
+  acEditShow(h);
+}
+function acEditCancel(){ acEditId=null; acEditAcctId=null; document.getElementById('ac-edit-card').style.display='none'; }
+function acEditSave(){
+  if(acEditAcctId){
+    const a=acct.accounts.find(x=>x.id===acEditAcctId); if(!a) return;
+    const name=acVal('ac-ed-name').trim(); if(!name){ alert('Enter a name.'); return; }
+    a.name=name; a.opening=Math.round((parseFloat(acVal('ac-ed-open'))||0)*100)/100; a.openDate=acVal('ac-ed-odate')||a.openDate;
+    acSave(); acEditCancel(); renderAccounting(); return;
+  }
+  const e=acct.entries.find(x=>x.id===acEditId); if(!e) return;
+  const amt=parseFloat(acVal('ac-ed-amt')); if(!isFinite(amt)||amt===0||(e.type!=='aent'&&amt<0)){ alert('Enter a valid amount.'); return; }
+  const date=acVal('ac-ed-date')||e.date, A=Math.round(amt*100)/100;
+  e.date=date; e.amount=A;
+  if(e.grp) acct.entries.filter(x=>x.grp===e.grp&&x.id!==e.id).forEach(x=>{ x.date=date; x.amount=(x.amount<0?-1:1)*Math.abs(A); });
+  if(e.type==='settle'){ e.party=acVal('ac-ed-party'); e.method=acVal('ac-ed-method'); e.ref=acVal('ac-ed-ref').trim(); e.note=acVal('ac-ed-note').trim(); }
+  else if(e.type==='payout'){ const raw=acVal('ac-ed-player').trim(); if(!raw){ alert('Enter the player name.'); return; } e.player=(typeof mwKey==='function'?mwKey(raw):raw); e.method=acVal('ac-ed-method'); e.ref=acVal('ac-ed-ref').trim(); e.note=acVal('ac-ed-note').trim(); }
+  else if(e.type==='in'){ e.weekId=acVal('ac-ed-week')||null; e.note=acVal('ac-ed-note').trim(); }
+  else if(e.type==='credit'){ e.party=acVal('ac-ed-party'); e.note=acVal('ac-ed-note').trim(); }
+  else { e.memo=acVal('ac-ed-memo').trim(); }
+  acSave(); acEditCancel(); renderAccounting();
+}
 </script>
 </body>
 </html>
