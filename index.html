@@ -262,9 +262,14 @@ table.pt tr:last-child td{border-bottom:1px solid var(--bdr);}
 <!-- Sidebar -->
 <nav class="sidebar">
   <div class="nav-sec">Entry</div>
-  <button class="tbtn active" data-tab="setup" title="All-net format: 3 flights net, skins, POG.">Weekly Setup (All-Net)</button>
-  <button class="tbtn" data-tab="grossnet" title="4-flight gross + open net format used in summer.">Gross + Net Entry</button>
-  <button class="tbtn" data-tab="scramble" title="Team scramble format with optional skins/POG.">Scramble Entry</button>
+  <div style="padding:2px 10px 8px;">
+    <label for="fmt-select" style="display:block;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.6);margin-bottom:3px;">Format</label>
+    <select id="fmt-select" onchange="showTab(this.value)" style="width:100%;padding:8px 6px;font-size:13px;font-weight:600;border-radius:6px;border:1px solid var(--bdr);" title="Choose the type of payout to enter: Net only, Gross + Net, or Scramble.">
+      <option value="setup">Net (3 flights)</option>
+      <option value="grossnet">Gross &amp; Net</option>
+      <option value="scramble">Scramble</option>
+    </select>
+  </div>
   <button class="tbtn" id="btn-commit" title="Preview the full payout sheet, then confirm to publish results to the public page. Safe to re-run — will not double the leaderboard.">Preview &amp; Commit</button>
   <hr class="sdiv">
   <div class="nav-sec">Admin</div>
@@ -370,6 +375,22 @@ table.pt tr:last-child td{border-bottom:1px solid var(--bdr);}
     <div class="card s2">
       <h2>Net Winners <em>by flight — drag ☰ to reorder · CB = countback</em></h2>
       <div class="cb">
+        <div id="np-box" style="border:1px solid var(--bdr);border-radius:var(--rad);padding:10px 12px;margin-bottom:12px;background:var(--gl);">
+          <div style="display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;">
+            <div><label class="flbl" style="display:block;margin-bottom:3px;">Net prizes</label>
+              <select id="np-mode" onchange="npModeChanged()" style="padding:6px;"><option value="auto">Auto (calculated)</option><option value="manual">Manual (type amounts)</option></select></div>
+            <div class="np-auto"><label class="flbl" style="display:block;margin-bottom:3px;">Hold back %</label><input type="number" id="np-hold" value="0" min="0" max="50" step="0.5" style="width:62px;" title="Percentage of the net money kept back by the club before prizes are worked out."></div>
+            <div class="np-auto"><label class="flbl" style="display:block;margin-bottom:3px;">1st place $</label><input type="number" id="np-top" value="25" min="1" style="width:62px;"></div>
+            <div class="np-auto"><label class="flbl" style="display:block;margin-bottom:3px;">Lowest $ (min)</label><input type="number" id="np-min" value="8" min="1" style="width:62px;"></div>
+            <div class="np-auto"><label class="flbl" style="display:block;margin-bottom:3px;">Places paid</label><input type="number" id="np-depth" value="8" min="1" max="10" style="width:56px;"></div>
+            <div class="np-auto"><label class="flbl" style="display:block;margin-bottom:3px;">Step $ (from–to)</label><input type="number" id="np-gmin" value="2" min="1" style="width:46px;"> – <input type="number" id="np-gmax" value="4" min="1" style="width:46px;"></div>
+            <div class="np-auto" style="padding-bottom:6px;"><label style="font-size:12px;"><input type="checkbox" id="np-turkey" checked> Overall low net gets the turkey (no cash)</label></div>
+            <div class="np-auto"><button type="button" onclick="npCalc()" style="padding:8px 14px;font-weight:700;background:var(--gm);color:#fff;border:none;border-radius:var(--rad);cursor:pointer;">Calculate prizes</button>
+            <button type="button" onclick="npClear()" style="padding:8px 10px;background:none;border:1px solid var(--bdr);border-radius:var(--rad);cursor:pointer;">Clear</button></div>
+          </div>
+          <div id="np-out" style="font-size:12px;line-height:1.7;margin-top:8px;color:var(--txt);"></div>
+        </div>
+
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
 <div><div style="font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px;padding:3px 6px;background:var(--gl);border-radius:4px;">Flight A</div><table class="gt nf-flight-table"><thead><tr><th style="width:18px;"></th><th style="width:28px;">#</th><th>Player Name</th><th style="width:52px;">Gross</th><th style="width:46px;">Hcp</th><th style="width:52px;">Net</th><th style="width:58px;">Prize ($)</th><th style="width:24px;">CB</th></tr></thead><tbody id="net-tbody-A" class="nf-flight-tbody" data-flight="A"><tr data-nkey="NFA1"><td class="drag-handle" title="Drag to reorder">☰</td><td style="color:var(--mut);font-size:10px;"><span id="nf-pos-NFA1">1st</span></td><td><input type="text" id="nf-name-NFA1" placeholder="Player name"><input type="hidden" id="nf-flt-NFA1" value="A"></td><td><input type="number" id="nf-gross-NFA1" placeholder="gross" style="width:52px;" inputmode="numeric"></td><td><input type="number" id="nf-hcp-NFA1" placeholder="hcp" style="width:46px;" inputmode="numeric"></td><td><input type="number" id="nf-net-NFA1" placeholder="net" style="width:52px;" inputmode="numeric"></td><td><input type="number" id="nf-prize-NFA1" placeholder="$" style="width:58px;"></td><td class="tdc"><input type="checkbox" id="nf-cb-NFA1" title="Countback"></td><td><button type="button" onmousedown="event.stopPropagation()" onclick="clearNetFlightRow('NFA1')" title="Clear this row" class="del-btn" style="background:none;border:none;cursor:pointer;color:var(--mut);font-size:14px;padding:2px 4px;" onmouseover="this.style.color='#c0392b'" onmouseout="this.style.color='var(--mut)'">✕</button></td></tr><tr data-nkey="NFA2"><td class="drag-handle" title="Drag to reorder">☰</td><td style="color:var(--mut);font-size:10px;"><span id="nf-pos-NFA2">2nd</span></td><td><input type="text" id="nf-name-NFA2" placeholder="Player name"><input type="hidden" id="nf-flt-NFA2" value="A"></td><td><input type="number" id="nf-gross-NFA2" placeholder="gross" style="width:52px;" inputmode="numeric"></td><td><input type="number" id="nf-hcp-NFA2" placeholder="hcp" style="width:46px;" inputmode="numeric"></td><td><input type="number" id="nf-net-NFA2" placeholder="net" style="width:52px;" inputmode="numeric"></td><td><input type="number" id="nf-prize-NFA2" placeholder="$" style="width:58px;"></td><td class="tdc"><input type="checkbox" id="nf-cb-NFA2" title="Countback"></td><td><button type="button" onmousedown="event.stopPropagation()" onclick="clearNetFlightRow('NFA2')" title="Clear this row" class="del-btn" style="background:none;border:none;cursor:pointer;color:var(--mut);font-size:14px;padding:2px 4px;" onmouseover="this.style.color='#c0392b'" onmouseout="this.style.color='var(--mut)'">✕</button></td></tr><tr data-nkey="NFA3"><td class="drag-handle" title="Drag to reorder">☰</td><td style="color:var(--mut);font-size:10px;"><span id="nf-pos-NFA3">3rd</span></td><td><input type="text" id="nf-name-NFA3" placeholder="Player name"><input type="hidden" id="nf-flt-NFA3" value="A"></td><td><input type="number" id="nf-gross-NFA3" placeholder="gross" style="width:52px;" inputmode="numeric"></td><td><input type="number" id="nf-hcp-NFA3" placeholder="hcp" style="width:46px;" inputmode="numeric"></td><td><input type="number" id="nf-net-NFA3" placeholder="net" style="width:52px;" inputmode="numeric"></td><td><input type="number" id="nf-prize-NFA3" placeholder="$" style="width:58px;"></td><td class="tdc"><input type="checkbox" id="nf-cb-NFA3" title="Countback"></td><td><button type="button" onmousedown="event.stopPropagation()" onclick="clearNetFlightRow('NFA3')" title="Clear this row" class="del-btn" style="background:none;border:none;cursor:pointer;color:var(--mut);font-size:14px;padding:2px 4px;" onmouseover="this.style.color='#c0392b'" onmouseout="this.style.color='var(--mut)'">✕</button></td></tr><tr data-nkey="NFA4"><td class="drag-handle" title="Drag to reorder">☰</td><td style="color:var(--mut);font-size:10px;"><span id="nf-pos-NFA4">4th</span></td><td><input type="text" id="nf-name-NFA4" placeholder="Player name"><input type="hidden" id="nf-flt-NFA4" value="A"></td><td><input type="number" id="nf-gross-NFA4" placeholder="gross" style="width:52px;" inputmode="numeric"></td><td><input type="number" id="nf-hcp-NFA4" placeholder="hcp" style="width:46px;" inputmode="numeric"></td><td><input type="number" id="nf-net-NFA4" placeholder="net" style="width:52px;" inputmode="numeric"></td><td><input type="number" id="nf-prize-NFA4" placeholder="$" style="width:58px;"></td><td class="tdc"><input type="checkbox" id="nf-cb-NFA4" title="Countback"></td><td><button type="button" onmousedown="event.stopPropagation()" onclick="clearNetFlightRow('NFA4')" title="Clear this row" class="del-btn" style="background:none;border:none;cursor:pointer;color:var(--mut);font-size:14px;padding:2px 4px;" onmouseover="this.style.color='#c0392b'" onmouseout="this.style.color='var(--mut)'">✕</button></td></tr><tr data-nkey="NFA5"><td class="drag-handle" title="Drag to reorder">☰</td><td style="color:var(--mut);font-size:10px;"><span id="nf-pos-NFA5">5th</span></td><td><input type="text" id="nf-name-NFA5" placeholder="Player name"><input type="hidden" id="nf-flt-NFA5" value="A"></td><td><input type="number" id="nf-gross-NFA5" placeholder="gross" style="width:52px;" inputmode="numeric"></td><td><input type="number" id="nf-hcp-NFA5" placeholder="hcp" style="width:46px;" inputmode="numeric"></td><td><input type="number" id="nf-net-NFA5" placeholder="net" style="width:52px;" inputmode="numeric"></td><td><input type="number" id="nf-prize-NFA5" placeholder="$" style="width:58px;"></td><td class="tdc"><input type="checkbox" id="nf-cb-NFA5" title="Countback"></td><td><button type="button" onmousedown="event.stopPropagation()" onclick="clearNetFlightRow('NFA5')" title="Clear this row" class="del-btn" style="background:none;border:none;cursor:pointer;color:var(--mut);font-size:14px;padding:2px 4px;" onmouseover="this.style.color='#c0392b'" onmouseout="this.style.color='var(--mut)'">✕</button></td></tr><tr data-nkey="NFA6"><td class="drag-handle" title="Drag to reorder">☰</td><td style="color:var(--mut);font-size:10px;"><span id="nf-pos-NFA6">6th</span></td><td><input type="text" id="nf-name-NFA6" placeholder="Player name"><input type="hidden" id="nf-flt-NFA6" value="A"></td><td><input type="number" id="nf-gross-NFA6" placeholder="gross" style="width:52px;" inputmode="numeric"></td><td><input type="number" id="nf-hcp-NFA6" placeholder="hcp" style="width:46px;" inputmode="numeric"></td><td><input type="number" id="nf-net-NFA6" placeholder="net" style="width:52px;" inputmode="numeric"></td><td><input type="number" id="nf-prize-NFA6" placeholder="$" style="width:58px;"></td><td class="tdc"><input type="checkbox" id="nf-cb-NFA6" title="Countback"></td><td><button type="button" onmousedown="event.stopPropagation()" onclick="clearNetFlightRow('NFA6')" title="Clear this row" class="del-btn" style="background:none;border:none;cursor:pointer;color:var(--mut);font-size:14px;padding:2px 4px;" onmouseover="this.style.color='#c0392b'" onmouseout="this.style.color='var(--mut)'">✕</button></td></tr><tr data-nkey="NFA7"><td class="drag-handle" title="Drag to reorder">☰</td><td style="color:var(--mut);font-size:10px;"><span id="nf-pos-NFA7">7th</span></td><td><input type="text" id="nf-name-NFA7" placeholder="Player name"><input type="hidden" id="nf-flt-NFA7" value="A"></td><td><input type="number" id="nf-gross-NFA7" placeholder="gross" style="width:52px;" inputmode="numeric"></td><td><input type="number" id="nf-hcp-NFA7" placeholder="hcp" style="width:46px;" inputmode="numeric"></td><td><input type="number" id="nf-net-NFA7" placeholder="net" style="width:52px;" inputmode="numeric"></td><td><input type="number" id="nf-prize-NFA7" placeholder="$" style="width:58px;"></td><td class="tdc"><input type="checkbox" id="nf-cb-NFA7" title="Countback"></td><td><button type="button" onmousedown="event.stopPropagation()" onclick="clearNetFlightRow('NFA7')" title="Clear this row" class="del-btn" style="background:none;border:none;cursor:pointer;color:var(--mut);font-size:14px;padding:2px 4px;" onmouseover="this.style.color='#c0392b'" onmouseout="this.style.color='var(--mut)'">✕</button></td></tr><tr data-nkey="NFA8"><td class="drag-handle" title="Drag to reorder">☰</td><td style="color:var(--mut);font-size:10px;"><span id="nf-pos-NFA8">8th</span></td><td><input type="text" id="nf-name-NFA8" placeholder="Player name"><input type="hidden" id="nf-flt-NFA8" value="A"></td><td><input type="number" id="nf-gross-NFA8" placeholder="gross" style="width:52px;" inputmode="numeric"></td><td><input type="number" id="nf-hcp-NFA8" placeholder="hcp" style="width:46px;" inputmode="numeric"></td><td><input type="number" id="nf-net-NFA8" placeholder="net" style="width:52px;" inputmode="numeric"></td><td><input type="number" id="nf-prize-NFA8" placeholder="$" style="width:58px;"></td><td class="tdc"><input type="checkbox" id="nf-cb-NFA8" title="Countback"></td><td><button type="button" onmousedown="event.stopPropagation()" onclick="clearNetFlightRow('NFA8')" title="Clear this row" class="del-btn" style="background:none;border:none;cursor:pointer;color:var(--mut);font-size:14px;padding:2px 4px;" onmouseover="this.style.color='#c0392b'" onmouseout="this.style.color='var(--mut)'">✕</button></td></tr><tr data-nkey="NFA9"><td class="drag-handle" title="Drag to reorder">☰</td><td style="color:var(--mut);font-size:10px;"><span id="nf-pos-NFA9">9th</span></td><td><input type="text" id="nf-name-NFA9" placeholder="Player name"><input type="hidden" id="nf-flt-NFA9" value="A"></td><td><input type="number" id="nf-gross-NFA9" placeholder="gross" style="width:52px;" inputmode="numeric"></td><td><input type="number" id="nf-hcp-NFA9" placeholder="hcp" style="width:46px;" inputmode="numeric"></td><td><input type="number" id="nf-net-NFA9" placeholder="net" style="width:52px;" inputmode="numeric"></td><td><input type="number" id="nf-prize-NFA9" placeholder="$" style="width:58px;"></td><td class="tdc"><input type="checkbox" id="nf-cb-NFA9" title="Countback"></td><td><button type="button" onmousedown="event.stopPropagation()" onclick="clearNetFlightRow('NFA9')" title="Clear this row" class="del-btn" style="background:none;border:none;cursor:pointer;color:var(--mut);font-size:14px;padding:2px 4px;" onmouseover="this.style.color='#c0392b'" onmouseout="this.style.color='var(--mut)'">✕</button></td></tr><tr data-nkey="NFA10"><td class="drag-handle" title="Drag to reorder">☰</td><td style="color:var(--mut);font-size:10px;"><span id="nf-pos-NFA10">10th</span></td><td><input type="text" id="nf-name-NFA10" placeholder="Player name"><input type="hidden" id="nf-flt-NFA10" value="A"></td><td><input type="number" id="nf-gross-NFA10" placeholder="gross" style="width:52px;" inputmode="numeric"></td><td><input type="number" id="nf-hcp-NFA10" placeholder="hcp" style="width:46px;" inputmode="numeric"></td><td><input type="number" id="nf-net-NFA10" placeholder="net" style="width:52px;" inputmode="numeric"></td><td><input type="number" id="nf-prize-NFA10" placeholder="$" style="width:58px;"></td><td class="tdc"><input type="checkbox" id="nf-cb-NFA10" title="Countback"></td><td><button type="button" onmousedown="event.stopPropagation()" onclick="clearNetFlightRow('NFA10')" title="Clear this row" class="del-btn" style="background:none;border:none;cursor:pointer;color:var(--mut);font-size:14px;padding:2px 4px;" onmouseover="this.style.color='#c0392b'" onmouseout="this.style.color='var(--mut)'">✕</button></td></tr></tbody></table></div>
 <div><div style="font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px;padding:3px 6px;background:var(--gl);border-radius:4px;">Flight B</div><table class="gt nf-flight-table"><thead><tr><th style="width:18px;"></th><th style="width:28px;">#</th><th>Player Name</th><th style="width:52px;">Gross</th><th style="width:46px;">Hcp</th><th style="width:52px;">Net</th><th style="width:58px;">Prize ($)</th><th style="width:24px;">CB</th></tr></thead><tbody id="net-tbody-B" class="nf-flight-tbody" data-flight="B"><tr data-nkey="NFB1"><td class="drag-handle" title="Drag to reorder">☰</td><td style="color:var(--mut);font-size:10px;"><span id="nf-pos-NFB1">1st</span></td><td><input type="text" id="nf-name-NFB1" placeholder="Player name"><input type="hidden" id="nf-flt-NFB1" value="B"></td><td><input type="number" id="nf-gross-NFB1" placeholder="gross" style="width:52px;" inputmode="numeric"></td><td><input type="number" id="nf-hcp-NFB1" placeholder="hcp" style="width:46px;" inputmode="numeric"></td><td><input type="number" id="nf-net-NFB1" placeholder="net" style="width:52px;" inputmode="numeric"></td><td><input type="number" id="nf-prize-NFB1" placeholder="$" style="width:58px;"></td><td class="tdc"><input type="checkbox" id="nf-cb-NFB1" title="Countback"></td><td><button type="button" onmousedown="event.stopPropagation()" onclick="clearNetFlightRow('NFB1')" title="Clear this row" class="del-btn" style="background:none;border:none;cursor:pointer;color:var(--mut);font-size:14px;padding:2px 4px;" onmouseover="this.style.color='#c0392b'" onmouseout="this.style.color='var(--mut)'">✕</button></td></tr><tr data-nkey="NFB2"><td class="drag-handle" title="Drag to reorder">☰</td><td style="color:var(--mut);font-size:10px;"><span id="nf-pos-NFB2">2nd</span></td><td><input type="text" id="nf-name-NFB2" placeholder="Player name"><input type="hidden" id="nf-flt-NFB2" value="B"></td><td><input type="number" id="nf-gross-NFB2" placeholder="gross" style="width:52px;" inputmode="numeric"></td><td><input type="number" id="nf-hcp-NFB2" placeholder="hcp" style="width:46px;" inputmode="numeric"></td><td><input type="number" id="nf-net-NFB2" placeholder="net" style="width:52px;" inputmode="numeric"></td><td><input type="number" id="nf-prize-NFB2" placeholder="$" style="width:58px;"></td><td class="tdc"><input type="checkbox" id="nf-cb-NFB2" title="Countback"></td><td><button type="button" onmousedown="event.stopPropagation()" onclick="clearNetFlightRow('NFB2')" title="Clear this row" class="del-btn" style="background:none;border:none;cursor:pointer;color:var(--mut);font-size:14px;padding:2px 4px;" onmouseover="this.style.color='#c0392b'" onmouseout="this.style.color='var(--mut)'">✕</button></td></tr><tr data-nkey="NFB3"><td class="drag-handle" title="Drag to reorder">☰</td><td style="color:var(--mut);font-size:10px;"><span id="nf-pos-NFB3">3rd</span></td><td><input type="text" id="nf-name-NFB3" placeholder="Player name"><input type="hidden" id="nf-flt-NFB3" value="B"></td><td><input type="number" id="nf-gross-NFB3" placeholder="gross" style="width:52px;" inputmode="numeric"></td><td><input type="number" id="nf-hcp-NFB3" placeholder="hcp" style="width:46px;" inputmode="numeric"></td><td><input type="number" id="nf-net-NFB3" placeholder="net" style="width:52px;" inputmode="numeric"></td><td><input type="number" id="nf-prize-NFB3" placeholder="$" style="width:58px;"></td><td class="tdc"><input type="checkbox" id="nf-cb-NFB3" title="Countback"></td><td><button type="button" onmousedown="event.stopPropagation()" onclick="clearNetFlightRow('NFB3')" title="Clear this row" class="del-btn" style="background:none;border:none;cursor:pointer;color:var(--mut);font-size:14px;padding:2px 4px;" onmouseover="this.style.color='#c0392b'" onmouseout="this.style.color='var(--mut)'">✕</button></td></tr><tr data-nkey="NFB4"><td class="drag-handle" title="Drag to reorder">☰</td><td style="color:var(--mut);font-size:10px;"><span id="nf-pos-NFB4">4th</span></td><td><input type="text" id="nf-name-NFB4" placeholder="Player name"><input type="hidden" id="nf-flt-NFB4" value="B"></td><td><input type="number" id="nf-gross-NFB4" placeholder="gross" style="width:52px;" inputmode="numeric"></td><td><input type="number" id="nf-hcp-NFB4" placeholder="hcp" style="width:46px;" inputmode="numeric"></td><td><input type="number" id="nf-net-NFB4" placeholder="net" style="width:52px;" inputmode="numeric"></td><td><input type="number" id="nf-prize-NFB4" placeholder="$" style="width:58px;"></td><td class="tdc"><input type="checkbox" id="nf-cb-NFB4" title="Countback"></td><td><button type="button" onmousedown="event.stopPropagation()" onclick="clearNetFlightRow('NFB4')" title="Clear this row" class="del-btn" style="background:none;border:none;cursor:pointer;color:var(--mut);font-size:14px;padding:2px 4px;" onmouseover="this.style.color='#c0392b'" onmouseout="this.style.color='var(--mut)'">✕</button></td></tr><tr data-nkey="NFB5"><td class="drag-handle" title="Drag to reorder">☰</td><td style="color:var(--mut);font-size:10px;"><span id="nf-pos-NFB5">5th</span></td><td><input type="text" id="nf-name-NFB5" placeholder="Player name"><input type="hidden" id="nf-flt-NFB5" value="B"></td><td><input type="number" id="nf-gross-NFB5" placeholder="gross" style="width:52px;" inputmode="numeric"></td><td><input type="number" id="nf-hcp-NFB5" placeholder="hcp" style="width:46px;" inputmode="numeric"></td><td><input type="number" id="nf-net-NFB5" placeholder="net" style="width:52px;" inputmode="numeric"></td><td><input type="number" id="nf-prize-NFB5" placeholder="$" style="width:58px;"></td><td class="tdc"><input type="checkbox" id="nf-cb-NFB5" title="Countback"></td><td><button type="button" onmousedown="event.stopPropagation()" onclick="clearNetFlightRow('NFB5')" title="Clear this row" class="del-btn" style="background:none;border:none;cursor:pointer;color:var(--mut);font-size:14px;padding:2px 4px;" onmouseover="this.style.color='#c0392b'" onmouseout="this.style.color='var(--mut)'">✕</button></td></tr><tr data-nkey="NFB6"><td class="drag-handle" title="Drag to reorder">☰</td><td style="color:var(--mut);font-size:10px;"><span id="nf-pos-NFB6">6th</span></td><td><input type="text" id="nf-name-NFB6" placeholder="Player name"><input type="hidden" id="nf-flt-NFB6" value="B"></td><td><input type="number" id="nf-gross-NFB6" placeholder="gross" style="width:52px;" inputmode="numeric"></td><td><input type="number" id="nf-hcp-NFB6" placeholder="hcp" style="width:46px;" inputmode="numeric"></td><td><input type="number" id="nf-net-NFB6" placeholder="net" style="width:52px;" inputmode="numeric"></td><td><input type="number" id="nf-prize-NFB6" placeholder="$" style="width:58px;"></td><td class="tdc"><input type="checkbox" id="nf-cb-NFB6" title="Countback"></td><td><button type="button" onmousedown="event.stopPropagation()" onclick="clearNetFlightRow('NFB6')" title="Clear this row" class="del-btn" style="background:none;border:none;cursor:pointer;color:var(--mut);font-size:14px;padding:2px 4px;" onmouseover="this.style.color='#c0392b'" onmouseout="this.style.color='var(--mut)'">✕</button></td></tr><tr data-nkey="NFB7"><td class="drag-handle" title="Drag to reorder">☰</td><td style="color:var(--mut);font-size:10px;"><span id="nf-pos-NFB7">7th</span></td><td><input type="text" id="nf-name-NFB7" placeholder="Player name"><input type="hidden" id="nf-flt-NFB7" value="B"></td><td><input type="number" id="nf-gross-NFB7" placeholder="gross" style="width:52px;" inputmode="numeric"></td><td><input type="number" id="nf-hcp-NFB7" placeholder="hcp" style="width:46px;" inputmode="numeric"></td><td><input type="number" id="nf-net-NFB7" placeholder="net" style="width:52px;" inputmode="numeric"></td><td><input type="number" id="nf-prize-NFB7" placeholder="$" style="width:58px;"></td><td class="tdc"><input type="checkbox" id="nf-cb-NFB7" title="Countback"></td><td><button type="button" onmousedown="event.stopPropagation()" onclick="clearNetFlightRow('NFB7')" title="Clear this row" class="del-btn" style="background:none;border:none;cursor:pointer;color:var(--mut);font-size:14px;padding:2px 4px;" onmouseover="this.style.color='#c0392b'" onmouseout="this.style.color='var(--mut)'">✕</button></td></tr><tr data-nkey="NFB8"><td class="drag-handle" title="Drag to reorder">☰</td><td style="color:var(--mut);font-size:10px;"><span id="nf-pos-NFB8">8th</span></td><td><input type="text" id="nf-name-NFB8" placeholder="Player name"><input type="hidden" id="nf-flt-NFB8" value="B"></td><td><input type="number" id="nf-gross-NFB8" placeholder="gross" style="width:52px;" inputmode="numeric"></td><td><input type="number" id="nf-hcp-NFB8" placeholder="hcp" style="width:46px;" inputmode="numeric"></td><td><input type="number" id="nf-net-NFB8" placeholder="net" style="width:52px;" inputmode="numeric"></td><td><input type="number" id="nf-prize-NFB8" placeholder="$" style="width:58px;"></td><td class="tdc"><input type="checkbox" id="nf-cb-NFB8" title="Countback"></td><td><button type="button" onmousedown="event.stopPropagation()" onclick="clearNetFlightRow('NFB8')" title="Clear this row" class="del-btn" style="background:none;border:none;cursor:pointer;color:var(--mut);font-size:14px;padding:2px 4px;" onmouseover="this.style.color='#c0392b'" onmouseout="this.style.color='var(--mut)'">✕</button></td></tr><tr data-nkey="NFB9"><td class="drag-handle" title="Drag to reorder">☰</td><td style="color:var(--mut);font-size:10px;"><span id="nf-pos-NFB9">9th</span></td><td><input type="text" id="nf-name-NFB9" placeholder="Player name"><input type="hidden" id="nf-flt-NFB9" value="B"></td><td><input type="number" id="nf-gross-NFB9" placeholder="gross" style="width:52px;" inputmode="numeric"></td><td><input type="number" id="nf-hcp-NFB9" placeholder="hcp" style="width:46px;" inputmode="numeric"></td><td><input type="number" id="nf-net-NFB9" placeholder="net" style="width:52px;" inputmode="numeric"></td><td><input type="number" id="nf-prize-NFB9" placeholder="$" style="width:58px;"></td><td class="tdc"><input type="checkbox" id="nf-cb-NFB9" title="Countback"></td><td><button type="button" onmousedown="event.stopPropagation()" onclick="clearNetFlightRow('NFB9')" title="Clear this row" class="del-btn" style="background:none;border:none;cursor:pointer;color:var(--mut);font-size:14px;padding:2px 4px;" onmouseover="this.style.color='#c0392b'" onmouseout="this.style.color='var(--mut)'">✕</button></td></tr><tr data-nkey="NFB10"><td class="drag-handle" title="Drag to reorder">☰</td><td style="color:var(--mut);font-size:10px;"><span id="nf-pos-NFB10">10th</span></td><td><input type="text" id="nf-name-NFB10" placeholder="Player name"><input type="hidden" id="nf-flt-NFB10" value="B"></td><td><input type="number" id="nf-gross-NFB10" placeholder="gross" style="width:52px;" inputmode="numeric"></td><td><input type="number" id="nf-hcp-NFB10" placeholder="hcp" style="width:46px;" inputmode="numeric"></td><td><input type="number" id="nf-net-NFB10" placeholder="net" style="width:52px;" inputmode="numeric"></td><td><input type="number" id="nf-prize-NFB10" placeholder="$" style="width:58px;"></td><td class="tdc"><input type="checkbox" id="nf-cb-NFB10" title="Countback"></td><td><button type="button" onmousedown="event.stopPropagation()" onclick="clearNetFlightRow('NFB10')" title="Clear this row" class="del-btn" style="background:none;border:none;cursor:pointer;color:var(--mut);font-size:14px;padding:2px 4px;" onmouseover="this.style.color='#c0392b'" onmouseout="this.style.color='var(--mut)'">✕</button></td></tr></tbody></table></div>
@@ -1248,6 +1269,7 @@ const SKILL_PRESETS = [
   'LP, Sponsored by the Men\'s Club — credit in bar',
   'LP, Sponsored by the Men\'s Club — credit in Pro Shop',
   'LP, Beer and Burger Sponsored by Tillicum Lounge (Becky and Mark)',
+  'LP, Sponsored by Speer Golf',
   'KP, Sponsored by Subway',
   'KP 2nd shot, Flight A Sponsored by Speer Golf',
   'KP 2nd shot, Flight B Sponsored by Speer Golf',
@@ -1704,6 +1726,7 @@ function showTab(tab){
   ['setup','payout','season','pots','balances','flights','grossnet','scramble','players','accounting'].forEach(t=>{
     document.getElementById(`panel-${t}`).classList.toggle('hidden',t!==tab);
   });
+  { const fs=document.getElementById('fmt-select'); if(fs&&['setup','grossnet','scramble'].includes(tab)) fs.value=tab; }
   if(tab==='players') renderRosterTable();
   if(tab==='accounting') renderAccounting();
   document.querySelectorAll('.tbtn[data-tab]').forEach(b=>{
@@ -2822,7 +2845,7 @@ async function generatePayout(previewOnly=false){
   // Commit season — pref is read from mw-pref-N selects after render (see confirmCommit)
   if(!previewOnly){
     // Store pending commit data for confirmCommit() to finalize
-    window._pendingCommit={weekKey,name,date,notes,cancelled,total,gnPool,skPool,pgPool,
+    window._pendingCommit={weekKey,name,date,notes,cancelled,total,gnPool,skPool,pgPool,heldBack:npHeldNow(),holdPct:npPct(),
       fdata,grossRows,netData,skinsData,pogData,skillData,meatData,ffWinner,ffAmount,ffPref,rdData,mwList,isOverwrite};
     refreshSkinsPotDisplayAll(); refreshPOGPotDisplayAll();
   }
@@ -2844,7 +2867,7 @@ async function generatePayout(previewOnly=false){
     <div class="masthead">
       <h1>${name!=='—'?name:'Weekly Payout Sheet'}</h1>
       <div class="meta">${date}${notes?' &nbsp;·&nbsp; '+notes:''} &nbsp;·&nbsp; ${total} players</div>
-      <div class="meta">G/N pool: ${fmt(gnPool)} &nbsp;·&nbsp; Skins pool: ${fmt(skPool)} &nbsp;·&nbsp; POG pool: ${fmt(pgPool)}</div>
+      <div class="meta">G/N pool: ${fmt(gnPool)} &nbsp;·&nbsp; Skins pool: ${fmt(skPool)} &nbsp;·&nbsp; POG pool: ${fmt(pgPool)}${npHeldNow()?` &nbsp;·&nbsp; Held back: ${fmt(npHeldNow())} (${npPct()}%)`:''}</div>
       <div class="ts">Generated: ${ts}</div>
     </div>`;
 
@@ -3035,7 +3058,7 @@ function confirmCommit(){
   // Save week (replace if overwrite) — include all fields so reload restores everything
   // Recompute pots from full weeks array (idempotent — prevents double-counting on re-commit)
   replayPotsFromWeeks(weeksLog);
-  const _weekRec={id:pc.weekKey,name:pc.name,date:pc.date,players:parseInt(pc.total)||0,gnPool:pc.gnPool,skinsPool:pc.skPool,pogPool:pc.pgPool,cancelled:pc.cancelled,notes:pc.notes,recordedAt:new Date().toISOString(),grossRows:pc.grossRows,flights:pc.fdata,netData:pc.netData,net:pc.netData,skinsData:pc.skinsData,pogData:pc.pogData,skillData:pc.skillData,meatData:pc.meatData,ffWinner:pc.ffWinner,ffAmount:pc.ffAmount,ffPref:pc.ffPref,rdData:pc.rdData,mwList:pc.mwList,potsAfter:_potsAfter};
+  const _weekRec={id:pc.weekKey,name:pc.name,date:pc.date,players:parseInt(pc.total)||0,gnPool:pc.gnPool,skinsPool:pc.skPool,pogPool:pc.pgPool,cancelled:pc.cancelled,notes:pc.notes,recordedAt:new Date().toISOString(),grossRows:pc.grossRows,flights:pc.fdata,netData:pc.netData,net:pc.netData,skinsData:pc.skinsData,pogData:pc.pogData,heldBack:pc.heldBack||0,holdPct:pc.holdPct||0,skillData:pc.skillData,meatData:pc.meatData,ffWinner:pc.ffWinner,ffAmount:pc.ffAmount,ffPref:pc.ffPref,rdData:pc.rdData,mwList:pc.mwList,potsAfter:_potsAfter};
   if(pc.isOverwrite){
     const idx=weeksLog.findIndex(w=>w.id===pc.weekKey);
     if(idx>=0) weeksLog[idx]=_weekRec; else weeksLog.push(_weekRec);
@@ -5584,6 +5607,135 @@ function acImport(input){
     }catch(e){ alert('Could not import: '+e.message); } input.value=''; };
   rd.readAsText(f);
 }
+
+// ── Net prize calculator (auto) / manual payout ───────────────────────────────
+// Net prize allocator v2.
+// - Pool = players x (fee - holdback), split equally between flights (leftover dollars go to the biggest flights).
+// - Whole-dollar prizes. Each lower score level pays $2 or $3 less than the one above. Equal money for equal scores.
+// - Countback only matters when players tie on the flight's best net score: the countback winner is paid $2-3 more
+//   than the others on that score, who still share equal money.
+// - Flight winner's cash is at least minTop ($25); lowest prize is at least minBottom ($8).
+// - About paidShare (40%) of the field is paid cash: each flight pays roughly paidShare x field / flights places, rounded to the
+//   nearest score boundary so tied scores are never split.
+// - A player flagged `turkey` (overall low net) is paid the turkey, not cash, and is left off the cash ladder.
+function allocateNetPrizes(opts){
+  const O=Object.assign({fee:10, holdback:1, gaps:[2,3], minTop:25, minBottom:8, paidShare:0.4, paidDepth:0, maxTop:999}, opts);
+  const flights=O.flights;
+  const n=O.players||flights.reduce((s,f)=>s+f.players.length,0);
+  const pool=Math.round(n*(O.fee-O.holdback)), nF=flights.length, base=Math.floor(pool/nF);
+  const budget=flights.map(()=>base);
+  flights.map((f,i)=>i).sort((a,b)=>flights[b].players.length-flights[a].players.length).slice(0,pool-base*nF).forEach(i=>budget[i]++);
+  const out={pool, held:n*O.fee-pool, flights:[], unspent:0};
+  flights.forEach((f,fi)=>{
+    const B=budget[fi];
+    const all=f.players.slice().sort((a,b)=>a.score-b.score||(a.order||0)-(b.order||0));
+    const topScore=all[0].score, flightWinner=all[0];
+    const ladder=all.filter(p=>!p.turkey);
+    // levels by score; countback split only on the flight's best score and only if that is a cash player
+    const levels=[]; ladder.forEach(p=>{ const L=levels[levels.length-1]; if(L&&L.score===p.score) L.members.push(p); else levels.push({score:p.score,members:[p]}); });
+    if(!flightWinner.turkey && levels[0] && levels[0].members.length>1){
+      const [w,...rest]=levels[0].members; levels.splice(0,1,{score:levels[0].score,members:[w],cb:true},{score:levels[0].score,members:rest});
+    }
+    let best=null;
+    const T=O.paidDepth||Math.max(1,Math.round(O.paidShare*(f.size||n/nF)));
+    const ks=[]; for(let k=1;k<=levels.length;k++){ let S=0; for(let i=0;i<k;i++) S+=levels[i].members.length; ks.push([k,Math.abs(S-T)]); }
+    ks.sort((a,b)=>a[1]-b[1]||a[0]-b[0]);
+    for(const [k] of ks){
+      const cnt=levels.slice(0,k).map(l=>l.members.length), S=cnt.reduce((a,b)=>a+b,0);
+      const combos=Math.pow(O.gaps.length,k-1);
+      for(let c=0;c<combos;c++){
+        let x=c; const g=[]; for(let i=0;i<k-1;i++){ g.push(O.gaps[x%O.gaps.length]); x=Math.floor(x/O.gaps.length); }
+        const below=new Array(k).fill(0); for(let i=k-2;i>=0;i--) below[i]=below[i+1]+g[i];
+        const G=below.reduce((s,b,i)=>s+b*cnt[i],0);
+        const m=Math.min(Math.floor((B-G)/S),O.maxTop-below[0]); if(m<O.minBottom||m+below[0]<O.minTop||m+below[0]>O.maxTop) continue;
+        const left=B-(m*S+G), cand={k,g,m,left,prizes:below.map(b=>m+b)};
+        if(!best||left<best.left||(left===best.left&&(cand.m<best.m||(cand.m===best.m&&k>best.k)))) best=cand;
+      }
+      if(best) break;
+    }
+    if(!best){ out.flights.push({name:f.name,budget:B,spent:0,unspent:B,rows:[],note:'no valid ladder'}); out.unspent+=B; return; }
+    const rows=[]; let place=1;
+    if(flightWinner.turkey){ rows.push({flight:f.name,player:flightWinner.name,score:flightWinner.score,place:1,prize:0,turkey:true}); place=2; }
+    levels.slice(0,best.k).forEach((l,i)=>{ l.members.forEach(p=>rows.push({flight:f.name,player:p.name,score:l.score,place:l.cb?1:place,prize:best.prizes[i],cbWinner:!!l.cb})); place+=l.members.length; });
+    out.flights.push({name:f.name,budget:B,spent:B-best.left,unspent:best.left,steps:best.g,bottom:best.m,rows});
+    out.unspent+=best.left;
+  });
+  return out;
+}
+
+function npNum(id,d){ const v=parseFloat(document.getElementById(id)?.value); return isNaN(v)?d:v; }
+function npRows(){
+  const out={A:[],B:[],C:[]};
+  ['A','B','C'].forEach(f=>{ for(let i=1;i<=10;i++){
+    const key=`NF${f}${i}`;
+    const name=(document.getElementById(`nf-name-${key}`)?.value||'').trim();
+    const sc=parseFloat(document.getElementById(`nf-net-${key}`)?.value);
+    if(name&&!isNaN(sc)) out[f].push({key,name,score:sc,order:i});
+  }});
+  return out;
+}
+function npPool(){
+  const n=npNum('t-total',0), pct=Math.min(50,Math.max(0,npNum('np-hold',0)));
+  const gross=n*10, held=Math.round(gross*pct/100);
+  return {n,pct,gross,held,pool:gross-held};
+}
+function npHeldNow(){ return npPool().held; }
+function npPct(){ return npPool().pct; }
+function npModeChanged(){
+  const manual=document.getElementById('np-mode').value==='manual';
+  document.querySelectorAll('#np-box .np-auto').forEach(el=>{ el.style.display=manual?'none':''; });
+  // hold-back stays usable in manual mode so the budget line is right
+  const h=document.getElementById('np-hold'); if(h&&manual) h.parentNode.style.display='';
+  npSave(); npReadout();
+}
+function npSave(){ try{ localStorage.setItem('np_settings',JSON.stringify(['np-mode','np-hold','np-top','np-min','np-depth','np-gmin','np-gmax'].reduce((o,id)=>(o[id]=document.getElementById(id).value,o),{turkey:document.getElementById('np-turkey').checked}))); }catch(e){} }
+function npLoad(){ try{ const o=JSON.parse(localStorage.getItem('np_settings')||'null'); if(!o) return; Object.keys(o).forEach(k=>{ if(k==='turkey') document.getElementById('np-turkey').checked=!!o[k]; else { const el=document.getElementById(k); if(el) el.value=o[k]; } }); }catch(e){} }
+function npBudgets(P){
+  const base=Math.floor(P.pool/3), b={A:base,B:base,C:base}; let extra=P.pool-base*3;
+  const rows=npRows(); ['A','B','C'].sort((x,y)=>rows[y].length-rows[x].length).slice(0,extra).forEach(f=>b[f]++);
+  return b;
+}
+function npReadout(msg){
+  const el=document.getElementById('np-out'); if(!el) return;
+  const P=npPool(); if(!P.n){ el.innerHTML='<span style="color:var(--mut);">Enter Total Players above to see the net prize pool.</span>'; return; }
+  const B=npBudgets(P); let html=`Net money in <strong>$${P.gross}</strong>`+(P.pct?` · held back ${P.pct}% = <strong>$${P.held}</strong>`:'')+` · prize pool <strong>$${P.pool}</strong> (about $${Math.round(P.pool/3)} per flight)<br>`;
+  let paid=0;
+  ['A','B','C'].forEach(f=>{
+    let tot=0, cnt=0; for(let i=1;i<=10;i++){ const v=parseFloat(document.getElementById(`nf-prize-NF${f}${i}`)?.value)||0; if(v>0){tot+=v;cnt++;} }
+    paid+=tot; const over=tot>B[f], c=over?'#c0392b':'var(--gm)';
+    html+=`Flight ${f}: <strong style="color:${c}">$${tot}</strong> to ${cnt} players · budget $${B[f]}`+(over?` <strong style="color:#c0392b;">— over by $${tot-B[f]}</strong>`:` · left $${B[f]-tot}`)+' &nbsp; ';
+  });
+  const tover=paid>P.pool;
+  html+=`<br>Total net paid <strong style="color:${tover?'#c0392b':'var(--gm)'}">$${paid}</strong> of $${P.pool}`+(tover?' — <strong style="color:#c0392b;">over the pool</strong>':` · unpaid $${P.pool-paid} stays with the club`);
+  if(msg) html+=`<br><em style="color:var(--mut);">${msg}</em>`;
+  el.innerHTML=html;
+}
+function npClear(){ ['A','B','C'].forEach(f=>{ for(let i=1;i<=10;i++){ const el=document.getElementById(`nf-prize-NF${f}${i}`); if(el) el.value=''; } }); npReadout('Prizes cleared.'); }
+function npCalc(){
+  npSave();
+  const P=npPool(); if(!P.n){ npReadout(); alert('Enter Total Players first.'); return; }
+  const rows=npRows(), gmin=Math.max(1,npNum('np-gmin',2)), gmax=Math.max(gmin,npNum('np-gmax',4));
+  const gaps=[]; for(let g=gmin;g<=gmax;g++) gaps.push(g);
+  let low=null;
+  if(document.getElementById('np-turkey').checked){
+    ['A','B','C'].forEach(f=>rows[f].forEach(r=>{ if(!low||r.score<low.score||(r.score===low.score&&r.order<low.order)) low=r; }));
+  }
+  const flights=['A','B','C'].map(f=>({name:f,players:rows[f].map(r=>({name:r.key,score:r.score,order:r.order,turkey:low===r}))})).filter(f=>f.players.length);
+  if(!flights.length){ npReadout('Enter the flight winners (names and net scores) first.'); return; }
+  const top=npNum('np-top',25), base={fee:10,holdback:P.held/P.n,gaps,paidDepth:Math.max(1,Math.round(npNum('np-depth',8))),minBottom:npNum('np-min',8),players:P.n,paidShare:0.4};
+  let res=allocateNetPrizes(Object.assign({flights,minTop:top,maxTop:top},base));
+  // a flight with no ladder at that first-place amount: allow a lower first prize
+  const failed=res.flights.filter(f=>f.note);
+  let note='';
+  if(failed.length){ const r2=allocateNetPrizes(Object.assign({flights,minTop:0,maxTop:top},base)); res.flights=res.flights.map(f=>f.note?(r2.flights.find(x=>x.name===f.name)||f):f); note=failed.length+' flight(s) could not reach the 1st-place amount, so the top prize was lowered there.'; }
+  npClear();
+  res.flights.forEach(f=>(f.rows||[]).forEach(r=>{ const el=document.getElementById(`nf-prize-${r.player}`); if(el&&r.prize>0) el.value=r.prize; }));
+  const unp=res.flights.map(f=>f.name+' $'+f.unspent).join(', ');
+  npReadout((note?note+' ':'')+'Calculated. Edit any prize box to adjust by hand; the totals above update.');
+}
+document.addEventListener('input',e=>{ const id=e.target&&e.target.id||''; if(/^nf-prize-NF|^t-total$|^np-/.test(id)){ if(id.startsWith('np-')) npSave(); npReadout(); } });
+window.addEventListener('load',()=>{ try{ npLoad(); npModeChanged(); }catch(e){} });
+
 try{ localStorage.setItem('skipgc','t'); }catch(e){}
 
 // ── Accounts, balance sheet, sponsor passes ─────────────────────────────────
