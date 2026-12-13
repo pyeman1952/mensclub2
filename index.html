@@ -264,7 +264,8 @@ table.pt tr:last-child td{border-bottom:1px solid var(--bdr);}
   <div class="nav-sec">Entry</div>
   <div style="padding:2px 10px 8px;">
     <label for="fmt-select" style="display:block;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.6);margin-bottom:3px;">Format</label>
-    <select id="fmt-select" onchange="showTab(this.value)" style="width:100%;padding:8px 6px;font-size:13px;font-weight:600;border-radius:6px;border:1px solid var(--bdr);" title="Choose the type of payout to enter: Net only, Gross + Net, or Scramble.">
+    <select id="fmt-select" onchange="if(this.value)showTab(this.value)" style="width:100%;padding:8px 6px;font-size:13px;font-weight:600;border-radius:6px;border:1px solid var(--bdr);" title="Choose the type of payout to enter: Net only, Gross + Net, or Scramble.">
+      <option value="" id="fmt-ph" disabled hidden>Choose format…</option>
       <option value="setup">Net (3 flights)</option>
       <option value="grossnet">Gross &amp; Net</option>
       <option value="scramble">Scramble</option>
@@ -1726,7 +1727,7 @@ function showTab(tab){
   ['setup','payout','season','pots','balances','flights','grossnet','scramble','players','accounting'].forEach(t=>{
     document.getElementById(`panel-${t}`).classList.toggle('hidden',t!==tab);
   });
-  { const fs=document.getElementById('fmt-select'); if(fs&&['setup','grossnet','scramble'].includes(tab)) fs.value=tab; }
+  { const fs=document.getElementById('fmt-select'); if(fs) fs.value=['setup','grossnet','scramble'].includes(tab)?tab:''; }
   if(tab==='players') renderRosterTable();
   if(tab==='accounting') renderAccounting();
   document.querySelectorAll('.tbtn[data-tab]').forEach(b=>{
@@ -1962,6 +1963,8 @@ function clearEntries(){
     const nameCell=document.getElementById(`nn-${p}`);
     if(nameCell){const badge=nameCell.parentNode?.querySelector('.gross-also');if(badge)badge.remove();}
   }
+  // Clear the three net flights (10 rows each) and the prize calculator readout
+  ['A','B','C'].forEach(f=>{ for(let i=1;i<=10;i++) clearNetFlightRow(`NF${f}${i}`); });
   // Clear imported CSV/HTML so re-importing works cleanly
   if(typeof _importStore!=='undefined'){_importStore.csv=null;_importStore.html=null;}
   // Reset file input status indicators and import preview box
@@ -1992,6 +1995,7 @@ function clearEntries(){
     const p=document.getElementById(`rd-pref-${i}`);if(p)p.selectedIndex=0;
   });
   recalcPools();
+  if(typeof npReadout==='function') npReadout();
   // Clear payout sheet and weekly summary so stale generated output isn't visible
   const ps=document.getElementById('payout-sheet'); if(ps) ps.innerHTML='';
   const sb=document.getElementById('weekly-summary-body');
