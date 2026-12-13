@@ -10,7 +10,7 @@
       "gnPool": 350,
       "skinsPool": 175,
       "pogPool": 175,
-      "recordedAt": "2026-12-14T00:50:15.720Z",
+      "recordedAt": "2026-12-14T00:54:34.434Z",
       "grossRows": [],
       "flights": {
         "A": [],
@@ -101,36 +101,6 @@
           "flt": "A"
         },
         {
-          "place": 8,
-          "pname": "Rallison, Jordan",
-          "gross": "76",
-          "score": "76",
-          "hcp": "",
-          "cb": false,
-          "prize": "",
-          "flt": "A"
-        },
-        {
-          "place": 9,
-          "pname": "Pye, Dave",
-          "gross": "85",
-          "score": "76",
-          "hcp": "9",
-          "cb": false,
-          "prize": "",
-          "flt": "A"
-        },
-        {
-          "place": 10,
-          "pname": "Barr, Bob",
-          "gross": "81",
-          "score": "77",
-          "hcp": "4",
-          "cb": false,
-          "prize": "",
-          "flt": "A"
-        },
-        {
           "place": 1,
           "pname": "Friesen, Crystal",
           "gross": "79",
@@ -198,36 +168,6 @@
           "hcp": "14",
           "cb": false,
           "prize": "15",
-          "flt": "B"
-        },
-        {
-          "place": 8,
-          "pname": "De Goede, Thyssen",
-          "gross": "88",
-          "score": "73",
-          "hcp": "15",
-          "cb": false,
-          "prize": "",
-          "flt": "B"
-        },
-        {
-          "place": 9,
-          "pname": "Banks, Shane",
-          "gross": "85",
-          "score": "74",
-          "hcp": "11",
-          "cb": false,
-          "prize": "",
-          "flt": "B"
-        },
-        {
-          "place": 10,
-          "pname": "Murray, Scott",
-          "gross": "85",
-          "score": "74",
-          "hcp": "11",
-          "cb": false,
-          "prize": "",
           "flt": "B"
         },
         {
@@ -308,26 +248,6 @@
           "hcp": "30",
           "cb": false,
           "prize": "10",
-          "flt": "C"
-        },
-        {
-          "place": 9,
-          "pname": "Rushton, Doug",
-          "gross": "89",
-          "score": "74",
-          "hcp": "15",
-          "cb": false,
-          "prize": "",
-          "flt": "C"
-        },
-        {
-          "place": 10,
-          "pname": "Smith, Rick",
-          "gross": "91",
-          "score": "76",
-          "hcp": "15",
-          "cb": false,
-          "prize": "",
           "flt": "C"
         }
       ],
@@ -644,8 +564,7 @@
           "skill": 20,
           "draw": 0,
           "total": 48,
-          "weeks": 1,
-          "flt": "A"
+          "weeks": 1
         },
         {
           "name": "Dawson, Rick",
@@ -863,7 +782,7 @@
             "proshop": 0,
             "cash": 0,
             "cheque": 0,
-            "other": "Overall Low net wins Turkey and congrats on Hole-in-one!"
+            "other": ""
           },
           "gross": 0,
           "net": 0,
@@ -929,8 +848,7 @@
           "skill": 0,
           "draw": 0,
           "total": 76,
-          "weeks": 1,
-          "flt": "B"
+          "weeks": 1
         },
         {
           "name": "Nickerson, Corey",
@@ -1061,8 +979,7 @@
           "skill": 20,
           "draw": 0,
           "total": 20,
-          "weeks": 1,
-          "flt": "C"
+          "weeks": 1
         },
         {
           "name": "Stewart, Yvonne",
