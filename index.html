@@ -381,9 +381,11 @@ table.pt tr:last-child td{border-bottom:1px solid var(--bdr);}
             <div><label class="flbl" style="display:block;margin-bottom:3px;">Net prizes</label>
               <select id="np-mode" onchange="npModeChanged()" style="padding:6px;"><option value="auto">Auto (calculated)</option><option value="manual">Manual (type amounts)</option></select></div>
             <div class="np-auto"><label class="flbl" style="display:block;margin-bottom:3px;">Hold back %</label><input type="number" id="np-hold" value="0" min="0" max="50" step="0.5" style="width:62px;" title="Percentage of the net money kept back by the club before prizes are worked out."></div>
-            <div class="np-auto"><label class="flbl" style="display:block;margin-bottom:3px;">1st place $</label><input type="number" id="np-top" value="25" min="1" style="width:62px;"></div>
+            <div class="np-auto"><label class="flbl" style="display:block;margin-bottom:3px;">Method</label><select id="np-method" style="padding:6px;" onchange="npSave()" title="Tier = $5 tiers like the hand payouts. Strict = $2-$4 steps, different scores never share a prize."><option value="tier">Tier ($5 steps)</option><option value="strict">Strict ($2–4 steps)</option></select></div>
+            <div class="np-auto"><label class="flbl" style="display:block;margin-bottom:3px;">1st place $</label><input type="number" id="np-top" value="30" min="1" style="width:62px;"></div>
+            <div class="np-auto"><label class="flbl" style="display:block;margin-bottom:3px;">1st if turkey in flight $</label><input type="number" id="np-top2" value="25" min="1" style="width:62px;" title="Top cash prize in the flight whose best score won the turkey."></div>
             <div class="np-auto"><label class="flbl" style="display:block;margin-bottom:3px;">Lowest $ (min)</label><input type="number" id="np-min" value="8" min="1" style="width:62px;"></div>
-            <div class="np-auto"><label class="flbl" style="display:block;margin-bottom:3px;">Places paid</label><input type="number" id="np-depth" value="8" min="1" max="10" style="width:56px;"></div>
+            <div class="np-auto"><label class="flbl" style="display:block;margin-bottom:3px;">Places paid (min–max)</label><input type="number" id="np-depth" value="7" min="1" max="10" style="width:46px;"> – <input type="number" id="np-dmax" value="9" min="1" max="10" style="width:46px;"></div>
             <div class="np-auto"><label class="flbl" style="display:block;margin-bottom:3px;">Step $ (from–to)</label><input type="number" id="np-gmin" value="2" min="1" style="width:46px;"> – <input type="number" id="np-gmax" value="4" min="1" style="width:46px;"></div>
             <div class="np-auto" style="padding-bottom:6px;"><label style="font-size:12px;"><input type="checkbox" id="np-turkey" checked> Overall low net gets the turkey (no cash)</label></div>
             <div class="np-auto"><button type="button" onclick="npCalc()" style="padding:8px 14px;font-weight:700;background:var(--gm);color:#fff;border:none;border-radius:var(--rad);cursor:pointer;">Calculate prizes</button>
@@ -5692,7 +5694,7 @@ function npModeChanged(){
   const h=document.getElementById('np-hold'); if(h&&manual) h.parentNode.style.display='';
   npSave(); npReadout();
 }
-function npSave(){ try{ localStorage.setItem('np_settings',JSON.stringify(['np-mode','np-hold','np-top','np-min','np-depth','np-gmin','np-gmax'].reduce((o,id)=>(o[id]=document.getElementById(id).value,o),{turkey:document.getElementById('np-turkey').checked}))); }catch(e){} }
+function npSave(){ try{ localStorage.setItem('np_settings',JSON.stringify(['np-mode','np-hold','np-top','np-top2','np-method','np-min','np-depth','np-dmax','np-gmin','np-gmax'].reduce((o,id)=>(o[id]=document.getElementById(id).value,o),{turkey:document.getElementById('np-turkey').checked}))); }catch(e){} }
 function npLoad(){ try{ const o=JSON.parse(localStorage.getItem('np_settings')||'null'); if(!o) return; Object.keys(o).forEach(k=>{ if(k==='turkey') document.getElementById('np-turkey').checked=!!o[k]; else { const el=document.getElementById(k); if(el) el.value=o[k]; } }); }catch(e){} }
 function npBudgets(P){
   const base=Math.floor(P.pool/3), b={A:base,B:base,C:base}; let extra=P.pool-base*3;
@@ -5715,6 +5717,48 @@ function npReadout(msg){
   el.innerHTML=html;
 }
 function npClear(){ ['A','B','C'].forEach(f=>{ for(let i=1;i<=10;i++){ const el=document.getElementById(`nf-prize-NF${f}${i}`); if(el) el.value=''; } }); npReadout('Prizes cleared.'); }
+
+// Tier ladder: $5 tiers (30/25/20/15/10) like the hand payouts. Tied scores always share a tier.
+// Picks the way of splitting the paid players into tiers whose total is closest to the flight budget.
+function tierLadder(scores,budget,top,nmin,nmax,floor){
+  const L=[]; scores.forEach(s=>{ if(L.length&&L[L.length-1][0]===s) L[L.length-1][1]++; else L.push([s,1]); });
+  const avail=scores.length, lo=Math.min(nmin,avail), TIERS=[25,20,15,10].filter(v=>v<top&&v>=floor);
+  const subsets=(arr,k)=>{ const out=[]; (function rec(i,cur){ if(cur.length===k){out.push(cur.slice());return;} for(let j=i;j<arr.length;j++){cur.push(arr[j]);rec(j+1,cur);cur.pop();} })(0,[]); return out; };
+  let best=null;
+  for(let k=1;k<=L.length;k++){
+    const N=L.slice(0,k).reduce((t,x)=>t+x[1],0); if(N<lo||N>Math.max(nmax,lo)) continue;
+    const comp=(g)=>{ const out=[]; (function rec(start,cuts){ if(cuts.length===g-1){out.push(cuts.slice());return;} for(let c=start;c<k;c++){cuts.push(c);rec(c+1,cuts);cuts.pop();} })(1,[]); return out; };
+    for(let g=1;g<=Math.min(1+TIERS.length,k);g++){
+      for(const cuts of comp(g)){
+        const b=[0].concat(cuts,[k]);
+        if(k>1&&b[1]!==1) continue;                       // 1st place level stands alone (ties share it)
+        let okg=true; for(let i=1;i<g;i++){ const nl=b[i+1]-b[i]; if(nl>(i===g-1?3:2)||L[b[i+1]-1][0]-L[b[i]][0]>(i===g-1?3:2)){okg=false;break;} } if(!okg) continue; // merge only neighbouring scores within 2 strokes (3 in the last tier)
+        const sizes=[]; for(let i=0;i<g;i++) sizes.push(L.slice(b[i],b[i+1]).reduce((t,x)=>t+x[1],0));
+        for(const rest of subsets(TIERS,g-1)){
+          const pr=[top].concat(rest); const cost=sizes.reduce((t,n,i)=>t+n*pr[i],0);
+          const key=[Math.abs(cost-budget),Math.abs(N-(lo+Math.max(nmax,lo))/2),-g];
+          if(!best||key[0]<best.key[0]||(key[0]===best.key[0]&&(key[1]<best.key[1]||(key[1]===best.key[1]&&key[2]<best.key[2])))) best={key,b,pr,sizes,cost,k,L};
+        }
+      }
+    }
+  }
+  if(!best) return {prizes:scores.map(()=>0),cost:0};
+  const prizes=[]; for(let i=0;i<best.pr.length;i++) best.L.slice(best.b[i],best.b[i+1]).forEach(x=>{ for(let n=0;n<x[1];n++) prizes.push(best.pr[i]); });
+  while(prizes.length<scores.length) prizes.push(0);
+  return {prizes,cost:best.cost};
+}
+function npCalcTier(P,rows,low){
+  const B=npBudgets(P), top1=npNum('np-top',30), top2=npNum('np-top2',25), nmin=Math.max(1,Math.round(npNum('np-depth',7))), nmax=Math.max(nmin,Math.round(npNum('np-dmax',9))), floor=npNum('np-min',10);
+  npClear(); const notes=[];
+  ['A','B','C'].forEach(f=>{
+    const pl=rows[f].filter(r=>r!==low); if(!pl.length) return;
+    const hasT=low&&rows[f].includes(low), top=hasT?top2:top1;
+    const r=tierLadder(pl.map(x=>x.score),B[f],top,nmin,nmax,floor);
+    pl.forEach((x,i)=>{ const el=document.getElementById(`nf-prize-${x.key}`); if(el&&r.prizes[i]>0) el.value=r.prizes[i]; });
+    if(hasT) notes.push(`Flight ${f}: turkey winner took the flight's best score, so top cash prize is $${top}.`);
+  });
+  npReadout(notes.join(' ')+' Tier ladder calculated. Edit any prize box to adjust by hand.');
+}
 function npCalc(){
   npSave();
   const P=npPool(); if(!P.n){ npReadout(); alert('Enter Total Players first.'); return; }
@@ -5724,6 +5768,7 @@ function npCalc(){
   if(document.getElementById('np-turkey').checked){
     ['A','B','C'].forEach(f=>rows[f].forEach(r=>{ if(!low||r.score<low.score||(r.score===low.score&&r.order<low.order)) low=r; }));
   }
+  if(document.getElementById('np-method').value==='tier'){ npCalcTier(P,rows,low); return; }
   const flights=['A','B','C'].map(f=>({name:f,players:rows[f].map(r=>({name:r.key,score:r.score,order:r.order,turkey:low===r}))})).filter(f=>f.players.length);
   if(!flights.length){ npReadout('Enter the flight winners (names and net scores) first.'); return; }
   const top=npNum('np-top',25), base={fee:10,holdback:P.held/P.n,gaps,paidDepth:Math.max(1,Math.round(npNum('np-depth',8))),minBottom:npNum('np-min',8),players:P.n,paidShare:0.4};
