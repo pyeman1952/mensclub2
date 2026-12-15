@@ -5512,6 +5512,8 @@ function renderAccounting(){
     h+=`<tr><td>${acEsc(x.name)}</td><td class="r">${acM(x.owed)}</td><td class="r">${acM(x.paid)}</td><td class="r ${o>0.005?'neg':(o<-0.005?'pos':'')}"><b>${acM(o)}</b></td><td>${x.method}</td><td>${o>0.005?`<button class="ac-btn alt" style="padding:3px 8px;" onclick="acPayPrefill(${JSON.stringify(x.name).replace(/"/g,'&quot;')},${o},'${x.method}')">Pay</button>`:'<span style="color:var(--gm)">✓</span>'}</td></tr>`; });
   const tOwed=P.reduce((s,x)=>s+x.owed,0), tPaid=P.reduce((s,x)=>s+x.paid,0);
   h+=`<tr class="tot"><td>Total</td><td class="r">${acM(tOwed)}</td><td class="r">${acM(tPaid)}</td><td class="r">${acM(tOwed-tPaid)}</td><td></td><td></td></tr></table>`;
+  { const nc=R.filter(r=>r.total>0.005&&(r.dest.cash+r.dest.cheque)<0.005);
+    if(nc.length) h+='<div style="margin-top:8px;font-size:12px;color:var(--mut)">No cash or cheque winners: '+nc.map(r=>acEsc(r.label)).join(', ')+' (all winnings went to Bar / Pro Shop credit, so nothing is owed here).</div>'; }
   document.getElementById('ac-pay-table').innerHTML=h;
 
   // Log
