@@ -691,8 +691,10 @@ table.pt tr:last-child td{border-bottom:1px solid var(--bdr);}
 <div class="card ac-card"><h2>Backup <em>this ledger is stored on this device only</em></h2><div class="cb">
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
     <button class="ac-btn" onclick="acExport()">⬇ Export ledger</button>
-    <button class="ac-btn alt" onclick="document.getElementById('ac-import').click()">⬆ Import ledger</button>
-    <input type="file" id="ac-import" accept=".json,application/json" style="display:none;" onchange="acImport(this)">
+    <button class="ac-btn alt" onclick="document.getElementById('ac-import').click()">⬆ Merge ledger</button>
+    <input type="file" id="ac-import" accept=".json,application/json" style="display:none;" onchange="acImport(this,false)">
+    <button class="ac-btn alt" onclick="document.getElementById('ac-import-replace').click()" title="Replace everything on this device with the file">⬆ Import &amp; replace</button>
+    <input type="file" id="ac-import-replace" accept=".json,application/json" style="display:none;" onchange="acImport(this,true)">
     <span id="ac-backup-msg" style="font-size:11px;color:var(--mut);"></span>
   </div>
   <div class="ac-note">Weekly results come from your committed weeks automatically. Only the things you type here (payments, 50/50 sales, other money in) are saved in this ledger, and they are kept off the public GitHub file on purpose. Export after each session and keep the file somewhere safe.</div>
@@ -5632,13 +5634,34 @@ function acExport(){
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='accounting-ledger-'+acIso(new Date())+'.json';
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),1500); renderAccounting();
 }
-function acImport(input){
+function acImport(input,replace){
   const f=input.files&&input.files[0]; if(!f) return;
   const rd=new FileReader();
   rd.onload=()=>{ try{
       const d=JSON.parse(rd.result); if(!d||!Array.isArray(d.entries)) throw new Error('not a ledger file');
-      if(!confirm(`Replace the ledger on this device with ${d.entries.length} entries from this file?`)) return;
-      acct.entries=d.entries; acct.fifty=d.fifty||{}; acct.accounts=Array.isArray(d.accounts)?d.accounts:[]; acSave(); renderAccounting();
+      const inAcc=Array.isArray(d.accounts)?d.accounts:[];
+      if(replace){
+        if(!confirm(`REPLACE the ledger on this device with ${d.entries.length} entries from this file? Anything only on this device is lost.`)) return;
+        acct.entries=d.entries; acct.fifty=d.fifty||{}; acct.accounts=inAcc; acSave(); renderAccounting(); return;
+      }
+      // MERGE: add what this device does not already have; never remove anything.
+      const ek=e=>JSON.stringify([e.type,e.player||e.party||'',e.date||'',Number(e.amount)||0,e.method||'',e.ref||'',e.weekId||'',e.note||e.memo||'',e.acct||'']);
+      const ak=a=>JSON.stringify([a.name||'',a.type||'',Number(a.opening!=null?a.opening:a.open)||0]);
+      const accMap={}; let addAcc=0;
+      inAcc.forEach(a=>{
+        const hit=acct.accounts.find(x=>x.id===a.id)||acct.accounts.find(x=>ak(x)===ak(a));
+        if(hit){ accMap[a.id]=hit.id; } else { acct.accounts.push(a); accMap[a.id]=a.id; addAcc++; }
+      });
+      const haveId=new Set(acct.entries.map(e=>e.id)), haveKey=new Set(acct.entries.map(ek));
+      let add=0, dup=0;
+      d.entries.forEach(e0=>{
+        const e=Object.assign({},e0); if(e.acct&&accMap[e.acct]) e.acct=accMap[e.acct];
+        if(haveId.has(e.id)||haveKey.has(ek(e))){ dup++; return; }
+        acct.entries.push(e); haveId.add(e.id); haveKey.add(ek(e)); add++;
+      });
+      Object.keys(d.fifty||{}).forEach(k=>{ if(!(k in acct.fifty)) acct.fifty[k]=d.fifty[k]; });
+      acSave(); renderAccounting();
+      alert(`Merged: ${add} new entries and ${addAcc} new accounts added; ${dup} already here and skipped.\n\nNote: a payment deleted on one device will come back if it still exists on the other.`);
     }catch(e){ alert('Could not import: '+e.message); } input.value=''; };
   rd.readAsText(f);
 }
