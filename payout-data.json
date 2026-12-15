@@ -11722,5 +11722,719 @@
       "updatedAt": "December 13, 2026",
       "lastWinner": "Murray, Scott"
     }
-  }
+  },
+  "players": [
+    {
+      "name": "Achen, Chuck",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Alberti, Silvio",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Allan, Keith",
+      "destination": "Bar"
+    },
+    {
+      "name": "Appleyard, Laurie",
+      "destination": "Bar"
+    },
+    {
+      "name": "Arduini, Randy",
+      "destination": "Bar"
+    },
+    {
+      "name": "Baker, Ted",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Banks, Shane",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Barr, Bob",
+      "destination": "Bar"
+    },
+    {
+      "name": "Barr, Jim",
+      "destination": ""
+    },
+    {
+      "name": "Begley, David",
+      "destination": ""
+    },
+    {
+      "name": "Benedictson, Brian",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Bennett, James",
+      "destination": ""
+    },
+    {
+      "name": "Bennett, Randy",
+      "destination": "Bar"
+    },
+    {
+      "name": "Bews, Alex",
+      "destination": ""
+    },
+    {
+      "name": "Bishop, Bo",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Bohmer, Gordon",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Bool, Ken",
+      "destination": ""
+    },
+    {
+      "name": "Boudreault, Andre",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Brown, Arthur",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Brown, Bruce",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Brown, Robert",
+      "destination": "Bar"
+    },
+    {
+      "name": "Brown, Scott",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Brownlee, John",
+      "destination": "Bar"
+    },
+    {
+      "name": "Brubacher, Dave",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Brunger, Carl",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Buchanan, Brian",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Buchanan, Brian Jr",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Burnett, John",
+      "destination": ""
+    },
+    {
+      "name": "Bush, David",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Butcher, Steve",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Canning, Dwayne",
+      "destination": ""
+    },
+    {
+      "name": "Carr-Hilton, Mitch",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Clare, Josh",
+      "destination": "Bar"
+    },
+    {
+      "name": "Corkery, Tim",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Costello, Earl",
+      "destination": "Bar"
+    },
+    {
+      "name": "Cottini, Ken",
+      "destination": "Bar"
+    },
+    {
+      "name": "Cox, Jason",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Dagneau, Randelle",
+      "destination": ""
+    },
+    {
+      "name": "Daly, Dan",
+      "destination": "Bar"
+    },
+    {
+      "name": "Davis, Jack",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Davis, Matt",
+      "destination": ""
+    },
+    {
+      "name": "Dawson, Rick",
+      "destination": "Bar"
+    },
+    {
+      "name": "De Goede, Thyssen",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Dewitt, Steve",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Dietrich, Steve",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Duddy, David",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Edwards, Jeff",
+      "destination": "Bar"
+    },
+    {
+      "name": "Elliot, Peter",
+      "destination": "Bar"
+    },
+    {
+      "name": "Ellis, Steve",
+      "destination": ""
+    },
+    {
+      "name": "Erickson, Murray",
+      "destination": "Bar"
+    },
+    {
+      "name": "Fauteux, Dave",
+      "destination": "Bar"
+    },
+    {
+      "name": "Fearing, Ron",
+      "destination": "Bar"
+    },
+    {
+      "name": "Ferguson, Larry",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Fleet, Greg",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Follis, Craig",
+      "destination": "Bar"
+    },
+    {
+      "name": "Fowler, John",
+      "destination": "Bar"
+    },
+    {
+      "name": "French, Tim",
+      "destination": "Bar"
+    },
+    {
+      "name": "Friesen, Crystal",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Friesen, Matt",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Garneau, Ron",
+      "destination": ""
+    },
+    {
+      "name": "Girard, Charles",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Gonyer, Joel",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Gray, Rod",
+      "destination": "Bar"
+    },
+    {
+      "name": "Green, Bruce",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Green, Jim",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Guinan, Darrell",
+      "destination": ""
+    },
+    {
+      "name": "Guinan, Issac",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Guinan, Roger",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Guss, Ken",
+      "destination": ""
+    },
+    {
+      "name": "Haaf, Dan",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Haaf, Tim",
+      "destination": ""
+    },
+    {
+      "name": "Haigh, Gavin",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Haigh, Iain",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Hamilton, Mark",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Harper, John",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Heron, Rob",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Hetman, Colin",
+      "destination": "Bar"
+    },
+    {
+      "name": "Holmes, Tanner",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Hoover, Jeremy",
+      "destination": ""
+    },
+    {
+      "name": "Houg, Gary",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Howlett, Jeff",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Huisman, Jon",
+      "destination": "Bar"
+    },
+    {
+      "name": "Hunt, Larry",
+      "destination": "Bar"
+    },
+    {
+      "name": "Irvine, Todd",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Johns, Mandy",
+      "destination": "Bar"
+    },
+    {
+      "name": "Johnson, Bobby",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Johnson, Vance",
+      "destination": ""
+    },
+    {
+      "name": "Kitto, Aaron",
+      "destination": "Bar"
+    },
+    {
+      "name": "Koster, Gerry",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Koster, Greg",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Koster, Michael",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Kuehl, Aaron",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Kulesh, Larry",
+      "destination": "Bar"
+    },
+    {
+      "name": "Kussauer, Ralph",
+      "destination": "Bar"
+    },
+    {
+      "name": "Lambert, Sebastien",
+      "destination": ""
+    },
+    {
+      "name": "Lloyd Jones, Darren",
+      "destination": "Bar"
+    },
+    {
+      "name": "Lloyd, Clay",
+      "destination": ""
+    },
+    {
+      "name": "Lund, Gordon",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Lund, Paul",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Lychak, Dennis",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "MacGregor, Gary",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "MacKinnon, Ross",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Marriott, David",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Matheson, Mike",
+      "destination": ""
+    },
+    {
+      "name": "Mattoon, Wade",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "McLean, Ian",
+      "destination": "Bar"
+    },
+    {
+      "name": "McMullan, Sean",
+      "destination": ""
+    },
+    {
+      "name": "McNeillie, Keith",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Mesic, Matt",
+      "destination": "Bar"
+    },
+    {
+      "name": "Middleton, Mark",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Milne, Chuck",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Mullock, Kelly",
+      "destination": "Bar"
+    },
+    {
+      "name": "Murphy, Wayne",
+      "destination": "Bar"
+    },
+    {
+      "name": "Murray, Scott",
+      "destination": "Bar"
+    },
+    {
+      "name": "Nelson, Russ",
+      "destination": ""
+    },
+    {
+      "name": "Nicholson, Mark",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Nickerson, Corey",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Noble, Matt",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "O'Kane, Paul",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Osborne, Graham",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Osborne, Jake",
+      "destination": "Bar"
+    },
+    {
+      "name": "Osborne, Ken",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Pacholuk, Dave",
+      "destination": ""
+    },
+    {
+      "name": "Parker, Aston",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Parsons, Scott",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Pelletier, Dan",
+      "destination": ""
+    },
+    {
+      "name": "Pettigrew, Wally",
+      "destination": "Bar"
+    },
+    {
+      "name": "Phelan, Bryan",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Pisto, Josh",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Pitt, Tyler",
+      "destination": ""
+    },
+    {
+      "name": "Prangnell, Tim",
+      "destination": ""
+    },
+    {
+      "name": "Pye, Dave",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Racine, Brandon",
+      "destination": ""
+    },
+    {
+      "name": "Rallison, Gord",
+      "destination": "Bar"
+    },
+    {
+      "name": "Rallison, Joan",
+      "destination": ""
+    },
+    {
+      "name": "Rallison, Jordan",
+      "destination": "Bar"
+    },
+    {
+      "name": "Rasmussen, Kris",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Rautenberg, Gerry",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Reid, Brent",
+      "destination": ""
+    },
+    {
+      "name": "Ridler, Hugh",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Riordan, Kevin",
+      "destination": "Bar"
+    },
+    {
+      "name": "Robinson, Shane",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Rondeau, Richard",
+      "destination": "Bar"
+    },
+    {
+      "name": "Ross, Robin",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Rushton, Doug",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Rushton, Ken",
+      "destination": ""
+    },
+    {
+      "name": "Sales, Dave",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Scavia, Claudio",
+      "destination": "Bar"
+    },
+    {
+      "name": "Schwarz, Mike",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Sheldon, Rick",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Siddall, Rick",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Skinner, Trent",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Slater, Brian",
+      "destination": "Bar"
+    },
+    {
+      "name": "Smethurst, David",
+      "destination": "Bar"
+    },
+    {
+      "name": "Smith, Darrell",
+      "destination": "Bar"
+    },
+    {
+      "name": "Smith, Rick",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Stevens, Dave",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Stewart, Ham",
+      "destination": "Bar"
+    },
+    {
+      "name": "Stewart, Yvonne",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Tarbuck, Bob",
+      "destination": "Bar"
+    },
+    {
+      "name": "Titchener, Peter",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Traverse, Guy",
+      "destination": "Bar"
+    },
+    {
+      "name": "Turnbull, Brenden",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Turnbull, Mike",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Van Anrooy, Tyler",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "VanVelzen, Paul",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Watt, Sandy",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Watton, Mike",
+      "destination": "Bar"
+    },
+    {
+      "name": "Webber, Alex",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Webber, Carl",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Westbrook, Chris",
+      "destination": "Bar"
+    },
+    {
+      "name": "Whitehouse, Bob",
+      "destination": "Bar"
+    },
+    {
+      "name": "Woods, Dan",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Woods, Jen",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Wright, Bill",
+      "destination": ""
+    },
+    {
+      "name": "Wright, Valerie",
+      "destination": ""
+    },
+    {
+      "name": "Yarrow, Ben",
+      "destination": "Pro Shop"
+    },
+    {
+      "name": "Zomar, Ryan",
+      "destination": ""
+    }
+  ]
 }
