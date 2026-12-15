@@ -734,6 +734,7 @@ table.pt tr:last-child td{border-bottom:1px solid var(--bdr);}
         </select>
         <button onclick="addRosterRow()" style="padding:7px 14px;font-size:12px;font-weight:600;background:var(--gm);color:#fff;border:none;border-radius:var(--rad);cursor:pointer;">+ Add Player</button>
         <button onclick="saveRoster()" id="roster-save-btn" style="padding:7px 14px;font-size:12px;font-weight:600;background:var(--gold);color:#1A1A1A;border:none;border-radius:var(--rad);cursor:pointer;display:none;">💾 Save Changes</button>
+        <button onclick="copyRosterJson()" style="padding:7px 14px;font-size:12px;font-weight:600;background:#fff;color:var(--gm);border:1px solid var(--gm);border-radius:var(--rad);cursor:pointer;">📋 Copy data file with roster</button>
         <span id="roster-save-msg" style="font-size:12px;color:var(--gm);"></span>
       </div>
       <div id="roster-table-wrap" style="overflow-x:auto;">
@@ -4614,6 +4615,32 @@ function addRosterRow(){
   _rosterDirty = true;
   renderRosterTable();
   document.getElementById('roster-save-btn').style.display='inline-block';
+}
+
+// ── Copy payout-data.json with roster merged in (no token needed) ──────────────
+async function copyRosterJson(){
+  const msg=document.getElementById('roster-save-msg');
+  const roster=getRoster();
+  if(!roster.length){ msg.textContent='⚠ No roster on this device to copy.'; msg.style.color='var(--red)'; return; }
+  msg.textContent='Fetching live data…'; msg.style.color='var(--mut)';
+  try{
+    const r=await fetch('https://raw.githubusercontent.com/pyeman1952/mensclub2/main/payout-data.json?cb='+Date.now());
+    if(!r.ok) throw new Error('GitHub '+r.status);
+    const d=await r.json();
+    d.players=roster;
+    const txt=JSON.stringify(d,null,2);
+    let ok=false;
+    try{ await navigator.clipboard.writeText(txt); ok=true; }catch(e){}
+    if(!ok){
+      let ta=document.getElementById('roster-copy-ta');
+      if(!ta){ ta=document.createElement('textarea'); ta.id='roster-copy-ta'; ta.style.cssText='width:100%;height:160px;margin-top:8px;font-size:11px;'; document.getElementById('roster-save-msg').parentNode.appendChild(ta); }
+      ta.value=txt; ta.focus(); ta.select();
+      msg.textContent='Select all in the box below and copy it, then paste into payout-data.json on GitHub.';
+    } else {
+      msg.textContent='✓ Copied ('+roster.length+' players). In GitHub open payout-data.json, select all, paste, commit.';
+    }
+    msg.style.color='var(--gm)';
+  }catch(e){ msg.textContent='⚠ '+e.message; msg.style.color='var(--red)'; }
 }
 
 async function saveRoster(){
