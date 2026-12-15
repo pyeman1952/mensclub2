@@ -677,11 +677,14 @@ table.pt tr:last-child td{border-bottom:1px solid var(--bdr);}
     <label>What happened<select id="ac-ps-kind" onchange="acPassOptions()"><option value="paid">Sponsor paid for a pass</option><option value="used">Pass was used in the Pro Shop</option><option value="expired">Pass expired unused</option></select></label>
     <label>Sponsor<input type="text" id="ac-ps-who" placeholder="Sponsor name" style="width:150px;"></label>
     <label>Date<input type="date" id="ac-ps-date"></label>
-    <label>Amount ($)<input type="number" id="ac-ps-amt" step="0.01" min="0" style="width:90px;"></label>
+    <label id="ac-ps-lvl-wrap">Sponsor level<select id="ac-ps-lvl" onchange="acPassLevel()"><option value="">Custom</option><option value="500,4">$500 = 4 passes</option><option value="750,6">$750 = 6 passes</option><option value="1000,8">$1000 = 8 passes</option><option value="1500,12">$1500 = 12 passes</option></select></label>
+    <label id="ac-ps-amt-wrap">Amount received ($)<input type="number" id="ac-ps-amt" step="0.01" min="0" style="width:90px;"></label>
+    <label>Passes (#)<input type="number" id="ac-ps-qty" step="1" min="1" style="width:60px;"></label>
+    <label>Value per pass ($)<input type="number" id="ac-ps-val" step="0.01" min="0" value="50" style="width:70px;"></label>
     <label id="ac-ps-bank-wrap">Paid into<select id="ac-ps-bank"></select></label>
     <button class="ac-btn" onclick="acAddPass()">Record</button>
   </div>
-  <div class="ac-note"><b>Paid:</b> the money goes into the account you choose and "Passes outstanding" (a liability) goes up by the same amount, so net worth does not change. <b>Used:</b> "Passes outstanding" goes down and the amount is added to what we owe the Pro Shop. <b>Expired:</b> "Passes outstanding" goes down with nothing owed to the Pro Shop, so the club keeps the money. Sponsor money is kept separate from the weekly entries.</div>
+  <div class="ac-note"><b>Paid:</b> the money goes into the account you choose. "Passes outstanding" (a liability) goes up only by passes &times; value per pass (for example 4 &times; $50 = $200), and the rest of the money is club income, so net worth rises by that difference. <b>Used:</b> "Passes outstanding" goes down by passes &times; value and the same amount is added to what we owe the Pro Shop. <b>Expired:</b> "Passes outstanding" goes down with nothing owed to the Pro Shop, so the club keeps that value. Sponsor money is kept separate from the weekly entries.</div>
 </div></div>
 
 <div class="card ac-card"><h2>Transaction Log <em>everything entered here, newest first</em></h2><div class="cb">
@@ -5854,8 +5857,12 @@ function acPassAcct(){
   if(!P){ P={id:acId(),name:'Passes outstanding',type:'liability',opening:0,openDate:acIso(new Date()),sys:'passes'}; acct.accounts.push(P); }
   return P;
 }
+function acPassLevel(){
+  const v=acVal('ac-ps-lvl'); if(!v) return; const [a,q]=v.split(',');
+  document.getElementById('ac-ps-amt').value=a; document.getElementById('ac-ps-qty').value=q; document.getElementById('ac-ps-val').value=50;
+}
 function acPassOptions(){
-  const kind=acVal('ac-ps-kind'), w=document.getElementById('ac-ps-bank-wrap'); if(w) w.style.display=(kind==='paid')?'':'none';
+  const kind=acVal('ac-ps-kind'), w=document.getElementById('ac-ps-bank-wrap'); if(w) w.style.display=(kind==='paid')?'':'none'; const aw=document.getElementById('ac-ps-amt-wrap'); if(aw) aw.style.display=(kind==='paid')?'':'none'; const lw=document.getElementById('ac-ps-lvl-wrap'); if(lw) lw.style.display=(kind==='paid')?'':'none';
   const sel=document.getElementById('ac-ps-bank'); if(!sel) return; const v=sel.value;
   const A=acct.accounts.filter(a=>a.type==='asset');
   sel.innerHTML=A.length?A.map(a=>`<option value="${acEsc(a.id)}">${acEsc(a.name)}</option>`).join(''):'<option value="">(add an asset account first)</option>';
@@ -5863,22 +5870,29 @@ function acPassOptions(){
   const d=document.getElementById('ac-ps-date'); if(d&&!d.value) d.value=acIso(new Date());
 }
 function acAddPass(){
-  const kind=acVal('ac-ps-kind'), a=acAmt('ac-ps-amt'); if(a==null) return;
+  const kind=acVal('ac-ps-kind');
+  const qty=parseInt(acVal('ac-ps-qty'),10), val=parseFloat(acVal('ac-ps-val'));
+  if(!(qty>0)){ alert('Enter the number of passes.'); return; }
+  if(!(val>0)){ alert('Enter the value of one pass.'); return; }
+  const liab=Math.round(qty*val*100)/100;
   const date=acVal('ac-ps-date')||acIso(new Date()), who=acVal('ac-ps-who').trim(), tag=who?' — '+who:'', grp=acId();
+  const pn=qty+(qty===1?' pass':' passes')+' @ '+acM(val);
   if(kind==='paid'){
+    const a=acAmt('ac-ps-amt'); if(a==null) return;
     const bank=acVal('ac-ps-bank'); if(!bank){ alert('Add an asset account first (for example "Bank account") in the Balance Sheet, then choose it here.'); return; }
+    if(liab>a+0.005 && !confirm('The passes ('+acM(liab)+') are worth more than the money received ('+acM(a)+'). Record anyway?')) return;
     const P=acPassAcct();
-    acct.entries.push({id:acId(),type:'aent',acct:bank,date,amount:a,memo:'Sponsor pass paid'+tag,grp});
-    acct.entries.push({id:acId(),type:'aent',acct:P.id,date,amount:a,memo:'Sponsor pass paid'+tag,grp});
+    acct.entries.push({id:acId(),type:'aent',acct:bank,date,amount:a,memo:'Sponsor paid '+acM(a)+' for '+pn+tag,grp});
+    acct.entries.push({id:acId(),type:'aent',acct:P.id,date,amount:liab,memo:'Passes owed: '+pn+tag,grp});
   }else if(kind==='used'){
     const P=acPassAcct();
-    acct.entries.push({id:acId(),type:'aent',acct:P.id,date,amount:-a,memo:'Pass used'+tag,grp});
-    acct.entries.push({id:acId(),type:'credit',party:'proshop',date,amount:a,note:'Pass used'+tag,grp});
+    acct.entries.push({id:acId(),type:'aent',acct:P.id,date,amount:-liab,memo:'Pass used: '+pn+tag,grp});
+    acct.entries.push({id:acId(),type:'credit',party:'proshop',date,amount:liab,note:'Pass used: '+pn+tag,grp});
   }else{
     const P=acPassAcct();
-    acct.entries.push({id:acId(),type:'aent',acct:P.id,date,amount:-a,memo:'Pass expired unused, kept by club'+tag});
+    acct.entries.push({id:acId(),type:'aent',acct:P.id,date,amount:-liab,memo:'Pass expired unused, kept by club: '+pn+tag});
   }
-  acSave(); acClear(['ac-ps-amt','ac-ps-who']); renderAccounting();
+  acSave(); acClear(['ac-ps-amt','ac-ps-qty','ac-ps-who']); const lv=document.getElementById('ac-ps-lvl'); if(lv) lv.value=''; renderAccounting();
 }
 function acRenderBS(x){
   const settled=acct.entries.filter(e=>e.type==='settle').reduce((s,e)=>s+e.amount,0), paid=acct.entries.filter(e=>e.type==='payout').reduce((s,e)=>s+e.amount,0);
