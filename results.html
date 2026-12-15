@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -226,7 +226,14 @@ table.gt td{padding:7px 8px;border-bottom:1px solid #F0F0F0;}
 
   <!-- Leaderboard tab -->
   <div id="tab-leaderboard" class="hidden">
-    <div id="lb-unlocked">
+    <div id="lb-lock" style="max-width:320px;margin:30px auto;text-align:center;">
+      <div style="font-weight:700;margin-bottom:8px;">Members only</div>
+      <div style="font-size:12px;color:var(--mut);margin-bottom:10px;">Enter the pass code to view the season leaderboard.</div>
+      <input id="lb-code" type="password" inputmode="numeric" autocomplete="off" placeholder="Pass code" style="padding:8px 10px;font-size:15px;width:140px;text-align:center;">
+      <button id="lb-go" style="padding:8px 14px;font-size:14px;margin-left:6px;cursor:pointer;">Unlock</button>
+      <div id="lb-err" style="color:#B00020;font-size:12px;margin-top:8px;min-height:16px;"></div>
+    </div>
+    <div id="lb-unlocked" style="display:none">
       <div style="display:flex;align-items:center;gap:16px;margin-bottom:10px;">
         <input class="lb-search" type="text" id="lb-search" placeholder="Search player…" style="margin-bottom:0;">
       </div>
@@ -297,7 +304,7 @@ async function loadData(){
 function initApp(){
   if(!appData) return;
   populateWeekSelector();
-  renderLeaderboard();
+  if(typeof lbIsOpen==="function" && lbIsOpen()) renderLeaderboard();
   renderPots();
 }
 
@@ -397,8 +404,10 @@ function renderWeek(w){
     const overallLowNet = isWinter && netData.length ? Math.min(...netData.map(r=>parseFloat(r.score)||999)) : 999;
     // Among tied low-net scores, the one appearing earliest in netData wins (countback already applied)
     const turkeyIdx = isWinter ? netData.findIndex(r=>(parseFloat(r.score)||999)===overallLowNet) : -1;
-    if(!netData.length){html+=`<tr><td colspan="5" style="color:var(--mut);padding:8px 10px;">No entries</td></tr>`;}
+    const _shown=netData.filter((r,ri)=>ri===turkeyIdx||(parseFloat(r.prize)||0)>0);
+    if(!_shown.length){html+=`<tr><td colspan="5" style="color:var(--mut);padding:8px 10px;">No entries</td></tr>`;}
     else netData.forEach((r,ri)=>{
+      if(!(ri===turkeyIdx||(parseFloat(r.prize)||0)>0)) return;
       const sfx=r.place===1?'st':r.place===2?'nd':r.place===3?'rd':'th';
       const bc=r.place<=3?`p${r.place}b`:'pnb';
       const turkeyBadge = (ri===turkeyIdx) ? '<span class="turkey-badge" title="Turkey winner!">🦃</span>' : '';
@@ -635,8 +644,21 @@ function renderPots(){
 // ── Visit tracking: GoatCounter (script tag at end of page) ──────────────────
 try{ if(/[?&]me(=|&|$)/.test(location.search)) localStorage.setItem('skipgc','t'); }catch(e){}
 
+const LB_HASH='d42ed19c0d9c80706b6b1484a97cf8634285d753ac079717aee8c651d54caef3';
+async function lbHash(t){ const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)); return Array.from(new Uint8Array(d)).map(x=>x.toString(16).padStart(2,'0')).join(''); }
+function lbUnlockUI(){ document.getElementById('lb-lock').style.display='none'; document.getElementById('lb-unlocked').style.display=''; }
+function lbIsOpen(){ try{ return sessionStorage.getItem('lb_ok')==='1'; }catch(e){ return false; } }
+async function lbTry(){
+  const v=(document.getElementById('lb-code').value||'').trim();
+  let ok=false; try{ ok=(await lbHash(v))===LB_HASH; }catch(e){ ok=false; }
+  if(ok){ try{sessionStorage.setItem('lb_ok','1');}catch(e){} lbUnlockUI(); showLbContent(); }
+  else { document.getElementById('lb-err').textContent='Incorrect pass code.'; document.getElementById('lb-code').value=''; }
+}
+document.getElementById('lb-go').addEventListener('click',lbTry);
+document.getElementById('lb-code').addEventListener('keydown',e=>{ if(e.key==='Enter') lbTry(); });
+if(lbIsOpen()) lbUnlockUI();
 function showLbContent(){
-  if(appData) renderLeaderboard();
+  if(appData && lbIsOpen()) renderLeaderboard();
 }
 
 // ── Tab switching ─────────────────────────────────────────────────────────────
