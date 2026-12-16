@@ -196,6 +196,16 @@ table.pt tr:last-child td{border-bottom:1px solid var(--bdr);}
 .pot-carry-detail{font-size:11px;color:var(--mut);margin-top:2px;}
 .pot-carry-detail span{color:var(--gm);font-weight:600;}
 
+/* ── Payout sheet on iPad / narrow screens ── */
+#payout-sheet .psec{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+@media screen and (max-width:1024px){
+  #panel-payout{margin:0 -8px;width:calc(100% + 16px);}
+  #payout-sheet{padding:14px 10px;}
+  #payout-sheet table.pt th,#payout-sheet table.pt td{padding-left:5px;padding-right:5px;}
+  #payout-sheet table.pt input[type=number]{width:54px!important;padding-left:3px;padding-right:3px;}
+  #payout-sheet table.pt input[type=text]{width:78px!important;padding-left:4px;padding-right:4px;}
+}
+
 @media print{
   html,body{overflow:visible;height:auto;}
   .shell{display:block;}
