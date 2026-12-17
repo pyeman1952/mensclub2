@@ -548,13 +548,12 @@ table.nf-flight-table tr.nf-total td{font-weight:700;background:var(--gl)!import
     <div class="cb">
       <div class="lbc">
         <input class="lbs" type="text" id="lb-search" placeholder="Search player…">
-        <select class="lbf" id="lb-filter"><option value="">All payout types</option><option>Bar</option><option>Pro Shop</option><option>Cash</option></select>
         <button class="btn btn-o" id="btn-refresh-lb">↻ Refresh</button>
         <button class="btn btn-o" id="btn-export-season" style="border-color:#0D47A1;color:#0D47A1;">⬇ Export CSV</button>
         <button class="btn btn-d" id="btn-reset-season">Reset Season</button>
       </div>
       <table class="lb-table">
-        <thead><tr><th>Rank</th><th>Player</th><th class="r">Gross</th><th class="r">Net</th><th class="r">Skins</th><th class="r">POG</th><th class="r">Draw</th><th class="r">Total</th><th>Payout</th><th>Won</th></tr></thead>
+        <thead><tr><th>Rank</th><th>Player</th><th class="r">Gross</th><th class="r">Net</th><th class="r">Skins</th><th class="r">POG</th><th class="r" id="lb-th-skill" style="display:none;">Skill</th><th class="r">Draw</th><th class="r">Total</th><th>Won</th></tr></thead>
         <tbody id="lb-tbody"><tr><td colspan="10" style="color:var(--mut);padding:12px;">No data yet.</td></tr></tbody>
       </table>
     </div>
@@ -1908,26 +1907,31 @@ function renderFlightReport(){
 }
 
 // ── Season leaderboard ────────────────────────────────────────────────────────
-let _lbAll=[];
+let _lbAll=[], _lbSkill=false;
 function renderLeaderboard(rows){
+  // Skill prizes are read from the committed weeks. The column only shows if someone has won one.
+  const skill={};
+  weeksLog.forEach(w=>(w.moneyWinners||w.mwList||[]).forEach(m=>{ const k=mwKey(m.name); if(k) skill[k]=(skill[k]||0)+(parseFloat(m.skill)||0); }));
+  rows.forEach(r=>{ r.skill=skill[mwKey(r.name||'')]||0; });
+  _lbSkill=rows.some(r=>r.skill>0);
+  const th=document.getElementById('lb-th-skill'); if(th) th.style.display=_lbSkill?'':'none';
   _lbAll=rows.sort((a,b)=>(b.total||0)-(a.total||0));
   const sub=document.getElementById('season-sub');
   if(sub) sub.textContent=`${weeksLog.length} weeks played · ${_lbAll.length} players · $${_lbAll.reduce((s,r)=>s+(r.total||0),0).toFixed(2)} paid`;
-  filterLeaderboard(document.getElementById('lb-search')?.value||'',document.getElementById('lb-filter')?.value||'');
+  filterLeaderboard(document.getElementById('lb-search')?.value||'');
 }
-function filterLeaderboard(q='',pref=''){
+function filterLeaderboard(q=''){
   q=q.toLowerCase();
-  const f=_lbAll.filter(r=>(!q||(r.name||'').toLowerCase().includes(q))&&(!pref||r.pref===pref));
+  const f=_lbAll.filter(r=>(!q||(r.name||'').toLowerCase().includes(q)));
   const tbody=document.getElementById('lb-tbody');
   if(!f.length){tbody.innerHTML=`<tr><td colspan="10" style="color:var(--mut);padding:12px;">No results.</td></tr>`;return;}
   tbody.innerHTML=f.map((r,i)=>{
     const rk=i+1; const rc=rk===1?'lb1':rk===2?'lb2':rk===3?'lb3':'lbn';
-    const pc=r.pref==='Bar'?'pref-bar':r.pref==='Pro Shop'?'pref-pro':'pref-cash';
     return `<tr><td><span class="lbr ${rc}">${rk}</span></td><td><strong>${r.name||'—'}</strong></td>
       <td class="r money">$${(r.gross||0).toFixed(2)}</td><td class="r money">$${(r.net||0).toFixed(2)}</td>
       <td class="r money">$${(r.skins||0).toFixed(2)}</td><td class="r money">$${(r.pog||0).toFixed(2)}</td>
-      <td class="r money">$${(r.draw||0).toFixed(2)}</td><td class="r"><strong class="money">$${(r.total||0).toFixed(2)}</strong></td>
-      <td><span class="pref-bar ${pc}">${r.pref||'—'}</span></td><td style="color:var(--mut);font-size:12px;text-align:center;">${r.weeks||0}</td></tr>`;
+      ${_lbSkill?`<td class="r money">$${(r.skill||0).toFixed(2)}</td>`:''}<td class="r money">$${(r.draw||0).toFixed(2)}</td><td class="r"><strong class="money">$${(r.total||0).toFixed(2)}</strong></td>
+      <td style="color:var(--mut);font-size:12px;text-align:center;">${r.weeks||0}</td></tr>`;
   }).join('');
 }
 
@@ -1942,8 +1946,8 @@ function exportSeasonCSV(){
   if(!_lbAll.length){alert('No season data.');return;}
   const now=new Date().toISOString().slice(0,10);
   dlCSV(`mens-club-season-${now}.csv`,[
-    ['Rank','Player','Gross($)','Net($)','Skins($)','POG($)','Draw($)','Total($)','Payout','Weeks'],
-    ..._lbAll.map((r,i)=>[i+1,r.name||'',(r.gross||0).toFixed(2),(r.net||0).toFixed(2),(r.skins||0).toFixed(2),(r.pog||0).toFixed(2),(r.draw||0).toFixed(2),(r.total||0).toFixed(2),r.pref||'',r.weeks||0])
+    ['Rank','Player','Gross($)','Net($)','Skins($)','POG($)',...(_lbSkill?['Skill($)']:[]),'Draw($)','Total($)','Weeks'],
+    ..._lbAll.map((r,i)=>[i+1,r.name||'',(r.gross||0).toFixed(2),(r.net||0).toFixed(2),(r.skins||0).toFixed(2),(r.pog||0).toFixed(2),...(_lbSkill?[(r.skill||0).toFixed(2)]:[]),(r.draw||0).toFixed(2),(r.total||0).toFixed(2),r.weeks||0])
   ]);
 }
 function exportPotsCSV(){
@@ -3237,7 +3241,7 @@ function confirmCommit(){
   // Rebuild season from scratch using ALL committed weeks (prevents doubling on re-commit)
   const rebuilt={};
   for(const wk of weeksLog){
-    for(const mw of (wk.moneyWinners||[])){
+    for(const mw of (wk.moneyWinners||wk.mwList||[])){
       const k=mwKey(mw.name); if(!k) continue;
       const ex=rebuilt[k]||{gross:0,net:0,skins:0,pog:0,draw:0,total:0,weeks:0,played:0};
       rebuilt[k]={name:k,pref:mw.pref,
@@ -3424,7 +3428,7 @@ document.addEventListener('input',function(e){
     e.target.dataset.prev=e.target.value;
   }
   if(['t-skins','t-pog','t-total'].includes(id)) recalcPools();
-  if(id==='lb-search') filterLeaderboard(e.target.value,document.getElementById('lb-filter')?.value||'');
+  if(id==='lb-search') filterLeaderboard(e.target.value);
   // Flight label updates
   if(id&&id.startsWith('f-')) refreshFlightLabels();
 });
@@ -3432,7 +3436,6 @@ document.addEventListener('input',function(e){
 document.addEventListener('focusin',function(e){ if(e.target.id==='t-total') e.target.dataset.prev=e.target.value; });
 
 document.addEventListener('change',function(e){
-  if(e.target.id==='lb-filter') filterLeaderboard(document.getElementById('lb-search')?.value||'',e.target.value);
 });
 
 // ── GitHub publish ────────────────────────────────────────────────────────────
