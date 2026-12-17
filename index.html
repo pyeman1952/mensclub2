@@ -3366,11 +3366,19 @@ document.addEventListener('click',function(e){
 
 document.addEventListener('input',function(e){
   const id=e.target.id;
+  if(id==='t-total'){
+    // Everyone buys in: a buy-in that matched the old player count follows the new one.
+    // One that was different (typed by hand, or an older week) is left alone.
+    ['t-skins','t-pog'].forEach(b=>{ const el=document.getElementById(b); if(el&&el.value===(e.target.dataset.prev||'')) el.value=e.target.value; });
+    e.target.dataset.prev=e.target.value;
+  }
   if(['t-skins','t-pog','t-total'].includes(id)) recalcPools();
   if(id==='lb-search') filterLeaderboard(e.target.value,document.getElementById('lb-filter')?.value||'');
   // Flight label updates
   if(id&&id.startsWith('f-')) refreshFlightLabels();
 });
+
+document.addEventListener('focusin',function(e){ if(e.target.id==='t-total') e.target.dataset.prev=e.target.value; });
 
 document.addEventListener('change',function(e){
   if(e.target.id==='lb-filter') filterLeaderboard(document.getElementById('lb-search')?.value||'',e.target.value);
@@ -4431,7 +4439,9 @@ function runImport(){
     if(csvData.playerCount){
       const el=document.getElementById('t-total');
       if(el) el.value=csvData.playerCount;
-      summary.push(`👥 ${csvData.playerCount} players`);
+      // Club rule: every participant buys into skins and POG
+      ['t-skins','t-pog'].forEach(id=>{ const b=document.getElementById(id); if(b) b.value=csvData.playerCount; });
+      summary.push(`👥 ${csvData.playerCount} players — all in skins and POG`);
     }
     // Trigger pool recalc
     if(typeof recalcPools==='function') recalcPools();
