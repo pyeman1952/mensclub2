@@ -319,10 +319,6 @@ table.pt tr:last-child td{border-bottom:1px solid var(--bdr);}
   <hr class="sdiv">
   <div class="nav-sec">Tools</div>
   <button class="tbtn no-print" id="btn-print" title="Print the current payout sheet or save it as a PDF.">Print / Save PDF</button>
-  <button class="tbtn" id="btn-save-draft" title="Save current entries as a draft on this device. Does not publish anything.">Save Draft</button>
-  <button class="tbtn" id="btn-load-draft" title="Load the last saved draft back into the entry form.">Load Draft</button>
-  <button class="tbtn" id="btn-publish-pots" title="Push current pot balances to the public page. Does not change weekly results or the leaderboard.">Publish Pots</button>
-  <button class="tbtn" id="btn-fix-public" title="Remove any duplicate or malformed entries from the public results page.">Fix Public Page</button>
   <button class="tbtn" id="btn-clear" style="color:rgba(255,100,100,.7);" title="Clear all entries in the current form. Does not affect saved weeks or the public page.">Clear Entries</button>
   <hr class="sdiv">
   <div class="nav-sec">Load Committed Week</div>
@@ -858,6 +854,14 @@ table.pt tr:last-child td{border-bottom:1px solid var(--bdr);}
       </div>
     </div>
 
+  </div>
+
+  <div class="card" style="margin-top:14px;">
+    <h2>Publish Pots <em>send these balances to the public page</em></h2>
+    <div class="cb">
+      <p style="font-size:12px;color:var(--mut);margin-bottom:10px;">Use this at the start of a season, after saving the opening balances above. Weekly commits publish the pots automatically. To correct a pot during the season, fix the week it came from and re-commit it.</p>
+      <button class="sbtn sbtn-gold" id="btn-publish-pots" style="width:auto;padding:9px 20px;">Publish Pots</button>
+    </div>
   </div>
 </div>
 
@@ -2044,12 +2048,12 @@ function clearEntries(){
   const st=document.getElementById('weekly-summary-total'); if(st) st.textContent='';
   window._pendingCommit=null;
   window._loadedWeekMwList=[];
+  asDone();
   showTab('setup');
 }
 
-// ── Save / Load Draft ─────────────────────────────────────────────────────────
-function saveDraft(){
-  if(demoMode){alert('Demo mode — drafts cannot be saved.');return;}
+// ── Collect / apply the Net form entries (used by autosave) ─────────────────────────────────────────────────────────
+function collectDraft(){
   const d={};
   // Header fields
   ['t-week','t-name','t-date','t-notes','t-total','t-skins','t-pog'].forEach(id=>{
@@ -2124,7 +2128,7 @@ function saveDraft(){
     const pr=getSkillPrize(uid);
     const cash=parseFloat(document.getElementById(`sp-cash-${uid}`)?.value)||0;
     const pref=(document.getElementById(`sp-pref-${uid}`)?.value||'').trim();
-    if(n||pr) spRows.push({hole:h,winner:n,prize:pr,cash,pref});
+    if(n||pr||cash) spRows.push({hole:h,winner:n,prize:pr,cash,pref});
   });
   d.spRows=spRows;
   // Draws
@@ -2140,16 +2144,10 @@ function saveDraft(){
     amount:document.getElementById(`rd-amount-${i}`)?.value||'',
     pref:document.getElementById(`rd-pref-${i}`)?.value||'Bar'
   }));
-  d.savedAt=new Date().toISOString();
-  LS.set('draft_week',d);
-  alert(`Draft saved at ${new Date().toLocaleTimeString()}.\n\nYou can reload this any time with Load Draft.`);
+  return d;
 }
 
-function loadDraft(){
-  const d=LS.get('draft_week',null);
-  if(!d||typeof d!=='object'||!d.savedAt){alert('No draft found. Use Save Draft first.');return;}
-  const saved=new Date(d.savedAt).toLocaleString();
-  if(!confirm(`Load draft saved on ${saved}?\n\nThis will overwrite any current entries.`)) return;
+function applyDraft(d){
   // Header
   ['t-week','t-name','t-date','t-notes','t-total','t-skins','t-pog'].forEach(id=>{
     const el=document.getElementById(id); if(el&&d[id]!=null) el.value=d[id];
@@ -2221,8 +2219,81 @@ function loadDraft(){
     const p=document.getElementById(`rd-pref-${idx}`); if(p) p.value=row.pref||'Bar';
   });
   recalcPools();
-  alert('Draft loaded. Review entries then Preview & Commit when ready.');
+  if(typeof npReadout==='function') npReadout();
 }
+
+// ── Autosave (Net form) ───────────────────────────────────────────────────────
+// Keeps one unfinished, uncommitted week on this device and offers it back after a reload.
+// A week that is already committed is never saved or restored here: its pots must be rewound
+// first, which only Load Committed Week does. Restoring it directly would double-count the pots.
+const AS_KEY='autosave_week';
+let asReady=false, asBase='', asLast=null;
+function asCommittedDate(iso){
+  if(!iso) return false;
+  const t=new Date(iso+'T12:00:00').toDateString();
+  return weeksLog.some(w=>w.date&&new Date(/^\d{4}-\d\d-\d\d$/.test(w.date)?w.date+'T12:00:00':w.date).toDateString()===t);
+}
+function asForget(){
+  if(demoMode) return;
+  try{ localStorage.removeItem(AS_KEY); localStorage.removeItem('draft_week'); }catch(e){}
+  asLast=null;
+}
+function asTick(){
+  if(!asReady||demoMode) return;
+  const d=collectDraft(), cur=JSON.stringify(d);
+  if(cur===asLast) return;
+  if(cur===asBase){ if(asLast!==null) asForget(); return; }
+  if(asCommittedDate(d['t-date'])) return;
+  const now=new Date(), msg=document.getElementById('db-msg');
+  try{
+    localStorage.setItem(AS_KEY,JSON.stringify({...d,savedAt:now.toISOString()}));
+    asLast=cur;
+    if(msg) msg.textContent='Autosaved '+now.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+  }catch(e){ if(msg) msg.textContent='⚠ Autosave failed'; }
+}
+function asDone(){ // after a commit or Clear Entries: nothing unfinished any more
+  asForget(); asBase=JSON.stringify(collectDraft());
+  const msg=document.getElementById('db-msg'); if(msg&&/^Autosaved/.test(msg.textContent)) msg.textContent='Saved on this device';
+}
+function asStart(){
+  asBase=JSON.stringify(collectDraft());
+  if(demoMode) return;
+  let d=LS.get(AS_KEY,null);
+  if(!d||!d.savedAt){ // a recent draft made with the old Save Draft button
+    const o=LS.get('draft_week',null);
+    d=o&&o.savedAt&&(Date.now()-new Date(o.savedAt)<7*864e5)?o:null;
+  }
+  if(!d){ asReady=true; return; }
+  if(asCommittedDate(d['t-date'])){ asForget(); asReady=true; return; }
+  const date=d['t-date']?new Date(d['t-date']+'T12:00:00').toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'}):'no date entered yet';
+  const box=document.createElement('div');
+  box.id='as-modal';
+  box.style.cssText='position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;';
+  box.innerHTML=`<div class="pmbox" style="width:340px;max-width:100%;"><h3>Restore your unfinished week?</h3>
+    <div style="font-size:13px;line-height:1.6;"><strong id="as-date"></strong><br><span style="color:var(--mut);">Last saved <span id="as-time"></span>. It has not been committed.</span></div>
+    <div class="pmact"><button type="button" class="pmbtn pmcancel" id="as-no">Start fresh</button><button type="button" class="pmbtn pmsave" id="as-yes">Restore</button></div></div>`;
+  document.body.appendChild(box);
+  document.getElementById('as-date').textContent=date;
+  document.getElementById('as-time').textContent=new Date(d.savedAt).toLocaleString([],{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+  document.getElementById('as-yes').onclick=()=>{
+    if(demoMode){ box.remove(); return; }
+    if(asCommittedDate(d['t-date'])){ // committed from another device since
+      asForget(); box.remove(); asReady=true;
+      alert('This week has already been committed, so the unfinished copy was not restored.\n\nTo make corrections, use Load Committed Week.');
+      return;
+    }
+    applyDraft(d); showTab('setup'); box.remove(); asReady=true; asTick();
+  };
+  document.getElementById('as-no').onclick=()=>{
+    if(demoMode){ box.remove(); return; }
+    if(!confirm('Delete the unfinished week? This cannot be undone.')) return;
+    asForget(); box.remove(); asReady=true;
+  };
+}
+window.addEventListener('load',()=>setTimeout(()=>{ try{ asStart(); }catch(e){ console.warn('Autosave start failed',e); asReady=true; } },0));
+setInterval(asTick,2000);
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) asTick(); });
+window.addEventListener('pagehide',asTick);
 
 // ── Populate week-load dropdown from weeksLog ────────────────────────────────
 function populateWeekLoadSelect(){
@@ -3158,6 +3229,7 @@ function confirmCommit(){
   // Publish to GitHub
   publishToGitHub(pc.weekKey,pc.name,pc.date,pc.notes,pc.cancelled,pc.total,pc.gnPool,pc.skPool,pc.pgPool,
     pc.grossRows,pc.fdata,pc.netData,pc.skinsData,pc.pogData,pc.skillData,pc.meatData,pc.ffWinner,pc.ffAmount,pc.ffPref,pc.rdData,pc.mwList);
+  asDone();
 }
 
 // ── PIN logic ─────────────────────────────────────────────────────────────────
@@ -3171,6 +3243,7 @@ const sessionOK=()=>{ try{return localStorage.getItem('pin_session')===new Date(
 
 function applyDemoMode(){
   demoMode = true;
+  document.getElementById('as-modal')?.remove();
   setTimeout(()=>{
     // Show demo banner and shift shell down to avoid overlap
     const banner = document.getElementById('demo-banner');
@@ -3178,7 +3251,7 @@ function applyDemoMode(){
     const shell = document.querySelector('.shell');
     if(shell) shell.style.marginTop='34px';
     // Hide publish/admin buttons — keep btn-commit visible so the full workflow is demonstrable
-    ['btn-publish-pots','btn-fix-public','btn-clear','btn-save-draft','btn-load-draft'].forEach(id=>{
+    ['btn-publish-pots','btn-clear'].forEach(id=>{
       const el=document.getElementById(id); if(el) el.style.display='none';
     });
     // Style the commit button as demo-only (greyed, labelled)
@@ -3265,11 +3338,8 @@ document.addEventListener('click',function(e){
     case 'btn-confirm-commit': if(demoMode){alert('Demo mode — changes cannot be saved.');return;} confirmCommit(); break;
     case 'btn-print':    window.print();         break;
     case 'btn-clear':      clearEntries();   break;
-    case 'btn-save-draft': saveDraft();      break;
-    case 'btn-load-draft': loadDraft();      break;
     case 'btn-load-week':  loadCommittedWeek(); break;
     case 'btn-publish-pots': publishPots(); break;
-    case 'btn-fix-public': fixPublicPage();  break;
     case 'pin-change-link': showPinModal();      break;
     case 'pm-cancel':    document.getElementById('pin-modal').classList.remove('open'); break;
     case 'pm-save':      savePIN();              break;
@@ -3432,6 +3502,7 @@ async function publishToGitHub(weekKey, name, date, notes, cancelled, total,
       return;
     }
 
+    const ghPlayers = existingData.players; // roster as it is on GitHub now
     // Safety check: if GitHub returned data but weeks is missing/empty and we have
     // a localStorage backup with more weeks, warn and use the backup instead
     const lsBackup = (() => { try { const v=localStorage.getItem('gh_data_backup'); return v?JSON.parse(v):null; } catch(e){ return null; } })();
@@ -3502,7 +3573,12 @@ async function publishToGitHub(weekKey, name, date, notes, cancelled, total,
           weeks:(ex.weeks||0)+1,played:(ex.played||0)};
       });
     });
-    const newData = { weeks, season:builtSeason, pots };
+    // Keep everything else in the file (e.g. the player roster) — a commit must never erase it
+    const newData = { ...existingData, weeks, season:builtSeason, pots };
+    if(Array.isArray(ghPlayers) && ghPlayers.length) newData.players = ghPlayers;
+    else if(!(newData.players||[]).length){
+      try{ const lp=JSON.parse(localStorage.getItem('golfPayout_players')||'[]'); if(Array.isArray(lp)&&lp.length) newData.players=lp; }catch(e){}
+    }
     const content = btoa(unescape(encodeURIComponent(JSON.stringify(newData, null, 2))));
 
     const body = { message:`Payout update: ${name} ${date}`, content };
@@ -3565,56 +3641,6 @@ async function publishPots(){
     }
   } catch(e){
     showGHStatus(`⚠ Publish error: ${e.message}`, true);
-  }
-}
-
-// ── Fix Public Page — strip malformed entries, republish clean JSON ────────────
-async function fixPublicPage(){
-  const token = getGHToken();
-  if(!token){
-    alert('No GitHub token set. Add your token in the Opening Balances → Settings section first.');
-    return;
-  }
-  if(!confirm('This will remove any duplicate or malformed entries from the public results page (entries with bad IDs from old commits), keeping only valid weekly records.\n\nProceed?')) return;
-
-  const headers = {
-    'Authorization': `token ${token}`,
-    'Accept': 'application/vnd.github.v3+json',
-    'Content-Type': 'application/json'
-  };
-  const apiUrl = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${GH_FILE}`;
-
-  try {
-    showGHStatus('⏳ Fetching current public data…', false);
-    const cur = await fetch(apiUrl, {headers});
-    if(!cur.ok){ showGHStatus('⚠ Could not read public file: '+cur.status, true); return; }
-    const j = await cur.json();
-    const sha = j.sha;
-    const decoded = b64decode(j.content);
-    const data = JSON.parse(decoded);
-
-    const before = (data.weeks||[]).length;
-    // Keep only entries whose ID contains no pipe character (|) and is non-empty
-    const cleanWeeks = (data.weeks||[]).filter(w => w.id && !w.id.includes('|'));
-    const removed = before - cleanWeeks.length;
-
-    if(removed === 0){
-      showGHStatus('✓ No bad entries found — public page data is already clean.', false);
-      return;
-    }
-
-    data.weeks = cleanWeeks;
-    const content = btoa(unescape(encodeURIComponent(JSON.stringify(data, null, 2))));
-    const body = { message:`Fix: remove ${removed} malformed week entr${removed===1?'y':'ies'}`, content, sha };
-    const res = await fetch(apiUrl, { method:'PUT', headers, body: JSON.stringify(body) });
-    if(res.ok){
-      showGHStatus(`✓ Fixed! Removed ${removed} bad entr${removed===1?'y':'ies'} from public page. Refresh results in ~30 sec.`, false);
-    } else {
-      const err = await res.json();
-      showGHStatus(`⚠ Fix failed: ${err.message}`, true);
-    }
-  } catch(e){
-    showGHStatus(`⚠ Fix error: ${e.message}`, true);
   }
 }
 
