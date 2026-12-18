@@ -398,26 +398,38 @@ function renderWeek(w){
     // Turkey for winter low net winner (Oct–Mar)
     const wkMonth = (() => { try { return new Date(w.date).getMonth(); } catch(e){ return -1; } })();
     const isWinter = [0,1,2,9,10,11].includes(wkMonth); // Jan=0,Feb=1,Mar=2,Oct=9,Nov=10,Dec=11
-    html+=`<div class="psec"><div class="ptitle">Net Winners — Overall${isWinter?' <span title="Winter low net turkey prize">🦃</span>':''}</div>
-      <table class="pt"><thead><tr><th>Place</th><th>Player</th><th>Flt</th><th>Net</th><th class="r">Prize</th></tr></thead><tbody>`;
-    // Turkey goes to overall lowest net score across all flights (countback already resolved in netData order)
+    // Net winners by flight, with a total for each flight
     const overallLowNet = isWinter && netData.length ? Math.min(...netData.map(r=>parseFloat(r.score)||999)) : 999;
-    // Among tied low-net scores, the one appearing earliest in netData wins (countback already applied)
     const turkeyIdx = isWinter ? netData.findIndex(r=>(parseFloat(r.score)||999)===overallLowNet) : -1;
-    const _shown=netData.filter((r,ri)=>ri===turkeyIdx||(parseFloat(r.prize)||0)>0);
-    if(!_shown.length){html+=`<tr><td colspan="5" style="color:var(--mut);padding:8px 10px;">No entries</td></tr>`;}
-    else netData.forEach((r,ri)=>{
-      if(!(ri===turkeyIdx||(parseFloat(r.prize)||0)>0)) return;
-      const sfx=r.place===1?'st':r.place===2?'nd':r.place===3?'rd':'th';
-      const bc=r.place<=3?`p${r.place}b`:'pnb';
-      const turkeyBadge = (ri===turkeyIdx) ? '<span class="turkey-badge" title="Turkey winner!">🦃</span>' : '';
-      html+=`<tr><td><span class="pbadge ${bc}">${r.place}</span>${r.place}${sfx}${r.cb?' <span class="countback-badge">CB</span>':''}</td>
-        <td>${(r.pname||'').replace(/\s*\[TIE\?\]/gi,'').trim()||'—'}${turkeyBadge}</td>
-        <td>${r.flt?`<span class="flt-badge">Flt ${r.flt}</span>`:'—'}</td>
-        <td style="color:var(--mut);font-size:11px;">${r.score||'—'}</td>
-        <td class="r"><span class="money">${r.prize?fmt(r.prize):'—'}</span></td></tr>`;
+    const turkeyRow = turkeyIdx>=0 ? netData[turkeyIdx] : null;
+    const netFlights=['A','B','C','D'].filter(f=>netData.some(r=>r.flt===f));
+    const noFlight=netData.filter(r=>!r.flt);
+    const sfx=n=>n===1?'st':n===2?'nd':n===3?'rd':'th';
+    const netTable=(title,rows)=>{
+      let t=`<div class="psec"><div class="ptitle">${title}</div>
+        <table class="pt"><thead><tr><th>Place</th><th>Player</th><th>Gross</th><th>Hcp</th><th>Net</th><th class="r">Prize</th></tr></thead><tbody>`;
+      rows.forEach(r=>{
+        const bc=r.place<=3?`p${r.place}b`:'pnb';
+        const turkey = r===turkeyRow ? '<span class="turkey-badge" title="Turkey winner!">🦃</span>' : '';
+        t+=`<tr><td><span class="pbadge ${bc}">${r.place}</span>${r.place}${sfx(r.place)}${r.cb?' <span class="countback-badge">CB</span>':''}</td>
+          <td>${(r.pname||'').replace(/\s*\[TIE\?\]/gi,'').trim()||'—'}${turkey}</td>
+          <td style="color:var(--mut);font-size:11px;">${r.gross||'—'}</td>
+          <td style="color:var(--mut);font-size:11px;">${r.hcp||'—'}</td>
+          <td style="color:var(--mut);font-size:11px;">${r.score||'—'}</td>
+          <td class="r"><span class="money">${(parseFloat(r.prize)||0)?fmt(r.prize):'—'}</span></td></tr>`;
+      });
+      t+=`<tr class="mw-total-row"><td colspan="5" style="text-align:right;">Total paid:</td><td class="r"><span class="money">${fmt(rows.reduce((s,r)=>s+(parseFloat(r.prize)||0),0))}</span></td></tr>`;
+      return t+`</tbody></table></div>`;
+    };
+    if(!netData.length){
+      html+=`<div class="psec"><div class="ptitle">Net Winners</div><table class="pt"><tbody><tr><td style="color:var(--mut);padding:8px 10px;">No entries</td></tr></tbody></table></div>`;
+    }
+    netFlights.forEach(f=>{
+      const nm=flightNames[f]||('Flight '+f);
+      const label=nm.toLowerCase().startsWith(('flight '+f).toLowerCase())?nm:`Flight ${f} (${nm})`;
+      html+=netTable(`Net Winners — ${label}${turkeyRow&&turkeyRow.flt===f?' <span title="Winter low net turkey prize">🦃</span>':''}`, netData.filter(r=>r.flt===f));
     });
-    html+=`</tbody></table></div>`;
+    if(noFlight.length) html+=netTable('Net Winners — No flight', noFlight);
 
     // SKINS
     const skinsData = w.skins||[];
