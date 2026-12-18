@@ -565,11 +565,11 @@ table.nf-flight-table tr.nf-total td{font-weight:700;background:var(--gl)!import
   <div class="g2">
     <div class="card">
       <h2>Skins — Running Pot by Hole <button onclick="syncFromGitHub(true)" style="margin-left:10px;font-size:11px;padding:3px 10px;background:var(--gm);color:#fff;border:none;border-radius:var(--rad);cursor:pointer;" title="Pull latest data from GitHub">↻ Refresh</button></h2>
-      <div class="cb"><table class="gt"><thead><tr><th>Hole</th><th class="thr" id="hist-sk-prev-hdr">Prev Balance</th><th class="thr" id="hist-sk-this-hdr">+This Week</th><th class="thr">Running Total</th><th>Last won</th></tr></thead><tbody id="hist-skins"></tbody></table></div>
+      <div class="cb"><table class="gt"><thead><tr><th>Hole</th><th class="thr" id="hist-sk-prev-hdr">Prev Balance</th><th class="thr" id="hist-sk-this-hdr">+This Week</th><th class="thr">Running Total</th></tr></thead><tbody id="hist-skins"></tbody></table></div>
     </div>
     <div class="card">
       <h2>Pots of Gold — Running Pot by Hole</h2>
-      <div class="cb"><table class="gt"><thead><tr><th>Hole</th><th class="thr" id="hist-pg-prev-hdr">Prev Balance</th><th class="thr" id="hist-pg-this-hdr">+This Week</th><th class="thr">Running Total</th><th>Last won</th></tr></thead><tbody id="hist-pog"></tbody></table></div>
+      <div class="cb"><table class="gt"><thead><tr><th>Hole</th><th class="thr" id="hist-pg-prev-hdr">Prev Balance</th><th class="thr" id="hist-pg-this-hdr">+This Week</th><th class="thr">Running Total</th></tr></thead><tbody id="hist-pog"></tbody></table></div>
     </div>
     <div class="card s2">
       <h2>Recent Weeks</h2>
@@ -1760,7 +1760,7 @@ function refreshHistPanel(){
     const skWkly = skWeeklyMap[h]||skWeekly;
     const paidAmt = skRunPot[h]||( prevPot+skWeekly);
     const diffCell=(diff<0||lastPot===0)?`<span style="color:var(--mut);font-style:italic;">+$${skWkly.toFixed(2)} = $${paidAmt.toFixed(2)} paid out</span>`:`<span style="color:var(--gm);">+$${diff.toFixed(2)}</span>`;
-    return `<tr><td>${h}</td><td class="tdr" style="color:var(--mut);">$${prevPot.toFixed(2)}</td><td class="tdr">${diffCell}</td><td class="tdr pot-display">$${lastPot.toFixed(2)}</td><td style="color:var(--mut);font-size:11px;">${potLastWon('skins',h)||'Not yet'}</td></tr>`;
+    return `<tr><td>${h}</td><td class="tdr" style="color:var(--mut);">$${prevPot.toFixed(2)}</td><td class="tdr">${diffCell}</td><td class="tdr pot-display">$${lastPot.toFixed(2)}</td></tr>`;
   }).join('');
   const pg=document.getElementById('hist-pog');
   if(pg) pg.innerHTML=POG_HOLES.map(h=>{
@@ -1772,7 +1772,7 @@ function refreshHistPanel(){
     const pgWkly = pgWeeklyMap[h]||pgWeekly;
     const paidAmt = pgRunPot[h]||(prevPot+pgWeekly);
     const diffCell=(diff<0||lastPot===0)?`<span style="color:var(--mut);font-style:italic;">+$${pgWkly.toFixed(2)} = $${paidAmt.toFixed(2)} paid out</span>`:`<span style="color:var(--gm);">+$${diff.toFixed(2)}</span>`;
-    return `<tr><td><span class="pog-dot"></span>${h}</td><td class="tdr" style="color:var(--mut);">$${prevPot.toFixed(2)}</td><td class="tdr">${diffCell}</td><td class="tdr pot-display">$${lastPot.toFixed(2)}</td><td style="color:var(--mut);font-size:11px;">${potLastWon('pog',h)||'Not yet'}</td></tr>`;
+    return `<tr><td><span class="pog-dot"></span>${h}</td><td class="tdr" style="color:var(--mut);">$${prevPot.toFixed(2)}</td><td class="tdr">${diffCell}</td><td class="tdr pot-display">$${lastPot.toFixed(2)}</td></tr>`;
   }).join('');
   const hw=document.getElementById('hist-weeks');
   if(hw){
@@ -1953,9 +1953,9 @@ function exportSeasonCSV(){
 function exportPotsCSV(){
   const now=new Date().toISOString().slice(0,10);
   dlCSV(`mens-club-pots-${now}.csv`,[
-    ['Type','Hole','Stored Balance($)','This Week($)','Running Total($)','Last Won'],
-    ...SKINS_HOLES.map(h=>{const d=skinsPots[h]||{pot:0};const w=skPerHole();return['Skins',h,(d.pot||0).toFixed(2),w.toFixed(2),((d.pot||0)+w).toFixed(2),potLastWon('skins',h)||'Not yet'];} ),
-    ...POG_HOLES.map(h=>{const d=pogPots[h]||{pot:0};const w=pgPerHole();return['POG',h,(d.pot||0).toFixed(2),w.toFixed(2),((d.pot||0)+w).toFixed(2),potLastWon('pog',h)||'Not yet'];})
+    ['Type','Hole','Stored Balance($)','This Week($)','Running Total($)'],
+    ...SKINS_HOLES.map(h=>{const d=skinsPots[h]||{pot:0};const w=skPerHole();return['Skins',h,(d.pot||0).toFixed(2),w.toFixed(2),((d.pot||0)+w).toFixed(2)];} ),
+    ...POG_HOLES.map(h=>{const d=pogPots[h]||{pot:0};const w=pgPerHole();return['POG',h,(d.pot||0).toFixed(2),w.toFixed(2),((d.pot||0)+w).toFixed(2)];})
   ]);
 }
 function exportWeeksCSV(){
