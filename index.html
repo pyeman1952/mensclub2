@@ -701,6 +701,28 @@ table.pt tr:last-child td{border-bottom:1px solid var(--bdr);}
   <div class="ac-note"><b>Received</b> (for example 26 certificates at $15): "Certificates on hand" (an asset) goes up by $390 and so does "Sponsor certificates to be awarded" (a liability), so net worth does not change. <b>Awarded:</b> pick a sponsor's certificate on a Skill Prize row and commit the week, and both go down by the face value automatically. Use the manual option only for awards made outside the payout sheet. Certificates are never cash, Bar or Pro Shop money.</div>
 </div></div>
 
+<div class="card ac-card"><h2>Expenses <em>software, trophies, signs, supplies, petty: recorded when paid</em></h2><div class="cb">
+  <div class="ac-form">
+    <label>Date<input type="date" id="ac-ex-date"></label>
+    <label>What for<input type="text" id="ac-ex-note" placeholder="e.g. Software installment" style="width:190px;"></label>
+    <label>Category<input type="text" id="ac-ex-cat" list="ac-ex-cats" placeholder="Software" style="width:120px;"></label>
+    <datalist id="ac-ex-cats"><option value="Software"><option value="Trophies"><option value="Signs"><option value="Office supplies"><option value="Petty"><option value="Other"></datalist>
+    <label>Amount ($)<input type="number" id="ac-ex-amt" step="0.01" min="0" style="width:90px;"></label>
+    <label>Paid from<select id="ac-ex-from"></select></label>
+    <button class="ac-btn" onclick="acAddExpense()">Record expense</button>
+  </div>
+  <div id="ac-ex-sum" style="margin-top:10px;"></div>
+  <div style="font-weight:700;margin:12px 0 4px;font-size:12px;">Upcoming expenses <small style="font-weight:400;color:var(--mut);">a reminder only, not counted in net worth</small></div>
+  <div class="ac-form">
+    <label>Expected date<input type="date" id="ac-up-date"></label>
+    <label>What for<input type="text" id="ac-up-note" placeholder="e.g. Software installment" style="width:190px;"></label>
+    <label>About ($)<input type="number" id="ac-up-amt" step="0.01" min="0" style="width:90px;"></label>
+    <button class="ac-btn alt" onclick="acAddUpcoming()">Add reminder</button>
+  </div>
+  <div id="ac-up-list"></div>
+  <div class="ac-note">An expense reduces cash (or the account you choose) and net worth when you record it. Nothing is owed ahead of time, so nothing appears under liabilities.</div>
+</div></div>
+
 <div class="card ac-card"><h2>Transaction Log <em>everything entered here, newest first</em></h2><div class="cb">
   <div class="ac-scroll" id="ac-log"></div>
 </div></div>
@@ -5581,16 +5603,18 @@ function renderAccounting(){
   document.getElementById('ac-pay-table').innerHTML=h;
 
   // Log
-  const L=acct.entries.slice().sort((a,b)=>acDay(b.date)-acDay(a.date)||b.id.localeCompare(a.id));
+  const L=acct.entries.filter(e=>!e.ex).slice().sort((a,b)=>acDay(b.date)-acDay(a.date)||b.id.localeCompare(a.id));
   h='<table class="ac">'+acTh([['Date'],['Type'],['Detail'],['Amount',1],['']]);
   if(!L.length) h+='<tr><td colspan="5" style="color:var(--mut)">No manual entries yet.</td></tr>';
   L.forEach(e=>{ let ty,de;
     if(e.type==='in'){ ty='Money in'; de=(e.note||'')+(e.weekId?' · '+(R.find(r=>r.id===e.weekId)||{label:''}).label:''); }
     else if(e.type==='settle'){ ty='Paid '+(e.party==='bar'?'Bar':'Pro Shop'); de=[e.method,e.ref?'#'+e.ref:'',e.note].filter(Boolean).join(' · '); }
     else if(e.type==='credit'){ ty='Credit '+(e.party==='bar'?'Bar':'Pro Shop'); de=e.note||''; }
+    else if(e.type==='exp'){ ty='Expense'; de=[e.cat,e.note,e.acct?(acct.accounts.find(a=>a.id===e.acct)||{name:''}).name:'cash from weekly play'].filter(Boolean).join(' · '); }
+    else if(e.type==='upc'){ ty='Upcoming (not counted)'; de=e.note||''; }
     else if(e.type==='aent'){ const A=acct.accounts.find(a=>a.id===e.acct); ty='Account entry'; de=[(A?A.name:'(deleted account)'),e.memo].filter(Boolean).join(' · '); }
     else { ty='Paid player'; de=[e.player,e.method,e.ref?'#'+e.ref:'',e.note].filter(Boolean).join(' · '); }
-    h+=`<tr><td>${acShort(acDay(e.date))} ${acDay(e.date).getFullYear()}</td><td>${ty}</td><td>${acEsc(de)}</td><td class="r">${acM(e.amount)}</td><td><button class="ac-x" title="Edit" onclick="acEdit('${e.id}')">✎</button><button class="ac-x" title="Delete" onclick="acDel('${e.id}')">✕</button></td></tr>`; });
+    h+=`<tr><td>${acShort(acDay(e.date))} ${acDay(e.date).getFullYear()}</td><td>${ty}</td><td>${acEsc(de)}</td><td class="r">${acM(e.amount)}</td><td>${(e.type==='exp'||e.type==='upc')?'':`<button class="ac-x" title="Edit" onclick="acEdit('${e.id}')">✎</button>`}<button class="ac-x" title="Delete" onclick="acDel('${e.id}')">✕</button></td></tr>`; });
   document.getElementById('ac-log').innerHTML=h+'</table>';
 
   // Summary + warnings
@@ -5610,7 +5634,7 @@ function renderAccounting(){
   if(Math.abs(undir)>0.005) w.push(`${acM(undir)} of winnings across the season has no Bar / Pro Shop / Cash / Cheque direction (see "Not directed" in Winnings Out), so it is not counted as owed to anyone.`);
   if(P.some(x=>x.out<-0.005)) w.push('Some players show more paid than won — check the Transaction Log for a duplicate or a misspelled name.');
   document.getElementById('ac-warn').innerHTML=w.map(t=>`<div class="ac-warn">⚠ ${acEsc(t)}</div>`).join('');
-  try{ window.acSnap={R,totIn,totOut,SB,SP,cashPaid:tOwed,potSk,potPg,clubHalf}; acRenderBS({totIn,SB,SP,cashOut,cashPaid:tOwed,pots:potSk+potPg}); acRenderDetail(); acPassOptions(); acRenderCerts(); }catch(e){ console.error('accounts',e); }
+  try{ window.acSnap={R,totIn,totOut,SB,SP,cashPaid:tOwed,potSk,potPg,clubHalf}; acRenderBS({totIn,SB,SP,cashOut,cashPaid:tOwed,pots:potSk+potPg}); acRenderDetail(); acPassOptions(); acRenderCerts(); acRenderExpenses(); }catch(e){ console.error('accounts',e); }
   const bm=document.getElementById('ac-backup-msg'); if(bm) bm.textContent=acct.lastExport?('Last exported '+new Date(acct.lastExport).toLocaleString()):'Never exported yet';
 }
 
@@ -5988,6 +6012,33 @@ function acRenderCerts(){
   const d=document.getElementById('ac-ce-date'); if(d&&!d.value) d.value=acIso(new Date());
   acCertKind();
 }
+function acAddExpense(){
+  const a=acAmt('ac-ex-amt'); if(a==null) return;
+  const note=acVal('ac-ex-note').trim(), cat=(acVal('ac-ex-cat').trim()||'Other'), date=acVal('ac-ex-date')||acIso(new Date()), from=acVal('ac-ex-from'), grp=acId();
+  if(!note){ alert('Enter what the expense was for.'); return; }
+  acct.entries.push({id:acId(),type:'exp',date,amount:a,cat,note,acct:from||'',grp});
+  if(from) acct.entries.push({id:acId(),type:'aent',acct:from,date,amount:-a,memo:'Expense: '+note+' ('+cat+')',ex:1,grp});
+  acSave(); acClear(['ac-ex-note','ac-ex-amt']); renderAccounting();
+}
+function acAddUpcoming(){
+  const a=acAmt('ac-up-amt'); if(a==null) return; const note=acVal('ac-up-note').trim(); if(!note){ alert('Enter what it is for.'); return; }
+  acct.entries.push({id:acId(),type:'upc',date:acVal('ac-up-date')||acIso(new Date()),amount:a,note});
+  acSave(); acClear(['ac-up-note','ac-up-amt']); renderAccounting();
+}
+function acExpByCat(){ const m={}; acct.entries.filter(e=>e.type==='exp').forEach(e=>{ const k=e.cat||'Other'; m[k]=(m[k]||0)+e.amount; }); return Object.entries(m).sort((a,b)=>b[1]-a[1]); }
+function acRenderExpenses(){
+  const from=document.getElementById('ac-ex-from'); if(!from) return; const v=from.value;
+  from.innerHTML='<option value="">Cash from weekly play</option>'+acct.accounts.filter(a=>a.type==='asset'&&!a.sys).map(a=>`<option value="${acEsc(a.id)}">${acEsc(a.name)}</option>`).join(''); if(v) from.value=v;
+  ['ac-ex-date','ac-up-date'].forEach(id=>{ const d=document.getElementById(id); if(d&&!d.value) d.value=acIso(new Date()); });
+  const cats=acExpByCat(), tot=cats.reduce((t,c)=>t+c[1],0);
+  let h='<table class="ac">'+acTh([['Category'],['Spent',1]]);
+  if(!cats.length) h+='<tr><td colspan="2" style="color:var(--mut)">No expenses recorded yet.</td></tr>';
+  cats.forEach(c=>{ h+=`<tr><td>${acEsc(c[0])}</td><td class="r">${acM(c[1])}</td></tr>`; });
+  if(cats.length) h+=`<tr class="tot"><td>Total expenses</td><td class="r">${acM(tot)}</td></tr>`;
+  document.getElementById('ac-ex-sum').innerHTML=h+'</table>';
+  const U=acct.entries.filter(e=>e.type==='upc').sort((a,b)=>acDay(a.date)-acDay(b.date));
+  document.getElementById('ac-up-list').innerHTML=U.length?'<table class="ac">'+U.map(e=>`<tr><td>${acShort(acDay(e.date))} ${acDay(e.date).getFullYear()}</td><td>${acEsc(e.note)}</td><td class="r">about ${acM(e.amount)}</td><td><button class="ac-x" title="Remove" onclick="acDel('${e.id}')">✕</button></td></tr>`).join('')+'</table>':'';
+}
 function acPrintSummary(){
   renderAccounting(); const S=window.acSnap, B=window.acSnapBS; if(!S||!B){ alert('Open the Accounting tab first.'); return; }
   const R=S.R, M=acM, sum=f=>R.reduce((t,r)=>t+f(r),0), E=acEsc;
@@ -6009,12 +6060,13 @@ function acPrintSummary(){
    '<div><h3>Winnings paid out</h3>'+tbl([['Cash (paid Sunday)',dest('cash')],['Cheque (paid Sunday)',dest('cheque')],['Bar credit',dest('bar')],['Pro Shop credit',dest('proshop')],['Total winnings',S.totOut]])+'</div></div>'+
    '<h3>Sponsors and passes</h3>'+sp+(function(){const c=acCertData(); return c.lots.length?'<h3>Sponsor certificates</h3><table><tr><th>Sponsor</th><th class="r">Value</th><th class="r">Received</th><th class="r">Awarded</th><th class="r">Left</th><th class="r">Value left</th></tr>'+c.lots.map(L=>'<tr><td>'+E(L.sp)+'</td><td class="r">'+M(L.value)+'</td><td class="r">'+L.recv+'</td><td class="r">'+L.awarded+'</td><td class="r">'+L.left+'</td><td class="r">'+M(L.leftVal)+'</td></tr>').join('')+'<tr class="tot"><td colspan="2">Total</td><td class="r">'+c.recv+'</td><td class="r">'+c.awarded+'</td><td class="r">'+c.left+'</td><td class="r">'+M(c.leftVal)+'</td></tr></table>':'';})()+
    '<h3>Weekly activity</h3><table><tr><th>Week</th><th>Date</th><th class="r">Players</th><th class="r">Money in</th><th class="r">Winnings</th></tr>'+wk+'</table>'+
-   '<h3>Still to settle</h3>'+tbl([['Owed to the Bar',S.SB.bal],['Owed to the Pro Shop',S.SP.bal],['Skins / POG pots carried forward',S.potSk+S.potPg]]);
+   (function(){ const c=acExpByCat(); if(!c.length) return ''; return '<h3>Expenses</h3><table>'+c.map(x=>'<tr><td>'+E(x[0])+'</td><td class="r">'+M(x[1])+'</td></tr>').join('')+'<tr class="tot"><td>Total expenses</td><td class="r">'+M(c.reduce((t,x)=>t+x[1],0))+'</td></tr></table>'; })()+'<h3>Still to settle</h3>'+tbl([['Owed to the Bar',S.SB.bal],['Owed to the Pro Shop',S.SP.bal],['Skins / POG pots carried forward',S.potSk+S.potPg]]);
   document.body.classList.add('ac-ps'); document.getElementById('ac-sum-modal').style.display='block'; window.scrollTo(0,0);
 }
 function acRenderBS(x){
   const settled=acct.entries.filter(e=>e.type==='settle').reduce((s,e)=>s+e.amount,0), paid=x.cashPaid||0;
-  const cash=x.totIn-settled-paid;
+  const expPaid=acct.entries.filter(e=>e.type==='exp'&&!e.acct).reduce((t,e)=>t+e.amount,0);
+  const cash=x.totIn-settled-paid-expPaid;
   const U=acct.accounts.map(a=>Object.assign({},a,{bal:acBal(a)}));
   const A=[{name:'Cash from weekly play',sub:'money in less payments made',amt:cash,go:'ac-in-table'}].concat(U.filter(a=>a.type==='asset').map(a=>({name:a.name,amt:a.bal,id:a.id})));
   const L=[{name:'Owed to the Bar',amt:x.SB.bal,go:'ac-stmt'},{name:'Owed to the Pro Shop',amt:x.SP.bal,go:'ac-stmt'},{name:'Skins and POG pots held for players',amt:x.pots,go:'ac-summary'}].concat(U.filter(a=>a.type==='liability').map(a=>({name:a.name,amt:a.bal,id:a.id})));
