@@ -687,6 +687,20 @@ table.pt tr:last-child td{border-bottom:1px solid var(--bdr);}
   <div class="ac-note"><b>Paid:</b> the money goes into the account you choose. "Passes outstanding" (a liability) goes up only by passes &times; value per pass (for example 4 &times; $50 = $200), and the rest of the money is club income, so net worth rises by that difference. <b>Used:</b> "Passes outstanding" goes down by passes &times; value and the same amount is added to what we owe the Pro Shop. <b>Expired:</b> "Passes outstanding" goes down with nothing owed to the Pro Shop, so the club keeps that value. Sponsor money is kept separate from the weekly entries.</div>
 </div></div>
 
+<div class="card ac-card"><h2>Sponsor Certificates <em>gift certificates given out as prizes, held at face value</em></h2><div class="cb">
+  <div id="ac-cert-sum" style="margin-bottom:10px;"></div>
+  <div class="ac-form">
+    <label>What happened<select id="ac-ce-kind" onchange="acCertKind()"><option value="recv">Received from sponsor</option><option value="award">Awarded as a prize (manual)</option></select></label>
+    <label id="ac-ce-who-wrap"><span>Sponsor</span><input type="text" id="ac-ce-who" placeholder="Name" style="width:170px;"></label>
+    <label id="ac-ce-lot-wrap" style="display:none;">Which certificates<select id="ac-ce-lot"></select></label>
+    <label>Date<input type="date" id="ac-ce-date"></label>
+    <label>How many<input type="number" id="ac-ce-qty" step="1" min="1" value="1" style="width:60px;"></label>
+    <label id="ac-ce-val-wrap">Face value each ($)<input type="number" id="ac-ce-val" step="0.01" min="0" value="15" style="width:70px;"></label>
+    <button class="ac-btn" onclick="acAddCert()">Record</button>
+  </div>
+  <div class="ac-note"><b>Received</b> (for example 26 certificates at $15): "Certificates on hand" (an asset) goes up by $390 and so does "Sponsor certificates to be awarded" (a liability), so net worth does not change. <b>Awarded:</b> pick a sponsor's certificate on a Skill Prize row and commit the week, and both go down by the face value automatically. Use the manual option only for awards made outside the payout sheet. Certificates are never cash, Bar or Pro Shop money.</div>
+</div></div>
+
 <div class="card ac-card"><h2>Transaction Log <em>everything entered here, newest first</em></h2><div class="cb">
   <div class="ac-scroll" id="ac-log"></div>
 </div></div>
@@ -1292,6 +1306,17 @@ const SKILL_PRESET_OPTS = SKILL_PRESETS.map(p=>
                  `<option value="${p}">${p}</option>`
 ).join('');
 
+function certLotsLive(){ try{ return acCertData().lots; }catch(e){ return []; } }
+function certOptsHtml(sel){ const L=certLotsLive(); return '<option value="">Certificate prize: none</option>'+L.map(x=>`<option value="${acEsc(x.id)}"${x.id===sel?' selected':''}>🎟 ${acEsc(x.sp)}, ${acM(x.value)} (${x.left} left)</option>`).join(''); }
+function refreshCertSel(uid){ const el=document.getElementById(`sp-cert-${uid}`); if(!el) return; const v=el.value; el.innerHTML=certOptsHtml(v); el.value=v; }
+function getSkillCert(uid){ const el=document.getElementById(`sp-cert-${uid}`); if(!el||!el.value) return null; const L=certLotsLive().find(x=>x.id===el.value); if(L) return {lot:L.id,sp:L.sp,value:L.value}; try{ return el.dataset.saved?JSON.parse(el.dataset.saved):null; }catch(e){ return null; } }
+function setSkillCert(uid,c){ const el=document.getElementById(`sp-cert-${uid}`); if(!el) return; if(!c){ el.value=''; delete el.dataset.saved; return; }
+  el.dataset.saved=JSON.stringify(c); el.innerHTML=certOptsHtml(c.lot); if(!el.querySelector(`option[value="${c.lot}"]`)) el.insertAdjacentHTML('beforeend',`<option value="${acEsc(c.lot)}">🎟 ${acEsc(c.sp)}, ${acM(c.value)}</option>`); el.value=c.lot; }
+function onSkillCert(uid){
+  const c=getSkillCert(uid), cash=document.getElementById(`sp-cash-${uid}`); if(!cash) return;
+  if(c){ cash.value=''; cash.placeholder='cert'; cash.disabled=true; setSkillPrize(uid,'$'+Number(c.value).toFixed(2).replace(/\.00$/,'')+' certificate — '+c.sp); }
+  else { cash.disabled=false; cash.placeholder='0'; }
+}
 function onSkillPresetChange(sel){
   const uid = sel.dataset.uid;
   const customEl = document.getElementById(`sp-prize-${uid}`);
@@ -1309,6 +1334,7 @@ function clearSkillPrize(uid){
   const customEl = document.getElementById(`sp-prize-${uid}`);
   if(sel){ sel.value = ''; }
   if(customEl){ customEl.style.display='none'; customEl.value=''; }
+  try{ setSkillCert(uid,null); onSkillCert(uid); }catch(e){}
 }
 
 // Returns the effective prize string for a skill row uid
@@ -1359,6 +1385,7 @@ function addSkillRow(h, isFirst, savedPrize){
         <button type="button" onclick="clearSkillPrize('${uid}')" title="Clear prize" style="background:none;border:1px solid #ccc;border-radius:3px;color:#888;font-size:12px;cursor:pointer;padding:1px 5px;white-space:nowrap;">✕</button>
       </div>
       <input type="text" id="sp-prize-${uid}" placeholder="Custom prize description" style="width:100%;display:${showCustom?'':'none'};" value="${showCustom?(savedPrize||''):''}">
+      <select id="sp-cert-${uid}" data-uid="${uid}" onfocus="refreshCertSel('${uid}')" onchange="onSkillCert('${uid}')" style="width:100%;font-size:11px;margin-top:3px;">${certOptsHtml('')}</select>
     </td>
     <td><input type="number" id="sp-cash-${uid}" placeholder="0" min="0" step="0.01" style="width:68px;text-align:right;"></td>
     <td>${isFirst?`<button type="button" onclick="addSkillRow(${h},false)" style="background:none;border:none;color:var(--ac);font-size:16px;cursor:pointer;padding:0 4px;" title="Add another prize for hole ${h}">+</button>`:
@@ -2092,7 +2119,8 @@ function saveDraft(){
     const pr=getSkillPrize(uid);
     const cash=parseFloat(document.getElementById(`sp-cash-${uid}`)?.value)||0;
     const pref=(document.getElementById(`sp-pref-${uid}`)?.value||'').trim();
-    if(n||pr) spRows.push({hole:h,winner:n,prize:pr,cash,pref});
+    const cert=getSkillCert(uid);
+    if(n||pr) spRows.push({hole:h,winner:n,prize:pr,cash,pref,cert});
   });
   d.spRows=spRows;
   // Draws
@@ -2170,6 +2198,7 @@ function loadDraft(){
         setSkillPrize(uid, r.prize||'');
         const c=document.getElementById(`sp-cash-${uid}`); if(c) c.value=r.cash||'';
         const pf=document.getElementById(`sp-pref-${uid}`); if(pf) pf.value=r.pref||'';
+        if(r.cert){ setSkillCert(uid,r.cert); onSkillCert(uid); }
       });
     }
   }
@@ -2557,6 +2586,7 @@ async function loadCommittedWeek(){
         setSkillPrize(uid, r.prize||'');
         const c=document.getElementById(`sp-cash-${uid}`); if(c) c.value=r.cash||'';
         const pf=document.getElementById(`sp-pref-${uid}`); if(pf) pf.value=r.pref||'';
+        if(r.cert){ setSkillCert(uid,r.cert); onSkillCert(uid); }
       });
     }
   }
@@ -2771,7 +2801,8 @@ async function generatePayout(previewOnly=false){
     const pr=getSkillPrize(uid);
     const cash=parseFloat(document.getElementById(`sp-cash-${uid}`)?.value)||0;
     const pref=(document.getElementById(`sp-pref-${uid}`)?.value||'').trim();
-    if(n||pr) skillData.push({hole:h,winner:n,prize:pr,cash,pref});
+    const cert=getSkillCert(uid);
+    if(n||pr){ const row={hole:h,winner:n,prize:pr,cash:cert?0:cash,pref}; if(cert) row.cert=cert; skillData.push(row); }
   });
 
   // Collect draws
@@ -5579,7 +5610,7 @@ function renderAccounting(){
   if(Math.abs(undir)>0.005) w.push(`${acM(undir)} of winnings across the season has no Bar / Pro Shop / Cash / Cheque direction (see "Not directed" in Winnings Out), so it is not counted as owed to anyone.`);
   if(P.some(x=>x.out<-0.005)) w.push('Some players show more paid than won — check the Transaction Log for a duplicate or a misspelled name.');
   document.getElementById('ac-warn').innerHTML=w.map(t=>`<div class="ac-warn">⚠ ${acEsc(t)}</div>`).join('');
-  try{ window.acSnap={R,totIn,totOut,SB,SP,cashPaid:tOwed,potSk,potPg,clubHalf}; acRenderBS({totIn,SB,SP,cashOut,cashPaid:tOwed,pots:potSk+potPg}); acRenderDetail(); acPassOptions(); }catch(e){ console.error('accounts',e); }
+  try{ window.acSnap={R,totIn,totOut,SB,SP,cashPaid:tOwed,potSk,potPg,clubHalf}; acRenderBS({totIn,SB,SP,cashOut,cashPaid:tOwed,pots:potSk+potPg}); acRenderDetail(); acPassOptions(); acRenderCerts(); }catch(e){ console.error('accounts',e); }
   const bm=document.getElementById('ac-backup-msg'); if(bm) bm.textContent=acct.lastExport?('Last exported '+new Date(acct.lastExport).toLocaleString()):'Never exported yet';
 }
 
@@ -5845,7 +5876,10 @@ try{ localStorage.setItem('skipgc','t'); }catch(e){}
 
 // ── Accounts, balance sheet, sponsor passes ─────────────────────────────────
 let acOpenId=null, acEditId=null, acEditAcctId=null;
-function acBal(a){ return Math.round(((Number(a.opening)||0)+acct.entries.filter(e=>e.type==='aent'&&e.acct===a.id).reduce((s,e)=>s+e.amount,0))*100)/100; }
+function acBal(a){ let b=(Number(a.opening)||0)+acct.entries.filter(e=>e.type==='aent'&&e.acct===a.id).reduce((s,e)=>s+e.amount,0);
+  if(a.sys==='certs'||a.sys==='certsdef'){ try{ b-=acCertWeeklyVal(); }catch(e){} }
+  return Math.round(b*100)/100; }
+function acCertWeeklyVal(){ let t=0; acWeeks().forEach(w=>{ (w.skillData||w.skill||[]).forEach(r=>{ if(r&&r.cert) t+=Number(r.cert.value)||0; }); }); return t; }
 function acAddAccount(){
   const name=acVal('ac-na-name').trim(); if(!name){ alert('Enter an account name.'); return; }
   if(acct.accounts.some(a=>a.name.toLowerCase()===name.toLowerCase())){ alert('An account with that name already exists.'); return; }
@@ -5895,6 +5929,65 @@ function acAddPass(){
   }
   acSave(); acClear(['ac-ps-amt','ac-ps-qty','ac-ps-who']); const lv=document.getElementById('ac-ps-lvl'); if(lv) lv.value=''; renderAccounting();
 }
+function acCertAccts(){
+  let A=acct.accounts.find(a=>a.sys==='certs'), D=acct.accounts.find(a=>a.sys==='certsdef');
+  if(!A){ A={id:acId(),name:'Certificates on hand',type:'asset',opening:0,openDate:acIso(new Date()),sys:'certs'}; acct.accounts.push(A); }
+  if(!D){ D={id:acId(),name:'Sponsor certificates to be awarded',type:'liability',opening:0,openDate:acIso(new Date()),sys:'certsdef'}; acct.accounts.push(D); }
+  return {A,D};
+}
+// Lots = each "received" entry. Awards come from manual entries and from committed weeks (skill prizes with a certificate).
+function acCertData(){
+  const A=acct.accounts.find(a=>a.sys==='certs'); const E=A?acct.entries.filter(e=>e.type==='aent'&&e.acct===A.id):[];
+  const lots={}, order=[];
+  E.filter(e=>e.cq>0).forEach(e=>{ const id=e.lot||e.grp||e.id; if(!lots[id]){ lots[id]={id,sp:e.sp||((e.memo||'').split(' — ')[1]||'Sponsor'),value:Number(e.cv)||(e.amount/e.cq),recv:0,manual:0,weekly:0}; order.push(id); } lots[id].recv+=e.cq; });
+  E.filter(e=>e.cq<0).forEach(e=>{ const L=lots[e.lot]||(order.length===1?lots[order[0]]:null); if(L) L.manual+=-e.cq; });
+  const weekly=[], unmatched=[];
+  acWeeks().forEach(w=>{ (w.skillData||w.skill||[]).forEach(r=>{ if(!r||!r.cert) return;
+    const a={week:acWeekLabel(w),date:acWeekDate(w),hole:r.hole,winner:r.winner||'',sp:r.cert.sp,value:Number(r.cert.value)||0,lot:r.cert.lot};
+    weekly.push(a); const L=lots[a.lot]; if(L) L.weekly+=1; else unmatched.push(a); }); });
+  const list=order.map(id=>{ const L=lots[id]; L.awarded=L.manual+L.weekly; L.left=L.recv-L.awarded; L.leftVal=L.left*L.value; L.awardedVal=L.awarded*L.value; return L; });
+  return {lots:list,weekly,unmatched,recv:list.reduce((t,L)=>t+L.recv,0),awarded:list.reduce((t,L)=>t+L.awarded,0)+unmatched.length,left:list.reduce((t,L)=>t+L.left,0),leftVal:list.reduce((t,L)=>t+L.leftVal,0)};
+}
+function acAddCert(){
+  const kind=acVal('ac-ce-kind'), qty=parseInt(acVal('ac-ce-qty'),10);
+  const date=acVal('ac-ce-date')||acIso(new Date()), who=acVal('ac-ce-who').trim(), grp=acId(), C=acCertAccts();
+  if(!(qty>0)){ alert('Enter how many certificates.'); return; }
+  if(kind==='recv'){
+    const v=parseFloat(acVal('ac-ce-val')); if(!(v>0)){ alert('Enter the face value of each certificate.'); return; }
+    if(!who){ alert('Enter the sponsor name.'); return; }
+    const amt=Math.round(qty*v*100)/100, memo='Certificates received: '+qty+' @ '+acM(v)+' — '+who;
+    acct.entries.push({id:acId(),type:'aent',acct:C.A.id,date,amount:amt,cq:qty,lot:grp,sp:who,cv:v,memo,grp});
+    acct.entries.push({id:acId(),type:'aent',acct:C.D.id,date,amount:amt,memo,grp});
+  }else{
+    const lot=acVal('ac-ce-lot'), L=acCertData().lots.find(x=>x.id===lot); if(!L){ alert('Choose which sponsor certificate was awarded.'); return; }
+    if(qty>L.left){ alert('Only '+L.left+' of those certificates are left.'); return; }
+    const amt=Math.round(qty*L.value*100)/100, memo='Certificate awarded: '+qty+' @ '+acM(L.value)+' — '+L.sp+(who?' to '+who:'');
+    acct.entries.push({id:acId(),type:'aent',acct:C.A.id,date,amount:-amt,cq:-qty,lot,memo,grp});
+    acct.entries.push({id:acId(),type:'aent',acct:C.D.id,date,amount:-amt,memo,grp});
+  }
+  acSave(); acClear(['ac-ce-who']); renderAccounting();
+}
+function acCertKind(){
+  const k=acVal('ac-ce-kind'); const set=(id,show)=>{ const e=document.getElementById(id); if(e) e.style.display=show?'':'none'; };
+  set('ac-ce-lot-wrap',k==='award'); set('ac-ce-val-wrap',k==='recv');
+  const lw=document.querySelector('#ac-ce-who-wrap span'); if(lw) lw.textContent=k==='recv'?'Sponsor':'Winner (optional)';
+}
+function acRenderCerts(){
+  const el=document.getElementById('ac-cert-sum'); if(!el) return; const D=acCertData();
+  const sel=document.getElementById('ac-ce-lot'); if(sel){ const v=sel.value; sel.innerHTML=D.lots.length?D.lots.map(L=>`<option value="${acEsc(L.id)}">${acEsc(L.sp)}, ${acM(L.value)} (${L.left} left)</option>`).join(''):'<option value="">(record certificates received first)</option>'; if(v) sel.value=v; }
+  let h='<table class="ac">'+acTh([['Sponsor'],['Face value',1],['Received',1],['Awarded',1],['Left',1],['Value left',1]]);
+  if(!D.lots.length) h+='<tr><td colspan="6" style="color:var(--mut)">No certificates recorded yet.</td></tr>';
+  D.lots.forEach(L=>{ h+=`<tr><td>${acEsc(L.sp)}</td><td class="r">${acM(L.value)}</td><td class="r">${L.recv}</td><td class="r">${L.awarded}</td><td class="r ${L.left<0?'neg':''}"><b>${L.left}</b></td><td class="r">${acM(L.leftVal)}</td></tr>`; });
+  if(D.lots.length) h+=`<tr class="tot"><td colspan="2">Total</td><td class="r">${D.recv}</td><td class="r">${D.awarded}</td><td class="r">${D.left}</td><td class="r">${acM(D.leftVal)}</td></tr>`;
+  h+='</table>';
+  if(D.weekly.length){ h+='<div style="font-weight:700;margin:10px 0 4px;font-size:12px;">Awarded from the payout sheets</div><table class="ac">'+acTh([['Week'],['Hole'],['Winner'],['Sponsor'],['Value',1]]);
+    D.weekly.forEach(a=>{ h+=`<tr><td>${acEsc(a.week)}</td><td>${acEsc(String(a.hole||''))}</td><td>${acEsc(a.winner)}</td><td>${acEsc(a.sp)}</td><td class="r">${acM(a.value)}</td></tr>`; }); h+='</table>'; }
+  if(D.unmatched.length) h+=`<div class="ac-warn">⚠ ${D.unmatched.length} certificate award(s) in committed weeks do not match a recorded sponsor lot on this device (for example the ledger was not imported here). They are still subtracted from the asset total.</div>`;
+  if(D.lots.some(L=>L.left<0)) h+='<div class="ac-warn">⚠ More certificates were awarded than were recorded for one sponsor. Check the quantity received.</div>';
+  el.innerHTML=h;
+  const d=document.getElementById('ac-ce-date'); if(d&&!d.value) d.value=acIso(new Date());
+  acCertKind();
+}
 function acPrintSummary(){
   renderAccounting(); const S=window.acSnap, B=window.acSnapBS; if(!S||!B){ alert('Open the Accounting tab first.'); return; }
   const R=S.R, M=acM, sum=f=>R.reduce((t,r)=>t+f(r),0), E=acEsc;
@@ -5914,7 +6007,7 @@ function acPrintSummary(){
    '<div class="two"><div><h3>Assets: what the club has</h3>'+tbl(B.A.map(a=>[a.name,a.amt]).concat([['Total',B.tA]]))+'</div><div><h3>Liabilities: what the club owes</h3>'+tbl(B.L.map(a=>[a.name,a.amt]).concat([['Total',B.tL]]))+'</div></div>'+
    '<div class="two"><div><h3>Money in</h3>'+tbl([['Net / gross entries',sum(r=>r.inNet)],['Skins',sum(r=>r.inSk)],['POG',sum(r=>r.inPog)],['50/50 tickets',sum(r=>r.fiftySales)],['Other money in',sum(r=>r.other)+acCompute().looseIn],['Total money in',S.totIn]])+'<div style="margin-top:3px">50/50 club share: '+M(S.clubHalf)+'</div></div>'+
    '<div><h3>Winnings paid out</h3>'+tbl([['Cash (paid Sunday)',dest('cash')],['Cheque (paid Sunday)',dest('cheque')],['Bar credit',dest('bar')],['Pro Shop credit',dest('proshop')],['Total winnings',S.totOut]])+'</div></div>'+
-   '<h3>Sponsors and passes</h3>'+sp+
+   '<h3>Sponsors and passes</h3>'+sp+(function(){const c=acCertData(); return c.lots.length?'<h3>Sponsor certificates</h3><table><tr><th>Sponsor</th><th class="r">Value</th><th class="r">Received</th><th class="r">Awarded</th><th class="r">Left</th><th class="r">Value left</th></tr>'+c.lots.map(L=>'<tr><td>'+E(L.sp)+'</td><td class="r">'+M(L.value)+'</td><td class="r">'+L.recv+'</td><td class="r">'+L.awarded+'</td><td class="r">'+L.left+'</td><td class="r">'+M(L.leftVal)+'</td></tr>').join('')+'<tr class="tot"><td colspan="2">Total</td><td class="r">'+c.recv+'</td><td class="r">'+c.awarded+'</td><td class="r">'+c.left+'</td><td class="r">'+M(c.leftVal)+'</td></tr></table>':'';})()+
    '<h3>Weekly activity</h3><table><tr><th>Week</th><th>Date</th><th class="r">Players</th><th class="r">Money in</th><th class="r">Winnings</th></tr>'+wk+'</table>'+
    '<h3>Still to settle</h3>'+tbl([['Owed to the Bar',S.SB.bal],['Owed to the Pro Shop',S.SP.bal],['Skins / POG pots carried forward',S.potSk+S.potPg]]);
   document.body.classList.add('ac-ps'); document.getElementById('ac-sum-modal').style.display='block'; window.scrollTo(0,0);
