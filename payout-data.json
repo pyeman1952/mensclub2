@@ -2,7 +2,7 @@
   "weeks": [
     {
       "id": "2026_12_13",
-      "name": "Week 10 — Regular Golf",
+      "name": "Week 10 â Regular Golf",
       "date": "December 13, 2026",
       "notes": "",
       "cancelled": false,
@@ -483,14 +483,14 @@
         {
           "hole": 2,
           "winner": "Slater, Brian",
-          "prize": "LP, Sponsored by the Men's Club — credit in bar",
+          "prize": "LP, Sponsored by the Men's Club â credit in bar",
           "cash": 20,
           "pref": ""
         },
         {
           "hole": 3,
           "winner": "Barr, Bob",
-          "prize": "LP, Sponsored by the Men's Club — credit in bar",
+          "prize": "LP, Sponsored by the Men's Club â credit in bar",
           "cash": 20,
           "pref": ""
         },
@@ -504,7 +504,7 @@
         {
           "hole": 5,
           "winner": "Smith, Rick",
-          "prize": "LP, Sponsored by the Men's Club — credit in Pro Shop",
+          "prize": "LP, Sponsored by the Men's Club â credit in Pro Shop",
           "cash": 20,
           "pref": ""
         },
@@ -532,7 +532,7 @@
         {
           "hole": 10,
           "winner": "Koster, Greg",
-          "prize": "LP, Sponsored by the Men's Club — credit in Pro Shop",
+          "prize": "LP, Sponsored by the Men's Club â credit in Pro Shop",
           "cash": 20,
           "pref": ""
         },
@@ -1142,7 +1142,7 @@
     },
     {
       "id": "2026_12_06",
-      "name": "Week 9 — Regular Golf",
+      "name": "Week 9 â Regular Golf",
       "date": "December 6, 2026",
       "notes": "Cloudy with showers",
       "cancelled": false,
@@ -1643,14 +1643,14 @@
         {
           "hole": 2,
           "winner": "Rallison, Gord",
-          "prize": "LP, Sponsored by the Men's Club — credit in bar",
+          "prize": "LP, Sponsored by the Men's Club â credit in bar",
           "cash": 20,
           "pref": ""
         },
         {
           "hole": 3,
           "winner": "Schwarz, Mike",
-          "prize": "LP, Sponsored by the Men's Club — credit in bar",
+          "prize": "LP, Sponsored by the Men's Club â credit in bar",
           "cash": 20,
           "pref": ""
         },
@@ -1664,7 +1664,7 @@
         {
           "hole": 5,
           "winner": "Noble, Matt",
-          "prize": "LP, Sponsored by the Men's Club — credit in Pro Shop",
+          "prize": "LP, Sponsored by the Men's Club â credit in Pro Shop",
           "cash": 20,
           "pref": ""
         },
@@ -1692,7 +1692,7 @@
         {
           "hole": 10,
           "winner": "Carr-Hilton, Mitch",
-          "prize": "LP, Sponsored by the Men's Club — credit in Pro Shop",
+          "prize": "LP, Sponsored by the Men's Club â credit in Pro Shop",
           "cash": 20,
           "pref": ""
         },
@@ -2344,7 +2344,7 @@
     },
     {
       "id": "2026_11_29",
-      "name": "Week 8 — Regular golf",
+      "name": "Week 8 â Regular golf",
       "date": "November 29, 2026",
       "notes": "First day of 3 flights all net within each flight",
       "cancelled": false,
@@ -2855,14 +2855,14 @@
         {
           "hole": 2,
           "winner": "Slater, Brian",
-          "prize": "LP, Sponsored by the Men's Club — credit in bar",
+          "prize": "LP, Sponsored by the Men's Club â credit in bar",
           "cash": 20,
           "pref": ""
         },
         {
           "hole": 3,
           "winner": "Haigh, Iain",
-          "prize": "LP, Sponsored by the Men's Club — credit in bar",
+          "prize": "LP, Sponsored by the Men's Club â credit in bar",
           "cash": 20,
           "pref": ""
         },
@@ -2876,7 +2876,7 @@
         {
           "hole": 5,
           "winner": "Rautenberg, Gerry",
-          "prize": "LP, Sponsored by the Men's Club — credit in Pro Shop",
+          "prize": "LP, Sponsored by the Men's Club â credit in Pro Shop",
           "cash": 20,
           "pref": ""
         },
@@ -2904,7 +2904,7 @@
         {
           "hole": 10,
           "winner": "Rallison, Joan",
-          "prize": "LP, Sponsored by the Men's Club — credit in Pro Shop",
+          "prize": "LP, Sponsored by the Men's Club â credit in Pro Shop",
           "cash": 20,
           "pref": ""
         },
@@ -3516,7 +3516,7 @@
     },
     {
       "id": "2026_11_22",
-      "name": "Week 7 — regular golf",
+      "name": "Week 7 â regular golf",
       "date": "November 22, 2026",
       "notes": "",
       "cancelled": false,
