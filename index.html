@@ -515,14 +515,13 @@ table.pt tr:last-child td{border-bottom:1px solid var(--bdr);}
     <div class="cb">
       <div class="lbc">
         <input class="lbs" type="text" id="lb-search" placeholder="Search player…">
-        <select class="lbf" id="lb-filter"><option value="">All payout types</option><option>Bar</option><option>Pro Shop</option><option>Cash</option></select>
-        <button class="btn btn-o" id="btn-refresh-lb">↻ Refresh</button>
+                <button class="btn btn-o" id="btn-refresh-lb">↻ Refresh</button>
         <button class="btn btn-o" id="btn-export-season" style="border-color:#0D47A1;color:#0D47A1;">⬇ Export CSV</button>
         <button class="btn btn-d" id="btn-reset-season">Reset Season</button>
       </div>
       <table class="lb-table">
-        <thead><tr><th>Rank</th><th>Player</th><th class="r">Gross</th><th class="r">Net</th><th class="r">Skins</th><th class="r">POG</th><th class="r">Draw</th><th class="r">Total</th><th>Payout</th><th>Won</th></tr></thead>
-        <tbody id="lb-tbody"><tr><td colspan="10" style="color:var(--mut);padding:12px;">No data yet.</td></tr></tbody>
+        <thead><tr><th>Rank</th><th>Player</th><th class="r">Gross</th><th class="r">Net</th><th class="r">Skins</th><th class="r">POG</th><th class="r">Draw</th><th class="r">Total</th><th>Won</th></tr></thead>
+        <tbody id="lb-tbody"><tr><td colspan="9" style="color:var(--mut);padding:12px;">No data yet.</td></tr></tbody>
       </table>
     </div>
   </div>
@@ -1936,7 +1935,7 @@ function filterLeaderboard(q='',pref=''){
   q=q.toLowerCase();
   const f=_lbAll.filter(r=>(!q||(r.name||'').toLowerCase().includes(q))&&(!pref||r.pref===pref));
   const tbody=document.getElementById('lb-tbody');
-  if(!f.length){tbody.innerHTML=`<tr><td colspan="10" style="color:var(--mut);padding:12px;">No results.</td></tr>`;return;}
+  if(!f.length){tbody.innerHTML=`<tr><td colspan="9" style="color:var(--mut);padding:12px;">No results.</td></tr>`;return;}
   tbody.innerHTML=f.map((r,i)=>{
     const rk=i+1; const rc=rk===1?'lb1':rk===2?'lb2':rk===3?'lb3':'lbn';
     const pc=r.pref==='Bar'?'pref-bar':r.pref==='Pro Shop'?'pref-pro':'pref-cash';
@@ -1944,7 +1943,7 @@ function filterLeaderboard(q='',pref=''){
       <td class="r money">$${(r.gross||0).toFixed(2)}</td><td class="r money">$${(r.net||0).toFixed(2)}</td>
       <td class="r money">$${(r.skins||0).toFixed(2)}</td><td class="r money">$${(r.pog||0).toFixed(2)}</td>
       <td class="r money">$${(r.draw||0).toFixed(2)}</td><td class="r"><strong class="money">$${(r.total||0).toFixed(2)}</strong></td>
-      <td><span class="pref-bar ${pc}">${r.pref||'—'}</span></td><td style="color:var(--mut);font-size:12px;text-align:center;">${r.weeks||0}</td></tr>`;
+      <td style="color:var(--mut);font-size:12px;text-align:center;">${r.weeks||0}</td></tr>`;
   }).join('');
 }
 
@@ -5688,7 +5687,7 @@ function renderAccounting(){
     else if(e.type==='upc'){ ty='Upcoming (not counted)'; de=e.note||''; }
     else if(e.type==='aent'){ const A=acct.accounts.find(a=>a.id===e.acct); ty='Account entry'; de=[(A?A.name:'(deleted account)'),e.memo].filter(Boolean).join(' · '); }
     else { ty='Paid player'; de=[e.player,e.method,e.ref?'#'+e.ref:'',e.note].filter(Boolean).join(' · '); }
-    h+=`<tr><td>${acShort(acDay(e.date))} ${acDay(e.date).getFullYear()}</td><td>${ty}</td><td>${acEsc(de)}</td><td class="r">${acM(e.amount)}</td><td>${(e.type==='exp'||e.type==='upc')?'':`<button class="ac-x" title="Edit" onclick="acEdit('${e.id}')">✎</button>`}<button class="ac-x" title="Delete" onclick="acDel('${e.id}')">✕</button></td></tr>`; });
+    h+=`<tr><td>${acShort(acDay(e.date))} ${acDay(e.date).getFullYear()}</td><td>${ty}</td><td>${acEsc(de)}</td><td class="r">${acM(e.amount)}</td><td>${(e.type==='upc')?'':`<button class="ac-x" title="Edit" onclick="acEdit('${e.id}')">✎</button>`}<button class="ac-x" title="Delete" onclick="acDel('${e.id}')">✕</button></td></tr>`; });
   document.getElementById('ac-log').innerHTML=h+'</table>';
 
   // Summary + warnings
@@ -6109,7 +6108,10 @@ function acRenderExpenses(){
   if(!cats.length) h+='<tr><td colspan="2" style="color:var(--mut)">No expenses recorded yet.</td></tr>';
   cats.forEach(c=>{ h+=`<tr><td>${acEsc(c[0])}</td><td class="r">${acM(c[1])}</td></tr>`; });
   if(cats.length) h+=`<tr class="tot"><td>Total expenses</td><td class="r">${acM(tot)}</td></tr>`;
-  document.getElementById('ac-ex-sum').innerHTML=h+'</table>';
+  h+='</table>';
+  const X=acct.entries.filter(e=>e.type==='exp'&&!e.fund).sort((a,b)=>acDay(b.date)-acDay(a.date)||b.id.localeCompare(a.id));
+  if(X.length) h+='<div style="font-weight:700;margin:10px 0 4px;font-size:12px;">Expenses recorded</div><table class="ac">'+X.map(e=>`<tr><td>${acShort(acDay(e.date))} ${acDay(e.date).getFullYear()}</td><td>${acEsc(e.note||'')}</td><td>${acEsc(e.cat||'Other')}</td><td class="r">${acM(e.amount)}</td><td><button class="ac-x" title="Edit" onclick="acEdit('${e.id}')">✎</button><button class="ac-x" title="Delete" onclick="acDel('${e.id}')">✕</button></td></tr>`).join('')+'</table>';
+  document.getElementById('ac-ex-sum').innerHTML=h;
   const U=acct.entries.filter(e=>e.type==='upc').sort((a,b)=>acDay(a.date)-acDay(b.date));
   document.getElementById('ac-up-list').innerHTML=U.length?'<table class="ac">'+U.map(e=>`<tr><td>${acShort(acDay(e.date))} ${acDay(e.date).getFullYear()}</td><td>${acEsc(e.note)}</td><td class="r">about ${acM(e.amount)}</td><td><button class="ac-x" title="Remove" onclick="acDel('${e.id}')">✕</button></td></tr>`).join('')+'</table>':'';
 }
@@ -6252,6 +6254,7 @@ function acEdit(id){
   else if(e.type==='payout'){ h+=inp('Player','player',e.player,'text','style="width:170px;"')+`<label>Method${acSel('method',M.slice(0,2),e.method)}</label>`+inp('Cheque #','ref',e.ref,'text','style="width:90px;"')+inp('Note','note',e.note,'text','style="width:160px;"'); }
   else if(e.type==='in'){ h+=`<label>Week${acSel('week',[['','— none —']].concat(R.map(r=>[r.id,r.label+' · '+acShort(r.date)])),e.weekId||'')}</label>`+inp('Note','note',e.note,'text','style="width:200px;"'); }
   else if(e.type==='credit'){ h+=`<label>Party${acSel('party',[['bar','Bar'],['proshop','Pro Shop']],e.party)}</label>`+inp('Note','note',e.note,'text','style="width:220px;"'); }
+  else if(e.type==='exp'){ h+=inp('What for','note',e.note,'text','style="width:200px;"')+inp('Category','cat',e.cat,'text','list="ac-ex-cats" style="width:130px;"')+`<label>Paid from${acSel('from',[['','Cash from weekly play']].concat(acct.accounts.filter(a=>a.type==='asset'&&!a.sys).map(a=>[a.id,a.name])),e.acct||'')}</label>`; }
   else { h+=inp('Note','memo',e.memo,'text','style="width:240px;"'); }
   acEditShow(h);
 }
@@ -6272,6 +6275,13 @@ function acEditSave(){
   else if(e.type==='payout'){ const raw=acVal('ac-ed-player').trim(); if(!raw){ alert('Enter the player name.'); return; } e.player=(typeof mwKey==='function'?mwKey(raw):raw); e.method=acVal('ac-ed-method'); e.ref=acVal('ac-ed-ref').trim(); e.note=acVal('ac-ed-note').trim(); }
   else if(e.type==='in'){ e.weekId=acVal('ac-ed-week')||null; e.note=acVal('ac-ed-note').trim(); }
   else if(e.type==='credit'){ e.party=acVal('ac-ed-party'); e.note=acVal('ac-ed-note').trim(); }
+  else if(e.type==='exp'){
+    const note=acVal('ac-ed-note').trim(); if(!note){ alert('Enter what it was for.'); return; }
+    e.note=note; e.cat=acVal('ac-ed-cat').trim()||'Other'; const from=acVal('ac-ed-from'); e.acct=from;
+    const link=acct.entries.find(x=>x.grp===e.grp&&x.type==='aent'&&x.ex&&!x.cat);
+    if(from){ if(link){ link.acct=from; link.memo=e.fund?('Ace insurance payout: '+note):('Expense: '+note+' ('+e.cat+')'); } else acct.entries.push({id:acId(),type:'aent',acct:from,date,amount:-A,memo:e.fund?('Ace insurance payout: '+note):('Expense: '+note+' ('+e.cat+')'),ex:1,grp:e.grp}); }
+    else if(link){ acct.entries=acct.entries.filter(x=>x.id!==link.id); }
+  }
   else { e.memo=acVal('ac-ed-memo').trim(); }
   acSave(); acEditCancel(); renderAccounting();
 }
