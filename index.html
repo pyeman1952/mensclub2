@@ -724,8 +724,7 @@ table.pt tr:last-child td{border-bottom:1px solid var(--bdr);}
   <div class="ac-form">
     <label>Date<input type="date" id="ac-ex-date"></label>
     <label>What for<input type="text" id="ac-ex-note" placeholder="e.g. Software installment" style="width:190px;"></label>
-    <label>Category<input type="text" id="ac-ex-cat" list="ac-ex-cats" placeholder="Software" style="width:120px;"></label>
-    <datalist id="ac-ex-cats"><option value="Software"><option value="Trophies"><option value="Signs"><option value="Office supplies"><option value="Petty"><option value="Other"></datalist>
+    <label>Category<select id="ac-ex-cat" onchange="acCatChange(this)" style="min-width:130px;"></select></label>
     <label>Amount ($)<input type="number" id="ac-ex-amt" step="0.01" min="0" style="width:90px;"></label>
     <label>Paid from<select id="ac-ex-from"></select></label>
     <button class="ac-btn" onclick="acAddExpense()">Record expense</button>
@@ -6085,9 +6084,26 @@ function acRenderCerts(){
   const d=document.getElementById('ac-ce-date'); if(d&&!d.value) d.value=acIso(new Date());
   acCertKind();
 }
+function acCats(){
+  const base=['Software','Trophies','Signs','Office supplies','Petty'];
+  let extra=[]; try{ extra=JSON.parse(localStorage.getItem('ac_cats')||'[]'); }catch(e){}
+  const used=acct.entries.filter(e=>e.type==='exp'&&!e.fund).map(e=>e.cat).filter(Boolean);
+  const seen={}, out=[]; base.concat(extra,used).forEach(c=>{ const k=c.toLowerCase(); if(c==='Other'||seen[k]) return; seen[k]=1; out.push(c); });
+  return out.concat(['Other']);
+}
+function acCatOpts(sel){ const L=acCats(); if(sel&&!L.some(c=>c.toLowerCase()===String(sel).toLowerCase())) L.splice(L.length-1,0,sel); return L.map(c=>`<option value="${acEsc(c)}"${String(c).toLowerCase()===String(sel||'').toLowerCase()?' selected':''}>${acEsc(c)}</option>`).join('')+'<option value="__new__">➕ Add new category…</option>'; }
+function acCatChange(el){
+  if(el.value!=='__new__') return;
+  const n=(prompt('Name of the new category:')||'').trim();
+  if(!n){ el.innerHTML=acCatOpts(''); el.selectedIndex=0; return; }
+  let extra=[]; try{ extra=JSON.parse(localStorage.getItem('ac_cats')||'[]'); }catch(e){}
+  if(!extra.some(c=>c.toLowerCase()===n.toLowerCase())) extra.push(n);
+  try{ localStorage.setItem('ac_cats',JSON.stringify(extra)); }catch(e){}
+  el.innerHTML=acCatOpts(n); el.value=acCats().find(c=>c.toLowerCase()===n.toLowerCase())||n;
+}
 function acAddExpense(){
   const a=acAmt('ac-ex-amt'); if(a==null) return;
-  const note=acVal('ac-ex-note').trim(), cat=(acVal('ac-ex-cat').trim()||'Other'), date=acVal('ac-ex-date')||acIso(new Date()), from=acVal('ac-ex-from'), grp=acId();
+  const note=acVal('ac-ex-note').trim(), cat=((acVal('ac-ex-cat')==='__new__'?'':acVal('ac-ex-cat')).trim()||'Other'), date=acVal('ac-ex-date')||acIso(new Date()), from=acVal('ac-ex-from'), grp=acId();
   if(!note){ alert('Enter what the expense was for.'); return; }
   acct.entries.push({id:acId(),type:'exp',date,amount:a,cat,note,acct:from||'',grp});
   if(from) acct.entries.push({id:acId(),type:'aent',acct:from,date,amount:-a,memo:'Expense: '+note+' ('+cat+')',ex:1,grp});
@@ -6103,6 +6119,7 @@ function acRenderExpenses(){
   const from=document.getElementById('ac-ex-from'); if(!from) return; const v=from.value;
   from.innerHTML='<option value="">Cash from weekly play</option>'+acct.accounts.filter(a=>a.type==='asset'&&!a.sys).map(a=>`<option value="${acEsc(a.id)}">${acEsc(a.name)}</option>`).join(''); if(v) from.value=v;
   ['ac-ex-date','ac-up-date'].forEach(id=>{ const d=document.getElementById(id); if(d&&!d.value) d.value=acIso(new Date()); });
+  const cs=document.getElementById('ac-ex-cat'); if(cs){ const v=cs.value; if(!cs.dataset.n||v){ cs.innerHTML=acCatOpts(v&&v!=='__new__'?v:''); } }
   const cats=acExpByCat(), tot=cats.reduce((t,c)=>t+c[1],0);
   let h='<table class="ac">'+acTh([['Category'],['Spent',1]]);
   if(!cats.length) h+='<tr><td colspan="2" style="color:var(--mut)">No expenses recorded yet.</td></tr>';
@@ -6254,7 +6271,7 @@ function acEdit(id){
   else if(e.type==='payout'){ h+=inp('Player','player',e.player,'text','style="width:170px;"')+`<label>Method${acSel('method',M.slice(0,2),e.method)}</label>`+inp('Cheque #','ref',e.ref,'text','style="width:90px;"')+inp('Note','note',e.note,'text','style="width:160px;"'); }
   else if(e.type==='in'){ h+=`<label>Week${acSel('week',[['','— none —']].concat(R.map(r=>[r.id,r.label+' · '+acShort(r.date)])),e.weekId||'')}</label>`+inp('Note','note',e.note,'text','style="width:200px;"'); }
   else if(e.type==='credit'){ h+=`<label>Party${acSel('party',[['bar','Bar'],['proshop','Pro Shop']],e.party)}</label>`+inp('Note','note',e.note,'text','style="width:220px;"'); }
-  else if(e.type==='exp'){ h+=inp('What for','note',e.note,'text','style="width:200px;"')+inp('Category','cat',e.cat,'text','list="ac-ex-cats" style="width:130px;"')+`<label>Paid from${acSel('from',[['','Cash from weekly play']].concat(acct.accounts.filter(a=>a.type==='asset'&&!a.sys).map(a=>[a.id,a.name])),e.acct||'')}</label>`; }
+  else if(e.type==='exp'){ h+=inp('What for','note',e.note,'text','style="width:200px;"')+`<label>Category<select id="ac-ed-cat" onchange="acCatChange(this)">${acCatOpts(e.cat||'Other')}</select></label>`+`<label>Paid from${acSel('from',[['','Cash from weekly play']].concat(acct.accounts.filter(a=>a.type==='asset'&&!a.sys).map(a=>[a.id,a.name])),e.acct||'')}</label>`; }
   else { h+=inp('Note','memo',e.memo,'text','style="width:240px;"'); }
   acEditShow(h);
 }
