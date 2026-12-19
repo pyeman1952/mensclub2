@@ -27,6 +27,11 @@ html,body{height:100%;width:100%;font-family:system-ui,-apple-system,sans-serif;
 .hdr{grid-column:1/-1;background:var(--gd);color:#fff;display:flex;align-items:flex-end;padding:var(--st) 16px 10px calc(16px + var(--sl));gap:10px;}
 .hdr h1{font-family:Georgia,serif;font-size:17px;font-weight:normal;letter-spacing:.03em;}
 .hdr .sub{font-size:11px;color:rgba(255,255,255,.5);}
+.lgsw{margin-left:auto;display:flex;gap:4px;}
+.lgsw button{padding:5px 12px;font-size:12px;font-weight:600;border-radius:14px;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;cursor:pointer;}
+.lgsw button.on{background:#fff;color:var(--gd);}
+.lg-wed .hdr{background:#1f3a5f;}
+.lgtag{font-size:9px;background:#1f3a5f;color:#fff;border-radius:3px;padding:0 4px;vertical-align:middle;}
 .hdr .pill{margin-left:auto;display:flex;align-items:center;gap:5px;font-size:11px;color:rgba(255,255,255,.55);padding-right:var(--sr);}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--mut);display:inline-block;flex-shrink:0;}
 .dot.live{background:#52B788;}
@@ -256,6 +261,7 @@ table.pt tr:last-child td{border-bottom:1px solid var(--bdr);}
     <h1>Men's Club · Payout Sheet</h1>
     <span class="sub">Weekly Prize Administration</span>
   </div>
+  <div class="lgsw" id="lg-switch"><button data-lg="sun" onclick="switchLeague('sun')">Sunday</button><button data-lg="wed" onclick="switchLeague('wed')">Wednesday Night</button></div>
   <div class="pill"><span class="dot" id="db-dot"></span><span id="db-msg">Ready</span></div>
 </div>
 
@@ -310,6 +316,19 @@ table.pt tr:last-child td{border-bottom:1px solid var(--bdr);}
     <span>Gross/Net: <strong>$10/player (all players)</strong></span>
     <span>Skins: <strong>$5/player ÷ 13 holes</strong></span>
     <span>POG: <strong>$1/player/hole · holes 3,4,10,15,17</strong></span>
+  </div>
+
+  <div class="card" id="wed-cfg-card" style="display:none;margin-bottom:12px;">
+    <h2>Wednesday Night amounts <em>dollars per player, edit any time</em></h2>
+    <div class="cb">
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-items:end;">
+        <div><label class="flbl" style="display:block;margin-bottom:3px;">Sweep (score prizes)</label><input type="number" id="wc-sweep" min="0" step="0.01"></div>
+        <div><label class="flbl" style="display:block;margin-bottom:3px;">Skins (shared over 7 holes)</label><input type="number" id="wc-sk" min="0" step="0.01"></div>
+        <div><label class="flbl" style="display:block;margin-bottom:3px;">POG (shared over 2 holes)</label><input type="number" id="wc-pg" min="0" step="0.01"></div>
+        <div><button type="button" onclick="saveWedCfg()" style="padding:8px 16px;font-size:12px;font-weight:700;background:var(--gm);color:#fff;border:none;border-radius:var(--rad);cursor:pointer;">Save amounts</button></div>
+      </div>
+      <div id="wc-note" style="font-size:11px;color:var(--mut);margin-top:8px;"></div>
+    </div>
   </div>
 
   <!-- Running pot totals bar -->
@@ -520,9 +539,10 @@ table.pt tr:last-child td{border-bottom:1px solid var(--bdr);}
         <button class="btn btn-d" id="btn-reset-season">Reset Season</button>
       </div>
       <table class="lb-table">
-        <thead><tr><th>Rank</th><th>Player</th><th class="r">Gross</th><th class="r">Net</th><th class="r">Skins</th><th class="r">POG</th><th class="r">Draw</th><th class="r">Total</th><th>Won</th></tr></thead>
-        <tbody id="lb-tbody"><tr><td colspan="9" style="color:var(--mut);padding:12px;">No data yet.</td></tr></tbody>
+        <thead><tr><th>Rank</th><th>Player</th><th class="r">Gross</th><th class="r">Net</th><th class="r">Skins</th><th class="r">POG</th><th class="r">Draw</th><th class="r">Total</th><th class="r">Played</th><th>Won</th></tr></thead>
+        <tbody id="lb-tbody"><tr><td colspan="10" style="color:var(--mut);padding:12px;">No data yet.</td></tr></tbody>
       </table>
+      <div id="lb-note" style="font-size:11px;color:var(--mut);margin-top:6px;"></div>
     </div>
   </div>
 </div>
@@ -1071,16 +1091,26 @@ table.pt tr:last-child td{border-bottom:1px solid var(--bdr);}
 
 <script>
 // ── Constants ─────────────────────────────────────────────────────────────────
-const SKINS_HOLES = [1,2,5,6,7,8,9,11,12,13,14,16,18];
-const POG_HOLES   = [3,4,10,15,17];
+const LEAGUE=(function(){ try{ return localStorage.getItem('club_league')==='wed'?'wed':'sun'; }catch(e){ return 'sun'; } })();
+const LG_DEFAULTS={
+  sun:{id:'sun',name:'Sunday',short:'Sun',pfx:'',nh:18,skHoles:[1,2,5,6,7,8,9,11,12,13,14,16,18],pgHoles:[3,4,10,15,17],sweep:10,skPer:5,pgPer:5},
+  wed:{id:'wed',name:'Wednesday Night',short:'Wed',pfx:'wed_',nh:9,skHoles:[1,2,5,6,7,8,9],pgHoles:[3,4],sweep:10,skPer:3,pgPer:2}
+};
+const LG=Object.assign({},LG_DEFAULTS[LEAGUE]);
+(function(){ if(LEAGUE!=='wed') return; try{ const o=JSON.parse(localStorage.getItem('wed_cfg')||'null'); if(o) ['sweep','skPer','pgPer'].forEach(k=>{ const v=parseFloat(o[k]); if(isFinite(v)&&v>=0) LG[k]=v; }); }catch(e){} })();
+LG.nSk=LG.skHoles.length; LG.nPg=LG.pgHoles.length;
+const SKINS_HOLES = LG.skHoles;
+const POG_HOLES   = LG.pgHoles;
+// Wednesday data sits under its own key in payout-data.json; Sunday data stays at the top level
+const lgd=d=>(LEAGUE==='wed'?((d&&d.wed)||{}):(d||{}));
 const PREF_OPTS   = ['Bar','Pro Shop','Cash'];
 const FLIGHTS     = ['A','B','C','D'];
 
 // ── localStorage helpers ──────────────────────────────────────────────────────
 const LS = {
-  get:(k,d={})=>{ try{ const v=localStorage.getItem(k); return v!=null?JSON.parse(v):d; }catch(e){return d;} },
+  get:(k,d={})=>{ try{ const v=localStorage.getItem(LG.pfx+k); return v!=null?JSON.parse(v):d; }catch(e){return d;} },
   set:(k,v)=>{ if(typeof demoMode!=='undefined'&&demoMode) return; // no writes in demo mode
-               try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+               try{ localStorage.setItem(LG.pfx+k,JSON.stringify(v)); }catch(e){} }
 };
 
 // ── State ─────────────────────────────────────────────────────────────────────
@@ -1090,7 +1120,8 @@ let skinsPots={}, pogPots={}, seasonData={}, weeksLog=[];
 function validateSunday(input){
   if(!input.value) return;
   const d=new Date(input.value+'T12:00:00');
-  if(d.getDay()!==0){ alert('Games are played on Sundays. Please select a Sunday.'); input.value=''; }
+  const wantDay=(LEAGUE==='wed'?3:0);
+  if(d.getDay()!==wantDay){ alert(LEAGUE==='wed'?'Wednesday Night games are played on Wednesdays. Please select a Wednesday.':'Games are played on Sundays. Please select a Sunday.'); input.value=''; }
 }
 // Format YYYY-MM-DD → "November 8, 2026" for display/storage
 function formatDateDisplay(iso){
@@ -1196,22 +1227,27 @@ function savePOGHole(h){ LS.set(`pg_${h}`,pogPots[h]); }
 function saveSeason(){ LS.set('season',seasonData); }
 function saveWeek(w){
   const idx=weeksLog.findIndex(x=>x.id===w.id);
+  try{
+    const cap=window._playedCap;
+    if(cap&&cap.names&&cap.names.length&&Number(w.players)===cap.names.length&&!w.played){ w.played=cap.names.slice(); window._playedCap=null; }
+    if(!w.played&&idx>=0&&weeksLog[idx].played) w.played=weeksLog[idx].played;
+  }catch(e){}
   if(idx>=0) weeksLog[idx]=w; else weeksLog.push(w);
   LS.set('weeks',weeksLog);
 }
 
 // ── Pool calc ─────────────────────────────────────────────────────────────────
-const skPerHole=()=>Math.floor((parseFloat(document.getElementById('t-skins').value)||0)*5/13);
-const pgPerHole=()=>parseFloat(document.getElementById('t-pog').value)||0;
+const skPerHole=()=>{ const n=(parseFloat(document.getElementById('t-skins').value)||0); return LEAGUE==='wed'?Math.floor(n*LG.skPer/LG.nSk*100)/100:Math.floor(n*5/13); };
+const pgPerHole=()=>(parseFloat(document.getElementById('t-pog').value)||0)*LG.pgPer/LG.nPg;
 
 function recalcPools(){
   const total=parseFloat(document.getElementById('t-total').value)||0;
   const sk=parseFloat(document.getElementById('t-skins').value)||0;
   const pg=parseFloat(document.getElementById('t-pog').value)||0;
   document.getElementById('pool-summary').innerHTML=
-    `Gross/Net pool: <strong>$${(total*10).toFixed(0)}</strong> &nbsp;·&nbsp; `+
-    `Skins pool: <strong>$${(sk*5).toFixed(0)}</strong> ($${(sk>0?Math.floor((sk*5/13)*100)/100:0).toFixed(2)}/hole) &nbsp;·&nbsp; `+
-    `POG pool: <strong>$${(pg*5).toFixed(0)}</strong> ($${pg}/hole)`;
+    `${LEAGUE==='wed'?'Sweep':'Gross/Net'} pool: <strong>$${(total*LG.sweep).toFixed(0)}</strong> &nbsp;·&nbsp; `+
+    `Skins pool: <strong>$${(sk*LG.skPer).toFixed(0)}</strong> ($${(sk>0?Math.floor((sk*LG.skPer/LG.nSk)*100)/100:0).toFixed(2)}/hole) &nbsp;·&nbsp; `+
+    `POG pool: <strong>$${(pg*LG.pgPer).toFixed(0)}</strong> ($${(pg*LG.pgPer/LG.nPg).toFixed(2).replace(/\.00$/,'')}/hole)`;
   updatePotBar();
   refreshSkinsPotDisplayAll();
   refreshPOGPotDisplayAll();
@@ -1223,7 +1259,7 @@ function updatePotBar(){
   const total=parseFloat(document.getElementById('t-total').value)||0;
   document.getElementById('psb-skins').textContent='$'+skTotal.toFixed(2);
   document.getElementById('psb-pog').textContent='$'+pgTotal.toFixed(2);
-  document.getElementById('psb-pool').textContent='$'+(total*10).toFixed(0);
+  document.getElementById('psb-pool').textContent='$'+(total*LG.sweep).toFixed(0);
 }
 
 // ── Flight label refresh ──────────────────────────────────────────────────────
@@ -1705,7 +1741,7 @@ function buildSkill(){
   const tbody=document.getElementById('skill-tbody');
   tbody.innerHTML='';
   for(let k in skillExtraRows) delete skillExtraRows[k];
-  for(let h=1;h<=18;h++) addSkillRow(h,true);
+  for(let h=1;h<=LG.nh;h++) addSkillRow(h,true);
 }
 
 // ── Add gross row — obsolete (15 flat rows are fixed) ─────────────────────────
@@ -1924,7 +1960,20 @@ function renderFlightReport(){
 
 // ── Season leaderboard ────────────────────────────────────────────────────────
 let _lbAll=[];
+const PLAYED_BACKFILL = {"Oct_11-_2026": ["Alberti, Silvio", "Allan, Keith", "Baker, Ted", "Barr, Bob", "Barr, Mike", "Bennett, Randy", "Bohmer, Gordon", "Carr-Hilton, Mitch", "Cox, Jason", "Dawson, Rick", "Dewitt, Steve", "Dietrich, Steve", "Erickson, Murray", "Follis, Craig", "French, Tim", "Friesen, Crystal", "Gray, Rod", "Green, Jim", "Hunt, Larry", "Johns, Mandy", "Johnson, Bobby", "Koster, Gerry", "Koster, Greg", "LUND, BRENDA", "Lund, Gordon", "Lund, Paul", "Lychak, Dennis", "Matheson, Mike", "Mattoon, Wade", "McLean, Ian", "Murray, Scott", "Nickerson, Corey", "Noble, Matt", "Parsons, Scott", "Phelan, Bryan", "Rallison, Gord", "Rallison, Joan", "Riordan, Kevin", "Rushton, Doug", "Schwarz, Mike", "Sheldon, Rick", "Skinner, Trent", "Slater, Brian", "Stewart, Ham", "Stewart, Yvonne", "Tarbuck, Bob", "VanVelzen, Paul", "Webber, Carl", "Yarrow, Ben"], "October_18-_2026": ["Alberti, Silvio", "Allan, Keith", "Appleyard, Laurie", "Arduini, Randy", "Baker, Ted", "Barr, Bob", "Bennett, Randy", "Bool, Ken", "Carr-Hilton, Mitch", "Cox, Jason", "Dawson, Rick", "De Goede, Thyssen", "Dewitt, Steve", "Erickson, Murray", "Fauteux, Dave", "Francis, Colin", "Friesen, Crystal", "Gray, Rod", "Green, Bruce", "Green, Jim", "Guinan, Roger", "Haaf, Dan", "Haigh, Iain", "Houg, Gary", "Johns, Mandy", "Johnson, Bobby", "Koster, Greg", "LUND, BRENDA", "Lund, Paul", "MacGregor, Gary", "Matheson, Mike", "Mattoon, Wade", "McConnachie, Kevin", "McLean, Ian", "Mullock, Kelly", "Noble, Matt", "Parsons, Scott", "Pye, Dave", "Rallison, Gord", "Rallison, Jordan", "Rautenberg, Gerry", "Riordan, Kevin", "Rushton, Doug", "Schwarz, Mike", "Sheldon, Rick", "Skinner, Trent", "Slater, Brian", "Smith, Darrell", "Smith, Rick", "Tarbuck, Bob", "Titchener, Peter", "VanVelzen, Paul", "Webber, Carl", "Yarrow, Ben"], "October_25-_2026": ["Alberti, Silvio", "Cox, Jason", "De Goede, Thyssen", "Fauteux, Dave", "Follis, Craig", "Haaf, Dan", "Haigh, Gavin", "Haigh, Iain", "Lychak, Dennis", "Noble, Matt", "Pye, Dave", "Rushton, Doug", "Schwarz, Mike", "Smith, Darrell", "Smith, Rick", "Stewart, Ham", "Stewart, Yvonne", "VanVelzen, Paul"], "November_1-_2026": ["Alberti, Silvio", "Allan, Keith", "Appleyard, Laurie", "Baker, Ted", "Bennett, Randy", "Carr-Hilton, Mitch", "Cox, Jason", "Dagneau, Randelle", "Dawson, Rick", "De Goede, Thyssen", "Dewitt, Steve", "Fauteux, Dave", "Ferguson, Larry", "Follis, Craig", "Friesen, Crystal", "Gray, Rod", "Green, Jim", "Haigh, Iain", "Houg, Gary", "Hunt, Larry", "Johns, Mandy", "Koster, Gerry", "Koster, Greg", "Lychak, Dennis", "MacGregor, Gary", "Matheson, Mike", "Mattoon, Wade", "McLean, Ian", "Mullock, Kelly", "Murray, Scott", "Nickerson, Corey", "Rallison, Gord", "Rallison, Joan", "Rautenberg, Gerry", "Riordan, Kevin", "Rushton, Doug", "Schwarz, Mike", "Sheldon, Rick", "Skinner, Trent", "Smith, Darrell", "Smith, Rick", "Stewart, Ham", "Stewart, Yvonne", "Tarbuck, Bob", "Titchener, Peter", "VanVelzen, Paul", "Webber, Carl", "Yarrow, Ben"], "November_8-_2026": ["Alberti, Silvio", "Carr-Hilton, Mitch", "Cox, Jason", "Dagneau, Randelle", "Dawson, Rick", "De Goede, Thyssen", "Ferguson, Larry", "Follis, Craig", "Green, Jim", "Haaf, Dan", "Haigh, Iain", "Houg, Gary", "Hunt, Larry", "Johns, Mandy", "Koster, Gerry", "Koster, Greg", "Lychak, Dennis", "Matheson, Mike", "McLean, Ian", "Murray, Scott", "Nickerson, Corey", "Phelan, Bryan", "Pye, Dave", "Rallison, Gord", "Rallison, Joan", "Rallison, Jordan", "Riordan, Kevin", "Rushton, Doug", "Schwarz, Mike", "Smith, Darrell", "Stewart, Ham", "Stewart, Yvonne", "Tarbuck, Bob", "VanVelzen, Paul", "Webber, Carl"], "2026_11_15": ["Alberti, Silvio", "Carr-Hilton, Mitch", "Cox, Jason", "Dewitt, Steve", "Erickson, Murray", "Ferguson, Larry", "Follis, Craig", "Friesen, Crystal", "Guinan, Roger", "Haaf, Dan", "Hunt, Larry", "Johns, Mandy", "Koster, Gerry", "Lychak, Dennis", "Matheson, Mike", "Nickerson, Corey", "Phelan, Bryan", "Pye, Dave", "Riordan, Kevin", "Rushton, Doug", "Skinner, Trent", "Smith, Darrell", "Stewart, Ham", "Stewart, Yvonne", "Tarbuck, Bob", "VanVelzen, Paul", "Webber, Carl", "Yarrow, Ben"], "2026_11_22": ["Alberti, Silvio", "Allan, Keith", "Barr, Bob", "Carr-Hilton, Mitch", "Cox, Jason", "Dawson, Rick", "De Goede, Thyssen", "Dewitt, Steve", "Erickson, Murray", "Fauteux, Dave", "Ferguson, Larry", "Follis, Craig", "Friesen, Crystal", "Gray, Rod", "Green, Jim", "Guinan, Roger", "Haaf, Dan", "Haigh, Iain", "Hunt, Larry", "Johnson, Bobby", "Koster, Gerry", "Koster, Greg", "Kussauer, Ralph", "Lund, Gordon", "Lychak, Dennis", "Matheson, Mike", "Murray, Scott", "Phelan, Bryan", "Pye, Dave", "Rallison, Gord", "Rallison, Joan", "Riordan, Kevin", "Rushton, Doug", "Schwarz, Mike", "Slater, Brian", "Smith, Darrell", "Smith, Rick", "Stewart, Ham", "Stewart, Yvonne", "Tarbuck, Bob", "VanVelzen, Paul", "Yarrow, Ben"], "2026_11_29": ["Alberti, Silvio", "Allan, Keith", "Appleyard, Laurie", "Arduini, Randy", "Banks, Shane", "Barr, Bob", "Carr-Hilton, Mitch", "Corkery, Tim", "Cox, Jason", "Dawson, Rick", "Dewitt, Steve", "Erickson, Murray", "Fauteux, Dave", "Ferguson, Larry", "Follis, Craig", "Friesen, Crystal", "Gray, Rod", "Green, Jim", "Guinan, Roger", "Haaf, Dan", "Haigh, Iain", "Hunt, Larry", "Johns, Mandy", "Johnson, Bobby", "Koster, Gerry", "Kussauer, Ralph", "Lychak, Dennis", "Matheson, Mike", "McLean, Ian", "Mullock, Kelly", "Murray, Scott", "O'Kane, Paul", "Phelan, Bryan", "Pye, Dave", "Rallison, Gord", "Rallison, Joan", "Rallison, Jordan", "Rautenberg, Gerry", "Riordan, Kevin", "Schwarz, Mike", "Sheldon, Rick", "Skinner, Trent", "Slater, Brian", "Smith, Rick", "Stewart, Ham", "Stewart, Yvonne", "Tarbuck, Bob", "VanVelzen, Paul", "Webber, Carl", "Yarrow, Ben"], "2026_12_06": ["Allan, Keith", "Arduini, Randy", "Barr, Bob", "Bohmer, Gordon", "Carr-Hilton, Mitch", "Dawson, Rick", "Dewitt, Steve", "Ellis, Steve", "Erickson, Murray", "Fauteux, Dave", "Ferguson, Larry", "Follis, Craig", "Friesen, Crystal", "Gray, Rod", "Green, Jim", "Guinan, Roger", "Haaf, Dan", "Haigh, Iain", "Hunt, Larry", "Johns, Mandy", "Johnson, Bobby", "Koster, Greg", "Kussauer, Ralph", "McLean, Ian", "Mullock, Kelly", "Murray, Scott", "Nickerson, Corey", "Noble, Matt", "O'Kane, Paul", "Rallison, Gord", "Rallison, Jordan", "Schwarz, Mike", "Skinner, Trent", "Slater, Brian", "Smith, Darrell", "Smith, Rick", "Stewart, Yvonne", "Tarbuck, Bob", "VanVelzen, Paul", "Webber, Carl", "Yarrow, Ben"], "2026_12_13": ["Banks, Shane", "Barr, Bob", "Dawson, Rick", "De Goede, Thyssen", "Dewitt, Steve", "Erickson, Murray", "Fauteux, Dave", "Ferguson, Larry", "Follis, Craig", "Friesen, Crystal", "Green, Jim", "Haaf, Dan", "Haigh, Iain", "Hunt, Larry", "Johns, Mandy", "Johnson, Bobby", "Koster, Greg", "Kussauer, Ralph", "Lychak, Dennis", "McLean, Ian", "Murray, Scott", "Nickerson, Corey", "Pye, Dave", "Rallison, Gord", "Rallison, Jordan", "Riordan, Kevin", "Rushton, Doug", "Sheldon, Rick", "Skinner, Trent", "Slater, Brian", "Smith, Darrell", "Smith, Rick", "Stewart, Yvonne", "VanVelzen, Paul", "Webber, Carl"]};
+function lbCanon(n){ return String(n||'').toLowerCase().replace(/[^a-z\s,'-]/g,' ').replace(/[,]/g,' ').split(/\s+/).filter(Boolean).sort().join(' '); }
+function lbSameName(a,b){ const A=a.split(' '),B=b.split(' '); if(A.length!==B.length) return false; return A.every((t,i)=>t===B[i]||(t.length>=3&&B[i].length>=3&&(t.startsWith(B[i])||B[i].startsWith(t)))); }
+function lbLookup(m,name){ const c=lbCanon(name); if(m[c]!=null) return m[c]; const k=Object.keys(m).find(x=>lbSameName(x,c)); return k?m[k]:0; }
+function lbPlayedInfo(){
+  const m={}; let known=0, total=0;
+  weeksLog.forEach(w=>{ if(!w||w.cancelled) return; total++; const L=w.played||PLAYED_BACKFILL[w.id]; const has=!!(L&&L.length); if(has) known++;
+    const src=has?L:(w.moneyWinners||[]).map(x=>x.name);
+    new Set(src.map(lbCanon)).forEach(k=>{ m[k]=(m[k]||0)+1; }); });
+  return {m,known,total};
+}
 function renderLeaderboard(rows){
+  try{ const I=lbPlayedInfo(); rows.forEach(r=>{ r.played=lbLookup(I.m,r.id); });
+    const note=document.getElementById('lb-note'); if(note) note.textContent=I.known<I.total?('Played is exact for '+I.known+' of '+I.total+' weeks. For the other weeks it only counts weeks the player won money, until the week\'s scorecard file is imported.'):''; }catch(e){}
   _lbAll=rows.sort((a,b)=>(b.total||0)-(a.total||0));
   const sub=document.getElementById('season-sub');
   if(sub) sub.textContent=`${weeksLog.length} weeks played · ${_lbAll.length} players · $${_lbAll.reduce((s,r)=>s+(r.total||0),0).toFixed(2)} paid`;
@@ -1934,7 +1983,7 @@ function filterLeaderboard(q='',pref=''){
   q=q.toLowerCase();
   const f=_lbAll.filter(r=>(!q||(r.name||'').toLowerCase().includes(q))&&(!pref||r.pref===pref));
   const tbody=document.getElementById('lb-tbody');
-  if(!f.length){tbody.innerHTML=`<tr><td colspan="9" style="color:var(--mut);padding:12px;">No results.</td></tr>`;return;}
+  if(!f.length){tbody.innerHTML=`<tr><td colspan="10" style="color:var(--mut);padding:12px;">No results.</td></tr>`;return;}
   tbody.innerHTML=f.map((r,i)=>{
     const rk=i+1; const rc=rk===1?'lb1':rk===2?'lb2':rk===3?'lb3':'lbn';
     const pc=r.pref==='Bar'?'pref-bar':r.pref==='Pro Shop'?'pref-pro':'pref-cash';
@@ -1942,7 +1991,7 @@ function filterLeaderboard(q='',pref=''){
       <td class="r money">$${(r.gross||0).toFixed(2)}</td><td class="r money">$${(r.net||0).toFixed(2)}</td>
       <td class="r money">$${(r.skins||0).toFixed(2)}</td><td class="r money">$${(r.pog||0).toFixed(2)}</td>
       <td class="r money">$${(r.draw||0).toFixed(2)}</td><td class="r"><strong class="money">$${(r.total||0).toFixed(2)}</strong></td>
-      <td style="color:var(--mut);font-size:12px;text-align:center;">${r.weeks||0}</td></tr>`;
+      <td class="r">${r.played}</td><td style="color:var(--mut);font-size:12px;text-align:center;">${r.weeks||0}</td></tr>`;
   }).join('');
 }
 
@@ -1957,8 +2006,8 @@ function exportSeasonCSV(){
   if(!_lbAll.length){alert('No season data.');return;}
   const now=new Date().toISOString().slice(0,10);
   dlCSV(`mens-club-season-${now}.csv`,[
-    ['Rank','Player','Gross($)','Net($)','Skins($)','POG($)','Draw($)','Total($)','Payout','Weeks'],
-    ..._lbAll.map((r,i)=>[i+1,r.name||'',(r.gross||0).toFixed(2),(r.net||0).toFixed(2),(r.skins||0).toFixed(2),(r.pog||0).toFixed(2),(r.draw||0).toFixed(2),(r.total||0).toFixed(2),r.pref||'',r.weeks||0])
+    ['Rank','Player','Gross($)','Net($)','Skins($)','POG($)','Draw($)','Total($)','Payout','Played','Weeks'],
+    ..._lbAll.map((r,i)=>[i+1,r.name||'',(r.gross||0).toFixed(2),(r.net||0).toFixed(2),(r.skins||0).toFixed(2),(r.pog||0).toFixed(2),(r.draw||0).toFixed(2),(r.total||0).toFixed(2),r.pref||'',r.played==null?'':r.played,r.weeks||0])
   ]);
 }
 function exportPotsCSV(){
@@ -2233,7 +2282,7 @@ function loadDraft(){
     buildSkill(); // reset to 18 blank rows
     const byHole={};
     d.spRows.forEach(r=>{ (byHole[r.hole]=byHole[r.hole]||[]).push(r); });
-    for(let h=1;h<=18;h++){
+    for(let h=1;h<=LG.nh;h++){
       const rows=byHole[h]||[]; if(!rows.length) continue;
       rows.forEach((r,i)=>{
         if(i>0) addSkillRow(h,false); // add extra row
@@ -2493,7 +2542,7 @@ async function loadCommittedWeek(){
   try{
     const r=await fetch('https://raw.githubusercontent.com/pyeman1952/mensclub2/main/payout-data.json?cb='+Date.now());
     if(r.ok){
-      const jd=await r.json();
+      const jd=lgd(await r.json());
       // Match by id, or by date if id differs slightly
       jsonWk=(jd.weeks||[]).find(w=>w.id===weekId)||
               (jd.weeks||[]).find(w=>w.date===wk.date)||null;
@@ -2520,9 +2569,9 @@ async function loadCommittedWeek(){
   // Skins/POG player counts — back-calculate from pools
   // skinsPool = skPly*5 → skPly = skinsPool/5
   const tSkins=document.getElementById('t-skins');
-  if(tSkins&&wk.skinsPool) tSkins.value=Math.round(wk.skinsPool/5);
+  if(tSkins&&wk.skinsPool) tSkins.value=Math.round(wk.skinsPool/LG.skPer);
   const tPog=document.getElementById('t-pog');
-  if(tPog&&wk.pogPool) tPog.value=Math.round(wk.pogPool/5);
+  if(tPog&&wk.pogPool) tPog.value=Math.round(wk.pogPool/LG.pgPer);
 
   // ── Flight names/ranges (if stored) ──
   if(wk.flightNames){
@@ -2621,7 +2670,7 @@ async function loadCommittedWeek(){
     buildSkill(); // reset to 18 blank rows
     const byHole={};
     skillSrc.forEach(r=>{ (byHole[r.hole]=byHole[r.hole]||[]).push(r); });
-    for(let h=1;h<=18;h++){
+    for(let h=1;h<=LG.nh;h++){
       const rows=byHole[h]||[]; if(!rows.length) continue;
       rows.forEach((r,i)=>{
         if(i>0) addSkillRow(h,false);
@@ -2749,8 +2798,8 @@ async function generatePayout(previewOnly=false){
   const totalPly=parseFloat(document.getElementById('t-total').value)||0;
   const skPly  =parseFloat(document.getElementById('t-skins').value)||0;
   const pgPly  =parseFloat(document.getElementById('t-pog').value)||0;
-  const gnPool =totalPly*10, skPool=skPly*5, pgPool=pgPly*5;
-  const skph=Math.floor(skPool/13), pgph=pgPly;
+  const gnPool =totalPly*LG.sweep, skPool=skPly*LG.skPer, pgPool=pgPly*LG.pgPer;
+  const skph=(LEAGUE==='wed'?Math.floor(skPool/LG.nSk*100)/100:Math.floor(skPool/13)), pgph=pgPool/LG.nPg;
 
   let isOverwrite=false;
   if(!previewOnly){
@@ -3146,7 +3195,7 @@ function confirmCommit(){
   // Save week (replace if overwrite) — include all fields so reload restores everything
   // Recompute pots from full weeks array (idempotent — prevents double-counting on re-commit)
   replayPotsFromWeeks(weeksLog);
-  const _weekRec={id:pc.weekKey,name:pc.name,date:pc.date,players:parseInt(pc.total)||0,gnPool:pc.gnPool,skinsPool:pc.skPool,pogPool:pc.pgPool,cancelled:pc.cancelled,notes:pc.notes,recordedAt:new Date().toISOString(),grossRows:pc.grossRows,flights:pc.fdata,netData:pc.netData,net:pc.netData,skinsData:pc.skinsData,pogData:pc.pogData,heldBack:pc.heldBack||0,holdPct:pc.holdPct||0,skillData:pc.skillData,meatData:pc.meatData,ffWinner:pc.ffWinner,ffAmount:pc.ffAmount,ffPref:pc.ffPref,rdData:pc.rdData,mwList:pc.mwList,potsAfter:_potsAfter};
+  const _weekRec={id:pc.weekKey,name:pc.name,date:pc.date,players:parseInt(pc.total)||0,gnPool:pc.gnPool,skinsPool:pc.skPool,pogPool:pc.pgPool,cancelled:pc.cancelled,notes:pc.notes,league:LEAGUE,recordedAt:new Date().toISOString(),grossRows:pc.grossRows,flights:pc.fdata,netData:pc.netData,net:pc.netData,skinsData:pc.skinsData,pogData:pc.pogData,heldBack:pc.heldBack||0,holdPct:pc.holdPct||0,skillData:pc.skillData,meatData:pc.meatData,ffWinner:pc.ffWinner,ffAmount:pc.ffAmount,ffPref:pc.ffPref,rdData:pc.rdData,mwList:pc.mwList,potsAfter:_potsAfter};
   if(pc.isOverwrite){
     const idx=weeksLog.findIndex(w=>w.id===pc.weekKey);
     if(idx>=0) weeksLog[idx]=_weekRec; else weeksLog.push(_weekRec);
@@ -3242,7 +3291,8 @@ function applyDemoMode(){
   // Load weeks from public GitHub JSON so dropdowns populate on any device
   if(!weeksLog.length){
     fetch('https://raw.githubusercontent.com/pyeman1952/mensclub2/main/payout-data.json?cb='+Date.now())
-      .then(r=>r.ok?r.json():null).then(data=>{
+      .then(r=>r.ok?r.json():null).then(dTop=>{
+        const data=lgd(dTop);
         if(!data||!data.weeks) return;
         weeksLog = data.weeks;
         populateWeekLoadSelect();
@@ -3432,6 +3482,7 @@ async function publishToGitHub(weekKey, name, date, notes, cancelled, total,
   gnPool, skPool, pgPool, grossRows, fdata, netData, skinsData, pogData, skillData,
   meatData, ffWinner, ffAmount, ffPref, rdData, mwList){
 
+  if(LEAGUE==='wed'){ showGHStatus('Wednesday data is published with the Copy data file button in Players & Prefs.', false); return; }
   const token = getGHToken();
   if(!token){
     console.warn('No GitHub token — results not published to public page.');
@@ -3489,6 +3540,7 @@ async function publishToGitHub(weekKey, name, date, notes, cancelled, total,
       id:weekKey, name, date, notes, cancelled,
       players:parseInt(total)||0,
       gnPool, skinsPool:skPool, pogPool:pgPool,
+      league: LEAGUE,
       recordedAt: new Date().toISOString(),
       grossRows: grossRows,
       flights: fdata,
@@ -3568,6 +3620,7 @@ async function publishToGitHub(weekKey, name, date, notes, cancelled, total,
 
 // ── Publish Pots — push only the pots section to GitHub, leaves weeks/season untouched ──
 async function publishPots(){
+  if(LEAGUE==='wed'){ alert('Wednesday data is published with the Copy data file button in Players & Prefs.'); return; }
   const token = getGHToken();
   if(!token){
     alert('No GitHub token set. Add your token in the Opening Balances → Settings section first.');
@@ -3749,8 +3802,9 @@ function syncFromGitHub(manual=false){
 
   // Use raw URL (no auth needed) for reading weeks; use API only for publishing
   fetch(rawUrl)
-    .then(r=>r.ok?r.json():null).then(data=>{
-      if(!data) return;
+    .then(r=>r.ok?r.json():null).then(dTop=>{
+      if(!dTop) return;
+      const data=Object.assign({},lgd(dTop),{players:dTop.players});
       try{
         // Merge GitHub weeks into local — GitHub is authoritative for published records
         // but keep any local-only weeks not yet published (don't replace entirely)
@@ -4149,6 +4203,7 @@ function parseScoresCSV(text){
   }
 
   if(players.length===0) return null;
+  try{ window._playedCap={names:players.map(p=>p.name),n:players.length}; }catch(e){}
 
   // ── Gross: top 3 per flight (always), USGA countback ────────────────────────
   const flights = ['A','B','C','D'];
@@ -4224,6 +4279,7 @@ const SK_PAR = [4,5,3,3,4,4,5,4,4,3,4,4,4,5,3,5,3,4];
  *   holes[0] = hole 1 gross score, holes[17] = hole 18 gross score
  */
 function calcSkinsPOGFromCSV(players){
+  if(LEAGUE==='wed'){ return calcPOGOnly9(players); }
   // Eligible = non-guest (flight A-D), with valid hole scores
   const eligible = players.filter(p=>['A','B','C'].includes(p.flight) && p.holes && p.holes.length===18);
 
@@ -4290,8 +4346,16 @@ function calcSkinsPOGFromCSV(players){
   return { skinsWinners, pogWinners };
 }
 
+function calcPOGOnly9(players){
+  const eligible=players.filter(p=>['A','B','C'].includes(p.flight)&&p.holes&&p.holes.length===18);
+  const holePlayers=h=>eligible.map(p=>({name:p.name,flight:p.flight,gross:p.holes[h-1]})).filter(p=>!isNaN(p.gross)&&p.gross>0);
+  const pogWinners={};
+  POG_HOLES.forEach(h=>{ const par=SK_PAR[h-1]; const b=holePlayers(h).filter(p=>p.gross<=par-1);
+    if(b.length===1) pogWinners[h]={name:b[0].name,flight:b[0].flight,score:String(b[0].gross),type:''}; });
+  return {skinsWinners:{},pogWinners};
+}
 // ── Parse skins/POG HTML ──────────────────────────────────────────────────────
-const POG_HOLE_SET = new Set([3,4,10,15,17]);
+const POG_HOLE_SET = new Set(POG_HOLES);
 
 function parsePOGHTML(text){
   // Parse using a temporary DOM element
@@ -4759,6 +4823,10 @@ async function copyRosterJson(){
     if(!r.ok) throw new Error('GitHub '+r.status);
     const d=await r.json();
     d.players=roster;
+    if(LEAGUE==='wed'){
+      const wp={}; SKINS_HOLES.forEach(h=>{ wp['sk_'+h]=skinsPots[h]||{pot:0}; }); POG_HOLES.forEach(h=>{ wp['pg_'+h]=pogPots[h]||{pot:0}; });
+      d.wed={weeks:LS.get('weeks',[]),season:LS.get('season',{}),pots:wp};
+    }
     const txt=JSON.stringify(d,null,2);
     let ok=false;
     try{ await navigator.clipboard.writeText(txt); ok=true; }catch(e){}
@@ -4811,7 +4879,8 @@ function populateRosterWeekSelect(){
   if(!weeks.length){
     // In demo mode (or no local data), fetch from public JSON
     fetch('https://raw.githubusercontent.com/pyeman1952/mensclub2/main/payout-data.json?cb='+Date.now())
-      .then(r=>r.ok?r.json():null).then(data=>{
+      .then(r=>r.ok?r.json():null).then(dTop=>{
+        const data=lgd(dTop);
         if(!data||!data.weeks) return;
         weeksLog = data.weeks;
         populateRosterWeekSelect();
@@ -4845,6 +4914,7 @@ document.addEventListener('change', e=>{
 });
 
 async function uploadRosterOnly(){
+  if(LEAGUE==='wed'){ alert('Switch to Sunday to use this tool.'); return; }
   const msg    = document.getElementById('roster-msg');
   if(demoMode){ msg.textContent='Demo mode — roster uploads are disabled.'; msg.style.color='var(--mut)'; return; }
   const weekId = document.getElementById('roster-week-select').value;
@@ -5557,18 +5627,32 @@ let acct={entries:[],fifty:{},accounts:[],lastExport:null};
 (function acLoad(){
   try{ const s=localStorage.getItem(ACCT_KEY); if(s) acct=Object.assign(acct,JSON.parse(s)); }catch(e){}
   if(!Array.isArray(acct.entries)) acct.entries=[]; if(!acct.fifty||typeof acct.fifty!=='object') acct.fifty={}; if(!Array.isArray(acct.accounts)) acct.accounts=[];
+  acct.entries.forEach(e=>{ if(!e.lg) e.lg='sun'; }); // entries made before Wednesday Night existed are Sunday
 })();
-function acSave(){ try{ localStorage.setItem(ACCT_KEY,JSON.stringify(acct)); }catch(e){ alert('Could not save the ledger on this device: '+e.message); } }
+function acSave(){ try{ acct.entries.forEach(e=>{ if(!e.lg) e.lg=LEAGUE; }); localStorage.setItem(ACCT_KEY,JSON.stringify(acct)); }catch(e){ alert('Could not save the ledger on this device: '+e.message); } }
 const acEsc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const acM=n=>{ n=Math.round((Number(n)||0)*100)/100; return (n<0?'-':'')+'$'+Math.abs(n).toFixed(2); };
 const acIso=d=>(d instanceof Date&&!isNaN(d))?d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'):'';
 const acDay=iso=>{ const d=new Date(iso+'T00:00:00'); return isNaN(d)?new Date(0):d; };
 const acShort=d=>(d instanceof Date&&!isNaN(d))?d.toLocaleDateString('en-CA',{month:'short',day:'numeric'}):'';
 function acWeekDate(w){ let d=new Date(w.date); if(isNaN(d)) d=new Date(w.recordedAt||0); return d; }
-function acWeekLabel(w){ const m=/week\s*(\d+)/i.exec(w.name||''); return m?('Wk '+m[1]):(w.name||w.id); }
+function acWeekLabel(w){ const m=/week\s*(\d+)/i.exec(w.name||''); const b=m?('Wk '+m[1]):(w.name||w.id); return (w._lg==='wed'?'Wed ':'')+b; }
+function acOtherWeeks(){ try{ return JSON.parse(localStorage.getItem((LEAGUE==='wed'?'':'wed_')+'weeks')||'[]'); }catch(e){ return []; } }
 function acWeeks(){
-  const seen={}; (typeof weeksLog!=='undefined'?weeksLog:[]).forEach(w=>{ if(w&&w.id&&!w.cancelled) seen[w.id]=w; });
+  const seen={}; const other=LEAGUE==='wed'?'sun':'wed';
+  (typeof weeksLog!=='undefined'?weeksLog:[]).forEach(w=>{ if(w&&w.id&&!w.cancelled) seen[LEAGUE+'|'+w.id]=Object.assign({},w,{_lg:LEAGUE}); });
+  acOtherWeeks().forEach(w=>{ if(w&&w.id&&!w.cancelled) seen[other+'|'+w.id]=Object.assign({},w,{_lg:other}); });
   return Object.values(seen).sort((a,b)=>acWeekDate(a)-acWeekDate(b));
+}
+// Skins and POG money still in the pots, per league (the other league is read from its last committed week)
+function acPotsSplit(){
+  const sumPA=pa=>{ let k=0,g=0; Object.keys(pa||{}).forEach(x=>{ const v=Number((pa[x]||{}).pot)||0; if(x.indexOf('sk_')===0) k+=v; else if(x.indexOf('pg_')===0) g+=v; }); return {sk:k,pg:g}; };
+  const out={sun:{sk:0,pg:0,has:false},wed:{sk:0,pg:0,has:false}};
+  const cur={sk:0,pg:0}; try{ SKINS_HOLES.forEach(h=>{ cur.sk+=Number((skinsPots[h]||{}).pot)||0; }); POG_HOLES.forEach(h=>{ cur.pg+=Number((pogPots[h]||{}).pot)||0; }); }catch(e){}
+  const o=acOtherWeeks().filter(w=>w&&!w.cancelled&&w.potsAfter&&Object.keys(w.potsAfter).length).sort((a,b)=>acWeekDate(b)-acWeekDate(a))[0];
+  const ol=LEAGUE==='wed'?'sun':'wed';
+  out[LEAGUE]=Object.assign(cur,{has:true}); if(o) out[ol]=Object.assign(sumPA(o.potsAfter),{has:true});
+  return out;
 }
 function acBuckets(mw){
   const z={bar:0,proshop:0,cash:0,cheque:0}, p=mw.pref;
@@ -5686,27 +5770,27 @@ function renderAccounting(){
     else if(e.type==='upc'){ ty='Upcoming (not counted)'; de=e.note||''; }
     else if(e.type==='aent'){ const A=acct.accounts.find(a=>a.id===e.acct); ty='Account entry'; de=[(A?A.name:'(deleted account)'),e.memo].filter(Boolean).join(' · '); }
     else { ty='Paid player'; de=[e.player,e.method,e.ref?'#'+e.ref:'',e.note].filter(Boolean).join(' · '); }
-    h+=`<tr><td>${acShort(acDay(e.date))} ${acDay(e.date).getFullYear()}</td><td>${ty}</td><td>${acEsc(de)}</td><td class="r">${acM(e.amount)}</td><td>${(e.type==='upc')?'':`<button class="ac-x" title="Edit" onclick="acEdit('${e.id}')">✎</button>`}<button class="ac-x" title="Delete" onclick="acDel('${e.id}')">✕</button></td></tr>`; });
+    h+=`<tr><td>${acShort(acDay(e.date))} ${acDay(e.date).getFullYear()}</td><td>${ty}${e.lg==='wed'?' <span class="lgtag">Wed</span>':''}</td><td>${acEsc(de)}</td><td class="r">${acM(e.amount)}</td><td>${(e.type==='upc')?'':`<button class="ac-x" title="Edit" onclick="acEdit('${e.id}')">✎</button>`}<button class="ac-x" title="Delete" onclick="acDel('${e.id}')">✕</button></td></tr>`; });
   document.getElementById('ac-log').innerHTML=h+'</table>';
 
   // Summary + warnings
   const clubHalf=sum(r=>r.fiftyClub), cashOut=0;
   const stat=(l,v,cls,sub)=>`<div class="ac-stat"><span>${l}</span><b class="${cls||''}">${v}</b>${sub?`<small style="display:block;font-size:10px;color:var(--mut);margin-top:2px;">${sub}</small>`:''}</div>`;
   // Skins / POG money still sitting in the pots (carried to next week)
-  let potSk=0,potPg=0;
-  try{ SKINS_HOLES.forEach(h=>{ potSk+=Number((skinsPots[h]||{}).pot)||0; }); POG_HOLES.forEach(h=>{ potPg+=Number((pogPots[h]||{}).pot)||0; }); }catch(e){}
+  let potSk=0,potPg=0; let potSplit=null;
+  try{ potSplit=acPotsSplit(); potSk=potSplit.sun.sk+potSplit.wed.sk; potPg=potSplit.sun.pg+potSplit.wed.pg; }catch(e){}
   const balance=totIn-totOut;
   document.getElementById('ac-summary').innerHTML=
     stat('Money in',acM(totIn))+stat('Winnings out',acM(totOut))+
     stat('Balance (in − out)',acM(balance),balance<-0.005?'neg':'pos','money in less winnings credited')+
-    stat('Left in Skins/POG pots',acM(potSk+potPg),'','Skins '+acM(potSk)+' · POG '+acM(potPg))+
+    stat('Left in Skins/POG pots',acM(potSk+potPg),'',(potSplit&&potSplit.wed.has&&(potSplit.wed.sk+potSplit.wed.pg>0.005||acOtherWeeks().length||LEAGUE==='wed')?('Sunday '+acM(potSplit.sun.sk+potSplit.sun.pg)+' · Wednesday '+acM(potSplit.wed.sk+potSplit.wed.pg)):('Skins '+acM(potSk)+' · POG '+acM(potPg))))+
     stat('We owe the Bar',acM(SB.bal),SB.bal>0.005?'neg':'pos')+stat('We owe the Pro Shop',acM(SP.bal),SP.bal>0.005?'neg':'pos')+
     stat('Cash/cheque paid out',acM(tOwed),'','paid in full each Sunday')+stat('50/50 club share',acM(clubHalf));
   const w=[];
   if(Math.abs(undir)>0.005) w.push(`${acM(undir)} of winnings across the season has no Bar / Pro Shop / Cash / Cheque direction (see "Not directed" in Winnings Out), so it is not counted as owed to anyone.`);
   if(P.some(x=>x.out<-0.005)) w.push('Some players show more paid than won — check the Transaction Log for a duplicate or a misspelled name.');
   document.getElementById('ac-warn').innerHTML=w.map(t=>`<div class="ac-warn">⚠ ${acEsc(t)}</div>`).join('');
-  try{ window.acSnap={R,totIn,totOut,SB,SP,cashPaid:tOwed,potSk,potPg,clubHalf}; acRenderBS({totIn,SB,SP,cashOut,cashPaid:tOwed,pots:potSk+potPg}); acRenderDetail(); acPassOptions(); acRenderCerts(); acRenderExpenses(); acRenderAce(); }catch(e){ console.error('accounts',e); }
+  try{ window.acSnap={R,totIn,totOut,SB,SP,cashPaid:tOwed,potSk,potPg,potSplit,clubHalf}; acRenderBS({totIn,SB,SP,cashOut,cashPaid:tOwed,pots:potSk+potPg}); acRenderDetail(); acPassOptions(); acRenderCerts(); acRenderExpenses(); acRenderAce(); }catch(e){ console.error('accounts',e); }
   const bm=document.getElementById('ac-backup-msg'); if(bm) bm.textContent=acct.lastExport?('Last exported '+new Date(acct.lastExport).toLocaleString()):'Never exported yet';
 }
 
@@ -5865,7 +5949,7 @@ function npRows(){
 }
 function npPool(){
   const n=npNum('t-total',0), pct=Math.min(50,Math.max(0,npNum('np-hold',0)));
-  const gross=n*10, held=Math.round(gross*pct/100);
+  const gross=n*LG.sweep, held=Math.round(gross*pct/100);
   return {n,pct,gross,held,pool:gross-held};
 }
 function npHeldNow(){ return npPool().held; }
@@ -6200,7 +6284,7 @@ function acPrintSummary(){
    '<div><h3>Winnings paid out</h3>'+tbl([['Cash (paid Sunday)',dest('cash')],['Cheque (paid Sunday)',dest('cheque')],['Bar credit',dest('bar')],['Pro Shop credit',dest('proshop')],['Total winnings',S.totOut]])+'</div></div>'+
    '<h3>Sponsors and passes</h3>'+sp+(function(){const c=acCertData(); return c.lots.length?'<h3>Sponsor certificates</h3><table><tr><th>Sponsor</th><th class="r">Value</th><th class="r">Received</th><th class="r">Awarded</th><th class="r">Left</th><th class="r">Value left</th></tr>'+c.lots.map(L=>'<tr><td>'+E(L.sp)+'</td><td class="r">'+M(L.value)+'</td><td class="r">'+L.recv+'</td><td class="r">'+L.awarded+'</td><td class="r">'+L.left+'</td><td class="r">'+M(L.leftVal)+'</td></tr>').join('')+'<tr class="tot"><td colspan="2">Total</td><td class="r">'+c.recv+'</td><td class="r">'+c.awarded+'</td><td class="r">'+c.left+'</td><td class="r">'+M(c.leftVal)+'</td></tr></table>':'';})()+
    '<h3>Weekly activity</h3><table><tr><th>Week</th><th>Date</th><th class="r">Players</th><th class="r">Money in</th><th class="r">Winnings</th></tr>'+wk+'</table>'+
-   (function(){ const c=acExpByCat(); if(!c.length) return ''; return '<h3>Expenses</h3><table>'+c.map(x=>'<tr><td>'+E(x[0])+'</td><td class="r">'+M(x[1])+'</td></tr>').join('')+'<tr class="tot"><td>Total expenses</td><td class="r">'+M(c.reduce((t,x)=>t+x[1],0))+'</td></tr></table>'; })()+(function(){ const A=acAceStats(); return (A.open||A.fees||A.paid)?'<h3>Ace insurance fund</h3>'+tbl([['Opening balance',A.open],['Fees collected',A.fees],['Hole in one payouts',A.paid],['Fund balance',A.bal]]):''; })()+'<h3>Still to settle</h3>'+tbl([['Owed to the Bar',S.SB.bal],['Owed to the Pro Shop',S.SP.bal],['Skins / POG pots carried forward',S.potSk+S.potPg]]);
+   (function(){ const c=acExpByCat(); if(!c.length) return ''; return '<h3>Expenses</h3><table>'+c.map(x=>'<tr><td>'+E(x[0])+'</td><td class="r">'+M(x[1])+'</td></tr>').join('')+'<tr class="tot"><td>Total expenses</td><td class="r">'+M(c.reduce((t,x)=>t+x[1],0))+'</td></tr></table>'; })()+(function(){ const A=acAceStats(); return (A.open||A.fees||A.paid)?'<h3>Ace insurance fund</h3>'+tbl([['Opening balance',A.open],['Fees collected',A.fees],['Hole in one payouts',A.paid],['Fund balance',A.bal]]):''; })()+'<h3>Still to settle</h3>'+tbl([['Owed to the Bar',S.SB.bal],['Owed to the Pro Shop',S.SP.bal],['Skins / POG pots carried forward',S.potSk+S.potPg]].concat((S.potSplit&&S.potSplit.wed.has&&(acOtherWeeks().length||LEAGUE==='wed'))?[['&nbsp;&nbsp;of which Sunday pots',S.potSplit.sun.sk+S.potSplit.sun.pg],['&nbsp;&nbsp;of which Wednesday Night pots',S.potSplit.wed.sk+S.potSplit.wed.pg]]:[]));
   document.body.classList.add('ac-ps'); document.getElementById('ac-sum-modal').style.display='block'; window.scrollTo(0,0);
 }
 function acRenderBS(x){
@@ -6302,6 +6386,42 @@ function acEditSave(){
   else { e.memo=acVal('ac-ed-memo').trim(); }
   acSave(); acEditCancel(); renderAccounting();
 }
+
+// ══ League switch (Sunday / Wednesday Night) ═════════════════════════════════
+function switchLeague(l){
+  if(l===LEAGUE) return;
+  try{ localStorage.setItem('club_league',l); }catch(e){}
+  location.reload();
+}
+function saveWedCfg(){
+  const g=id=>parseFloat(document.getElementById(id).value);
+  const o={sweep:g('wc-sweep'),skPer:g('wc-sk'),pgPer:g('wc-pg')};
+  if(!isFinite(o.sweep)||!isFinite(o.skPer)||!isFinite(o.pgPer)||o.sweep<0||o.skPer<0||o.pgPer<0){ alert('Enter all three amounts.'); return; }
+  try{ localStorage.setItem('wed_cfg',JSON.stringify(o)); }catch(e){}
+  location.reload();
+}
+function applyLeagueUI(){
+  document.querySelectorAll('#lg-switch button').forEach(b=>b.classList.toggle('on',b.dataset.lg===LEAGUE));
+  if(LEAGUE!=='wed') return;
+  document.body.classList.add('lg-wed');
+  document.title="Men's Club · Wednesday Night";
+  const h1=document.querySelector('.hdr h1'); if(h1) h1.textContent="Men's Club · Wednesday Night";
+  const sub=document.querySelector('.hdr .sub'); if(sub) sub.textContent='9 holes · Weekly Prize Administration';
+  const ib=document.querySelector('#panel-setup .ibar');
+  const f=n=>{ const v=Math.round(n*100)/100; return Number.isInteger(v)?String(v):v.toFixed(2); };
+  if(ib) ib.innerHTML='<span>Sweep (score prizes): <strong>$'+f(LG.sweep)+'/player</strong></span><span>Skins: <strong>$'+f(LG.skPer)+'/player ÷ '+LG.nSk+' holes</strong></span><span>POG: <strong>$'+f(LG.pgPer)+'/player · '+LG.nPg+' holes (3,4)</strong></span>';
+  const card=document.getElementById('wed-cfg-card'); if(card) card.style.display='';
+  const set=(id,v)=>{ const el=document.getElementById(id); if(el) el.value=v; };
+  set('wc-sweep',LG.sweep); set('wc-sk',LG.skPer); set('wc-pg',LG.pgPer);
+  const wn=document.getElementById('wc-note'); if(wn) wn.textContent='Per hole today: skins about $'+(Math.floor(LG.skPer/LG.nSk*100)/100).toFixed(2)+' per player, POG $'+f(LG.pgPer/LG.nPg)+' per player. Changing these affects weeks you enter from now on; committed weeks keep their own amounts.';
+  document.querySelectorAll('em').forEach(e=>{ const t=e.textContent.trim();
+    if(t==='holes 1,2,5-9,11-14,16,18') e.textContent='holes 1,2,5-9';
+    else if(t==='holes 3,4,10,15,17') e.textContent='holes 3,4'; });
+  document.querySelectorAll('p').forEach(p=>{ if(p.textContent.indexOf('Each player contributes $1/hole')>-1) p.textContent='Enter the carried pot balance for each POG hole. Each player contributes $'+f(LG.pgPer/LG.nPg)+'/hole per week going forward.'; });
+  document.querySelectorAll('h2').forEach(h=>{ if(/^Gross\s*\/\s*Net/i.test(h.textContent.trim())&&!h.dataset.lg){ h.dataset.lg=1; } });
+  const t=document.querySelector('#t-name'); if(t&&!t.value) t.placeholder='e.g. Wednesday Night';
+}
+applyLeagueUI();
 </script>
 <div id="ac-sum-modal" style="display:none;position:fixed;inset:0;background:#fff;color:#111;z-index:9999;overflow:auto;padding:16px;">
   <div class="no-print" style="max-width:780px;margin:0 auto 10px;display:flex;gap:8px;"><button class="ac-btn" onclick="window.print()">🖨 Print</button><button class="ac-btn alt" onclick="document.getElementById('ac-sum-modal').style.display='none';document.body.classList.remove('ac-ps')">Close</button></div>
