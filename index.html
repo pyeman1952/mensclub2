@@ -508,7 +508,7 @@ table.pt tr:last-child td{border-bottom:1px solid var(--bdr);}
         </div>
         <div id="vx-bar" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
           <button type="button" id="vx-start" class="sbtn sbtn-sm" onclick="vxStart()" style="display:none;">🎤 Speak winners</button>
-          <span id="vx-bar-msg" style="font-size:12px;color:var(--mut);">Say each hole's winner, or "skip". Tap 🎤 on a row to redo one hole.</span>
+          <span id="vx-bar-msg" style="font-size:12px;color:var(--mut);">Tap 🎤 Speak winners, then say each hole's winner. Tap 🎤 on a row to fix one hole.</span>
         </div>
         <table class="gt">
           <thead><tr><th style="width:32px;">Hole</th><th>Winner</th><th>Prize Description</th><th style="width:72px;">$</th><th style="width:28px;"></th></tr></thead>
@@ -5726,7 +5726,7 @@ function scClear(){
 // known player list (roster + past weeks, this week's field first). When it isn't
 // sure, it shows the closest names to tap. Nothing is saved until you commit.
 const VX_SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
-const vx = { rec:null, mode:null, list:[], i:0, uid:null, timer:null, misses:0, busy:false };
+const vx = { rec:null, mode:null, list:[], i:0, uid:null, timer:null, watch:null, misses:0, running:false, started:false, got:false, pending:null, errMsg:null, needTap:false };
 const VX_NICK = [
   ['robert','bob','rob','bobby','robbie','bert'],['william','bill','will','billy','willy'],
   ['richard','rick','dick','rich','ricky','richie'],['james','jim','jimmy','jamie'],
@@ -5851,133 +5851,170 @@ function vxHighlight(uid){
   tr.classList.add('vx-cur');
   try{ tr.scrollIntoView({block:'center',behavior:'smooth'}); }catch(e){ tr.scrollIntoView(); }
 }
+// iPad/iPhone Safari only lets the microphone start from a tap, so there each hole
+// waits for a tap on the big button. Chrome and Edge keep listening hole to hole.
+const VX_TAP = (()=>{ const ua=navigator.userAgent||'';
+  const ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const safari=/safari/i.test(ua)&&!/chrome|chromium|crios|fxios|edg|android/i.test(ua);
+  return ios||safari; })();
 function vxPanel(){
   let p=document.getElementById('vx-panel'); if(p) return p;
   p=document.createElement('div'); p.id='vx-panel';
-  p.innerHTML=`<div class="vx-top"><span id="vx-dot" class="vx-dot"></span><b id="vx-title"></b><button type="button" class="vx-x" onclick="vxStop()" title="Stop">✕</button></div>
+  p.innerHTML=`<div class="vx-top"><span id="vx-dot" class="vx-dot"></span><b id="vx-title"></b><button type="button" class="vx-x" onclick="vxFinish()" title="Close">✕</button></div>
     <div id="vx-heard" class="vx-heard"></div><div id="vx-choices" class="vx-choices"></div>
-    <div class="vx-btns"><button type="button" onclick="vxCmd('back')">◀ Back</button><button type="button" id="vx-again" class="vx-go" onclick="vxListen()">🎤 Say it</button><button type="button" onclick="vxCmd('skip')">Skip ▶</button><button type="button" onclick="vxFinish()">Done</button></div>`;
+    <button type="button" id="vx-again" class="vx-big" onclick="vxTap()">🎤 Say it</button>
+    <div class="vx-btns"><button type="button" onclick="vxCmd('back',true)">◀ Back</button><button type="button" onclick="vxCmd('skip',true)">Skip ▶</button><button type="button" onclick="vxFinish()">Done</button></div>`;
   document.body.appendChild(p); return p;
 }
-function vxUI(title,heard,listening){
+function vxBig(){
+  const b=document.getElementById('vx-again'); if(!b) return;
+  const uid=vxCur();
+  b.classList.toggle('on',vx.running);
+  b.textContent=vx.running?'Listening… say the name':(uid?`🎤 Tap, then say hole ${vxHole(uid)}'s winner`:'🎤 Say it');
+}
+function vxUI(title,heard){
   vxPanel().style.display='block';
-  document.getElementById('vx-title').textContent=title;
+  if(title!==undefined) document.getElementById('vx-title').textContent=title;
   if(heard!==undefined) document.getElementById('vx-heard').innerHTML=heard;
-  document.getElementById('vx-dot').classList.toggle('on',!!listening);
-  document.getElementById('vx-again').textContent=listening?'Listening…':'🎤 Say it';
+  document.getElementById('vx-dot').classList.toggle('on',vx.running);
+  vxBig();
 }
 function vxChoices(list,heardText){
   const box=document.getElementById('vx-choices'); box.innerHTML='';
-  (list||[]).forEach(c=>{ const b=document.createElement('button'); b.type='button'; b.textContent=c.name; b.onclick=()=>vxPick(c.name); box.appendChild(b); });
+  (list||[]).forEach(c=>{ const b=document.createElement('button'); b.type='button'; b.textContent=c.name; b.onclick=()=>vxPick(c.name,true); box.appendChild(b); });
   const raw=(heardText||'').trim();
   if(raw&&raw.split(' ').length>=2){ // a new player who isn't on any list yet
     const tt=raw.replace(/\b\w/g,ch=>ch.toUpperCase()), tc=window.mcCanonName?window.mcCanonName(tt):tt;
     const b=document.createElement('button'); b.type='button'; b.className='vx-new'; b.textContent=`Use “${tc}”`;
-    b.onclick=()=>vxPick(tc); box.appendChild(b);
+    b.onclick=()=>vxPick(tc,true); box.appendChild(b);
   }
 }
 function vxEsc(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 
 function vxCur(){ return vx.mode==='walk'?vx.list[vx.i]:vx.uid; }
-function vxPrompt(){
+function vxAuto(){ return !VX_TAP && !vx.needTap; }
+// Show the current hole; listen straight away after a tap, or by itself where the browser allows it
+function vxPrompt(tap,note){
   const uid=vxCur(); if(!uid){ vxFinish(); return; }
   vxHighlight(uid);
   const el=vxInput(uid), cur=el&&el.value.trim();
-  vxUI(`Hole ${vxHole(uid)}: say the winner`, cur?`Now: <b>${vxEsc(cur)}</b> — say a name to change it, or “skip”`:'', false);
+  vxUI(`Hole ${vxHole(uid)}`, note!==undefined?note:(cur?`Now: <b>${vxEsc(cur)}</b>. Say a new name to change it, or tap Skip.`:''));
   vxChoices([]);
+  if(tap||vxAuto()) vxListen();
 }
-function vxAdvance(){
+function vxAdvance(tap,note){
   if(vx.mode!=='walk'){ vxFinish(); return; }
   vx.i++; vx.misses=0;
   if(vx.i>=vx.list.length){ vxFinish(); return; }
-  vxPrompt(); vxListen();
+  vxPrompt(tap,note);
 }
-function vxPick(name){
+function vxPick(name,tap){
   const uid=vxCur(); if(!uid) return;
-  clearTimeout(vx.timer); vxAbort();
+  clearTimeout(vx.timer);
   vxSetName(uid,name);
-  vxUI(`Hole ${vxHole(uid)}: ${name}`, `✓ <b>${vxEsc(name)}</b>`, false); vxChoices([]);
-  vx.timer=setTimeout(vxAdvance, 500);
+  const note=`✓ Hole ${vxHole(uid)}: <b>${vxEsc(name)}</b>`;
+  if(vx.mode!=='walk'){ vxUI(`Hole ${vxHole(uid)}`,note); vx.timer=setTimeout(vxFinish,900); return; }
+  if(tap||!vxAuto()){ vxAdvance(tap,note); return; }   // a tap can start the mic for the next hole at once
+  vxUI(undefined,note); vx.timer=setTimeout(()=>vxAdvance(false,note),500);
 }
-function vxCmd(c){
-  clearTimeout(vx.timer); vxAbort();
-  const uid=vxCur();
+function vxCmd(c,tap){
+  clearTimeout(vx.timer);
+  if(c!=='stop'&&c!=='skip'&&c!=='back'&&c!=='clear') return;
   if(c==='stop'){ vxFinish(); return; }
-  if(c==='skip'){ vxAdvance(); return; }
-  if(c==='back'){ if(vx.mode==='walk'&&vx.i>0) vx.i--; vx.misses=0; vxPrompt(); vxListen(); return; }
-  if(c==='clear'){ if(uid) vxSetName(uid,''); vxPrompt(); vxListen(); return; }
+  const uid=vxCur(); // if the mic is still on, it simply carries on for the new hole
+  if(c==='skip'){ vxAdvance(tap); return; }
+  if(c==='back'){ if(vx.mode==='walk'&&vx.i>0) vx.i--; vx.misses=0; vxPrompt(tap); return; }
+  if(c==='clear'){ if(uid) vxSetName(uid,''); vxPrompt(tap,'Cleared. Say the winner, or tap Skip.'); return; }
 }
 function vxHeard(alts){
   const uid=vxCur(); if(!uid) return;
   const p=vxParse(alts[0]||'');
-  if(p.cmd!=='name'&&p.cmd!=='hole'){ vxCmd(p.cmd); return; }
+  if(p.cmd!=='name'&&p.cmd!=='hole'){ vxCmd(p.cmd,false); return; }
   let say=p.rest;
   if(p.cmd==='hole'){
-    const rows=vxRows(), j=rows.indexOf(`${p.hole}-0`);
-    if(j<0){ vxUI(`No hole ${p.hole} here`, `Heard “${vxEsc(alts[0])}”`, false); vxListen(); return; }
-    if(vx.mode==='walk') vx.i=vx.list.indexOf(`${p.hole}-0`)>=0?vx.list.indexOf(`${p.hole}-0`):vx.i; else vx.uid=`${p.hole}-0`;
-    vxPrompt();
-    if(!say){ vxListen(); return; }
+    if(vxRows().indexOf(`${p.hole}-0`)<0){ vxUI(undefined,`There's no hole ${p.hole} here.`); if(vxAuto()) vxListen(); return; }
+    if(vx.mode==='walk'){ const j=vx.list.indexOf(`${p.hole}-0`); if(j>=0) vx.i=j; } else vx.uid=`${p.hole}-0`;
+    if(!say){ vxPrompt(false); return; }
+    vxHighlight(vxCur());
     alts=[say];
   } else {
     alts=alts.map(a=>vxParse(a).rest||'').filter(Boolean);
   }
   const m=vxMatch(alts);
-  if(m.sure){ vxPick(m.best.name); return; }
-  const hole=vxHole(vxCur());
-  vxUI(`Hole ${hole}: which player?`, `Heard “${vxEsc(alts[0]||'')}”. Tap the right name, or say it again.`, false);
+  if(m.sure){ vxPick(m.best.name,false); return; }
+  vxUI(`Hole ${vxHole(vxCur())}: which player?`, `Heard “${vxEsc(alts[0]||'')}”. Tap the right name, or say it again.`);
   vxChoices(m.choices, alts[0]);
-  vxListen();
+  if(vxAuto()) vxListen();
 }
-function vxAbort(){ if(vx.rec){ const r=vx.rec; vx.rec=null; r.onresult=r.onerror=r.onend=null; try{ r.abort(); }catch(e){} } const d=document.getElementById('vx-dot'); if(d) d.classList.remove('on'); }
-function vxListen(){
-  if(!VX_SR||!vx.mode) return;
-  vxAbort();
+// One recognizer, reused: Safari is happier with that than with a new one each time
+function vxRec(){
+  if(vx.rec) return vx.rec;
   const r=new VX_SR();
   r.lang=(navigator.language||'en-US').toLowerCase().startsWith('en')?navigator.language:'en-CA';
   r.continuous=false; r.interimResults=false; r.maxAlternatives=5;
-  let got=false;
-  r.onresult=e=>{ got=true; const res=e.results[e.results.length-1]; const alts=[];
+  r.onstart=()=>{ vx.running=true; vx.started=true; vxUI(); };
+  r.onresult=e=>{ vx.got=true; vx.misses=0; const res=e.results[e.results.length-1]; const alts=[];
     for(let k=0;k<res.length;k++) if(res[k]&&res[k].transcript) alts.push(res[k].transcript);
-    vx.rec=null; vx.misses=0; vxHeard(alts); };
+    vx.pending=alts; };
   r.onerror=e=>{
-    if(e.error==='aborted') return;
-    vx.rec=null; document.getElementById('vx-dot').classList.remove('on');
-    const msg={ 'not-allowed':'The microphone is blocked for this page. On iPad, turn on Siri &amp; Dictation and allow the microphone for Safari, then tap 🎤 Say it.',
-      'service-not-allowed':'Speech isn’t allowed in this browser. On iPad, turn on Siri &amp; Dictation in Settings.',
-      'network':'Voice entry needs an internet connection. Tap 🎤 Say it to try again.',
+    if(e.error==='aborted'||e.error==='no-speech') return;
+    const msg={ 'not-allowed':'The microphone is blocked for this page. On iPad, turn on Siri &amp; Dictation and allow the microphone for Safari, then tap the green button.',
+      'service-not-allowed':'Speech isn’t allowed here. On iPad, turn on Siri &amp; Dictation in Settings, then tap the green button.',
+      'network':'Voice entry needs an internet connection. Tap the green button to try again.',
       'audio-capture':'No microphone was found.' }[e.error];
-    if(msg){ vxUI(document.getElementById('vx-title').textContent, msg, false); got=true; }
+    if(msg){ vx.got=true; vx.errMsg=msg; }
   };
   r.onend=()=>{
-    if(vx.rec!==r) return; vx.rec=null; document.getElementById('vx-dot').classList.remove('on');
-    document.getElementById('vx-again').textContent='🎤 Say it';
-    if(!got&&vx.mode){ vx.misses++; if(vx.misses<3) setTimeout(()=>{ if(vx.mode&&!vx.rec) vxListen(); },250);
-      else document.getElementById('vx-heard').innerHTML='Paused. Tap 🎤 Say it when you’re ready.'; }
+    vx.running=false; clearTimeout(vx.watch);
+    const alts=vx.pending; vx.pending=null;
+    if(!vx.mode){ vxUI(); return; }
+    if(vx.errMsg){ const m=vx.errMsg; vx.errMsg=null; vxUI(undefined,m); return; }
+    if(alts&&alts.length){ vxUI(); vxHeard(alts); return; }
+    if(!vx.got){ vx.misses++;
+      if(vxAuto()&&vx.misses<3){ vxUI(); setTimeout(()=>{ if(vx.mode&&!vx.running) vxListen(); },250); return; }
+      vxUI(undefined,'I didn’t hear a name. Tap the green button and say it again.'); return; }
+    vxUI();
   };
-  vx.rec=r;
-  try{ r.start(); vxUI(document.getElementById('vx-title').textContent, undefined, true); }
-  catch(e){ vx.rec=null; document.getElementById('vx-heard').innerHTML='Tap 🎤 Say it to start listening.'; }
+  vx.rec=r; return r;
 }
+function vxListen(){
+  if(!VX_SR||!vx.mode) return;
+  const r=vxRec();
+  if(vx.running) return; // already listening
+  vx.got=false; vx.pending=null; vx.errMsg=null; vx.started=false;
+  try{ r.start(); }
+  catch(e){ // still winding down from the last name: try once more in a moment
+    setTimeout(()=>{ if(!vx.mode||vx.running) return; try{ r.start(); }catch(e2){ vx.needTap=true; vxUI(undefined,'Tap the green button to say the name.'); } },300);
+  }
+  clearTimeout(vx.watch);
+  vx.watch=setTimeout(()=>{ // the browser didn't start listening by itself: ask for a tap from now on
+    if(vx.mode&&!vx.started&&!vx.running){ vx.needTap=true; vxUI(undefined,'Tap the green button, then say the name.'); }
+  },2000);
+}
+function vxTap(){ if(vx.running){ return; } vx.misses=0; vxListen(); }
 function vxStart(){
   if(!VX_SR) return;
   const rows=vxRows(); if(!rows.length) return;
   vx.mode='walk'; vx.list=rows; vx.misses=0;
   const firstEmpty=rows.findIndex(u=>!(vxInput(u)&&vxInput(u).value.trim()));
   vx.i=firstEmpty>=0?firstEmpty:0;
-  vxPrompt(); vxListen();
+  vxPrompt(true); // this tap starts the mic
 }
 function vxOne(uid){
   if(!VX_SR) return;
-  vx.mode='one'; vx.uid=uid; vx.misses=0; vxPrompt(); vxListen();
+  vx.mode='one'; vx.uid=uid; vx.misses=0; vxPrompt(true);
 }
 function vxFinish(){
+  const was=vx.mode;
   const filled=vxRows().filter(u=>vxInput(u)&&vxInput(u).value.trim()).length;
   vxStop();
-  const m=document.getElementById('vx-bar-msg'); if(m) m.textContent=`${filled} hole${filled===1?'':'s'} have a winner. Check the names, then carry on as usual.`;
+  const m=document.getElementById('vx-bar-msg');
+  if(m&&was==='walk') m.textContent=`${filled} hole${filled===1?' has':'s have'} a winner. Check the names, then carry on as usual.`;
 }
 function vxStop(){
-  clearTimeout(vx.timer); vx.mode=null; vxAbort(); vxHighlight(null);
+  clearTimeout(vx.timer); clearTimeout(vx.watch); vx.mode=null;
+  if(vx.rec&&vx.running){ try{ vx.rec.abort(); }catch(e){} }
+  vx.running=false; vxHighlight(null);
   const p=document.getElementById('vx-panel'); if(p) p.style.display='none';
 }
 (function vxInit(){
@@ -5995,9 +6032,10 @@ function vxStop(){
   #vx-panel .vx-choices{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;}
   #vx-panel .vx-choices button{padding:8px 12px;font-size:15px;border:1px solid var(--gm,#2d6a4f);border-radius:6px;background:#f4f8f5;cursor:pointer;}
   #vx-panel .vx-choices button.vx-new{border-style:dashed;background:#fff;}
+  #vx-panel .vx-big{display:block;width:100%;padding:14px 6px;margin-bottom:8px;font-size:17px;font-weight:700;border:none;border-radius:8px;background:var(--gm,#2d6a4f);color:#fff;cursor:pointer;}
+  #vx-panel .vx-big.on{background:#d62828;}
   #vx-panel .vx-btns{display:flex;gap:6px;}
   #vx-panel .vx-btns button{flex:1;padding:10px 4px;font-size:14px;border:1px solid #bbb;border-radius:6px;background:#f7f7f7;cursor:pointer;}
-  #vx-panel .vx-btns .vx-go{background:var(--gm,#2d6a4f);color:#fff;border-color:transparent;font-weight:700;}
   @media print{#vx-panel,.vx-mic,#vx-bar{display:none !important;}}`;
   document.head.appendChild(css);
   const go=()=>{
