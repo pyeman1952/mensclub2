@@ -5726,7 +5726,7 @@ function scClear(){
 // known player list (roster + past weeks, this week's field first). When it isn't
 // sure, it shows the closest names to tap. Nothing is saved until you commit.
 const VX_SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
-const vx = { rec:null, mode:null, list:[], i:0, uid:null, timer:null, watch:null, misses:0, running:false, started:false, got:false, pending:null, errMsg:null, needTap:false };
+const vx = { rec:null, mode:null, list:[], i:0, uid:null, timer:null, watch:null, limit:null, misses:0, running:false, started:false, got:false, pending:null, errMsg:null, needTap:false };
 const VX_NICK = [
   ['robert','bob','rob','bobby','robbie','bert'],['william','bill','will','billy','willy'],
   ['richard','rick','dick','rich','ricky','richie'],['james','jim','jimmy','jamie'],
@@ -5946,52 +5946,59 @@ function vxHeard(alts){
   vxChoices(m.choices, alts[0]);
   if(vxAuto()) vxListen();
 }
-// One recognizer, reused: Safari is happier with that than with a new one each time
-function vxRec(){
-  if(vx.rec) return vx.rec;
-  const r=new VX_SR();
-  r.lang=(navigator.language||'en-US').toLowerCase().startsWith('en')?navigator.language:'en-CA';
-  r.continuous=false; r.interimResults=false; r.maxAlternatives=5;
-  r.onstart=()=>{ vx.running=true; vx.started=true; vxUI(); };
-  r.onresult=e=>{ vx.got=true; vx.misses=0; const res=e.results[e.results.length-1]; const alts=[];
-    for(let k=0;k<res.length;k++) if(res[k]&&res[k].transcript) alts.push(res[k].transcript);
-    vx.pending=alts; };
-  r.onerror=e=>{
-    if(e.error==='aborted'||e.error==='no-speech') return;
-    const msg={ 'not-allowed':'The microphone is blocked for this page. On iPad, turn on Siri &amp; Dictation and allow the microphone for Safari, then tap the green button.',
-      'service-not-allowed':'Speech isn’t allowed here. On iPad, turn on Siri &amp; Dictation in Settings, then tap the green button.',
-      'network':'Voice entry needs an internet connection. Tap the green button to try again.',
-      'audio-capture':'No microphone was found.' }[e.error];
-    if(msg){ vx.got=true; vx.errMsg=msg; }
-  };
-  r.onend=()=>{
-    vx.running=false; clearTimeout(vx.watch);
-    const alts=vx.pending; vx.pending=null;
-    if(!vx.mode){ vxUI(); return; }
-    if(vx.errMsg){ const m=vx.errMsg; vx.errMsg=null; vxUI(undefined,m); return; }
-    if(alts&&alts.length){ vxUI(); vxHeard(alts); return; }
-    if(!vx.got){ vx.misses++;
-      if(vxAuto()&&vx.misses<3){ vxUI(); setTimeout(()=>{ if(vx.mode&&!vx.running) vxListen(); },250); return; }
-      vxUI(undefined,'I didn’t hear a name. Tap the green button and say it again.'); return; }
-    vxUI();
-  };
-  vx.rec=r; return r;
+// A fresh recognizer for each listen, started straight from the tap (that is what
+// worked on the iPad for hole 1). The name is used as soon as Safari hears it,
+// without waiting for Safari to say it has finished, because it can be slow to.
+function vxDetach(){
+  const r=vx.rec; vx.rec=null; vx.running=false; clearTimeout(vx.watch); clearTimeout(vx.limit);
+  if(r){ r.onstart=r.onresult=r.onerror=r.onend=null; try{ r.abort(); }catch(e){} }
 }
 function vxListen(){
   if(!VX_SR||!vx.mode) return;
-  const r=vxRec();
-  if(vx.running) return; // already listening
-  vx.got=false; vx.pending=null; vx.errMsg=null; vx.started=false;
+  vxDetach();
+  let r;
+  try{ r=new VX_SR(); }catch(e){ vxUI(undefined,'Voice entry couldn’t start in this browser.'); return; }
+  r.lang=(navigator.language||'en-US').toLowerCase().startsWith('en')?navigator.language:'en-CA';
+  r.continuous=false; r.interimResults=false; r.maxAlternatives=5;
+  let done=false;
+  const finish=()=>{ if(vx.rec===r) vxDetach(); };
+  r.onstart=()=>{ if(vx.rec!==r) return; vx.started=true; vxUI(); };
+  r.onresult=e=>{
+    if(vx.rec!==r||done) return; done=true;
+    const res=e.results[e.results.length-1]; const alts=[];
+    for(let k=0;k<res.length;k++) if(res[k]&&res[k].transcript) alts.push(res[k].transcript);
+    finish(); vx.misses=0; vxUI();
+    if(alts.length) vxHeard(alts); else vxUI(undefined,'I didn’t catch that. Tap the green button and say it again.');
+  };
+  r.onerror=e=>{
+    if(vx.rec!==r||done) return;
+    if(e.error==='aborted') return;
+    done=true; finish();
+    const msg={ 'not-allowed':'The microphone is blocked for this page. On iPad, turn on Siri &amp; Dictation and allow the microphone for Safari, then tap the green button.',
+      'service-not-allowed':'Speech isn’t allowed here. On iPad, turn on Siri &amp; Dictation in Settings, then tap the green button.',
+      'network':'Voice entry needs an internet connection. Tap the green button to try again.',
+      'audio-capture':'No microphone was found.',
+      'no-speech':'I didn’t hear a name. Tap the green button and say it again.' }[e.error]
+      || `Voice entry stopped (${vxEsc(e.error||'unknown')}). Tap the green button to try again.`;
+    if(e.error==='no-speech'&&vxAuto()&&++vx.misses<3){ vxUI(); setTimeout(()=>{ if(vx.mode&&!vx.running) vxListen(); },250); return; }
+    vxUI(undefined,msg);
+  };
+  r.onend=()=>{
+    if(vx.rec!==r||done) return; done=true; finish();
+    if(!vx.mode) return;
+    if(vxAuto()&&++vx.misses<3){ vxUI(); setTimeout(()=>{ if(vx.mode&&!vx.running) vxListen(); },250); return; }
+    vxUI(undefined,'I didn’t hear a name. Tap the green button and say it again.');
+  };
+  vx.rec=r; vx.running=true; vx.started=false;
   try{ r.start(); }
-  catch(e){ // still winding down from the last name: try once more in a moment
-    setTimeout(()=>{ if(!vx.mode||vx.running) return; try{ r.start(); }catch(e2){ vx.needTap=true; vxUI(undefined,'Tap the green button to say the name.'); } },300);
-  }
-  clearTimeout(vx.watch);
-  vx.watch=setTimeout(()=>{ // the browser didn't start listening by itself: ask for a tap from now on
-    if(vx.mode&&!vx.started&&!vx.running){ vx.needTap=true; vxUI(undefined,'Tap the green button, then say the name.'); }
-  },2000);
+  catch(e){ vxDetach(); vx.needTap=true; vxUI(undefined,'Tap the green button, then say the name.'); return; }
+  vxUI();
+  // a browser that doesn't start by itself (no tap) gets taps from now on
+  vx.watch=setTimeout(()=>{ if(vx.rec===r&&!vx.started&&!vxAuto()) return; if(vx.rec===r&&!vx.started){ vxDetach(); vx.needTap=true; vxUI(undefined,'Tap the green button, then say the name.'); } },3000);
+  // never leave the button stuck on "Listening…"
+  vx.limit=setTimeout(()=>{ if(vx.rec===r&&!done){ done=true; vxDetach(); vxUI(undefined,'I didn’t hear a name. Tap the green button and say it again.'); } },10000);
 }
-function vxTap(){ if(vx.running){ return; } vx.misses=0; vxListen(); }
+function vxTap(){ vx.misses=0; vxListen(); } // a tap always starts listening afresh
 function vxStart(){
   if(!VX_SR) return;
   const rows=vxRows(); if(!rows.length) return;
@@ -6012,9 +6019,7 @@ function vxFinish(){
   if(m&&was==='walk') m.textContent=`${filled} hole${filled===1?' has':'s have'} a winner. Check the names, then carry on as usual.`;
 }
 function vxStop(){
-  clearTimeout(vx.timer); clearTimeout(vx.watch); vx.mode=null;
-  if(vx.rec&&vx.running){ try{ vx.rec.abort(); }catch(e){} }
-  vx.running=false; vxHighlight(null);
+  clearTimeout(vx.timer); vx.mode=null; vxDetach(); vxHighlight(null);
   const p=document.getElementById('vx-panel'); if(p) p.style.display='none';
 }
 (function vxInit(){
