@@ -355,11 +355,19 @@ table.pt tr:last-child td{border-bottom:1px solid var(--bdr);}
             </label>
             <div id="csv-status" style="font-size:11px;color:var(--gm);margin-top:5px;min-height:16px;"></div>
           </div>
+          <div id="saved-scores-box">
+            <div style="font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;">📂 Or pick a saved week</div>
+            <select id="saved-scores-select" onchange="loadSavedScores(this.value)" style="width:100%;padding:9px 10px;border:1px solid var(--bdr);border-radius:var(--rad);font-size:14px;background:var(--wh);color:var(--txt);">
+              <option value="">Loading saved weeks…</option>
+            </select>
+            <div id="saved-scores-status" style="font-size:11px;color:var(--mut);margin-top:5px;min-height:16px;"></div>
+          </div>
         </div>
         <div style="margin-top:12px;display:flex;align-items:center;gap:12px;">
           <button id="import-btn" onclick="runImport()" style="padding:9px 20px;font-size:13px;font-weight:700;background:var(--gm);color:#fff;border:none;border-radius:var(--rad);cursor:pointer;opacity:.4;pointer-events:none;" disabled>⬇ Pre-fill from Files</button>
           <span id="import-msg" style="font-size:12px;color:var(--mut);"></span>
         </div>
+        <div id="scores-save-status" style="font-size:12px;color:var(--mut);margin-top:6px;min-height:0;"></div>
         <div id="import-preview" style="display:none;margin-top:10px;padding:10px 12px;background:var(--gl);border:1px solid #95D5B2;border-radius:var(--rad);font-size:12px;line-height:1.7;"></div>
       </div>
     </div>
@@ -2096,6 +2104,7 @@ function clearEntries(){
   ['A','B','C'].forEach(f=>{ for(let i=1;i<=10;i++) clearNetFlightRow(`NF${f}${i}`); });
   // Clear imported CSV/HTML so re-importing works cleanly
   if(typeof _importStore!=='undefined'){_importStore.csv=null;_importStore.html=null;}
+  {const sel=document.getElementById('saved-scores-select');if(sel)sel.value='';['saved-scores-status','scores-save-status'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent='';});}
   // Reset file input status indicators and import preview box
   ['csv-status','html-status'].forEach(id=>{const el=document.getElementById(id);if(el){el.textContent='';el.style.color='';}});
   ['import-csv','import-html'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
@@ -3405,6 +3414,89 @@ const GH_REPO  = 'mensclub2';
 const GH_FILE  = 'payout-data.json';
 
 function getGHToken(){ try{ return localStorage.getItem('gh_token')||''; }catch(e){return '';} }
+
+// ── Shared weekly scores (saved to the repo's scores/ folder) ────────────────
+// The person who imports a file from GolfSoftware saves a copy; other scorers
+// pick the week from a drop-down. Reading needs no login; saving needs the
+// GitHub token on that device. The preview copy reads sample files from its own
+// branch and never saves anything.
+const SCORES_DIR='scores';
+const SCORES_LIVE = location.hostname==='pyeman1952.github.io';
+const SCORES_REF  = SCORES_LIVE ? 'main' : 'shared-scores-dropdown';
+function scoresFileName(dateStr){ return dateStr + (LEAGUE==='wed' ? '-wed' : '') + '.csv'; }
+function scoresLabel(fname){
+  const m=fname.match(/^(\d{4})-(\d{2})-(\d{2})(-wed)?\.csv$/); if(!m) return null;
+  const d=new Date(+m[1],+m[2]-1,+m[3]);
+  return d.toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+}
+async function populateSavedScores(keep){
+  const sel=document.getElementById('saved-scores-select');
+  const st=document.getElementById('saved-scores-status');
+  if(!sel) return;
+  try{
+    const headers={'Accept':'application/vnd.github.v3+json'};
+    const t=getGHToken(); if(t) headers.Authorization='token '+t;
+    const r=await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${SCORES_DIR}?ref=${SCORES_REF}&cb=${Date.now()}`,{headers,cache:'no-store'});
+    let files=[];
+    if(r.ok){ files=(await r.json()).map(f=>f.name); }
+    else if(r.status!==404){ throw new Error('GitHub answered '+r.status); }
+    const wantWed=(LEAGUE==='wed');
+    files=files.filter(n=>scoresLabel(n) && (/-wed\.csv$/.test(n)===wantWed)).sort().reverse();
+    sel.innerHTML = files.length
+      ? '<option value="">Choose a week…</option>'+files.map(n=>`<option value="${n}">${scoresLabel(n)}</option>`).join('')
+      : '<option value="">No saved weeks yet</option>';
+    if(keep && files.includes(keep)) sel.value=keep;
+    if(st && !keep) st.textContent = SCORES_LIVE ? '' : 'Preview copy: these are made-up sample weeks.';
+  }catch(e){
+    sel.innerHTML='<option value="">Couldn\'t load saved weeks</option>';
+    if(st){ st.textContent='⚠ Could not reach GitHub. Check the internet connection and reload.'; st.style.color='var(--red)'; }
+  }
+}
+async function loadSavedScores(fname){
+  const st=document.getElementById('saved-scores-status');
+  if(!fname) return;
+  st.style.color='var(--mut)'; st.textContent='Loading…';
+  try{
+    const r=await fetch(`https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/${SCORES_REF}/${SCORES_DIR}/${fname}?cb=${Date.now()}`,{cache:'no-store'});
+    if(!r.ok) throw new Error('GitHub answered '+r.status);
+    _importStore.csv=await r.text(); _importStore.html=null; _importStore.src='saved';
+    const fi=document.getElementById('import-csv'); if(fi) fi.value='';
+    const csvSt=document.getElementById('csv-status'); if(csvSt) csvSt.textContent='';
+    const btn=document.getElementById('import-btn'); if(btn){ btn.disabled=false; btn.style.opacity='1'; btn.style.pointerEvents='auto'; }
+    st.style.color='var(--gm)'; st.textContent='✓ Loaded '+scoresLabel(fname);
+    const ss=document.getElementById('scores-save-status'); if(ss) ss.textContent='';
+    runImport();
+  }catch(e){
+    st.style.color='var(--red)'; st.textContent='⚠ Could not load that week: '+e.message;
+  }
+}
+async function saveScoresForOthers(csvText){
+  const ss=document.getElementById('scores-save-status'); if(!ss) return;
+  const dateStr=(document.getElementById('t-date')||{}).value||'';
+  ss.style.color='var(--mut)';
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)){ ss.textContent='This week\'s file wasn\'t saved for other scorers because it has no date. Set the Date and press Pre-fill again.'; return; }
+  const fname=scoresFileName(dateStr);
+  if(!SCORES_LIVE){ ss.textContent=`Preview copy: on the live site this file would be saved as ${scoresLabel(fname)} for other scorers. Nothing was saved.`; return; }
+  const token=getGHToken();
+  if(!token){ ss.textContent='This week\'s file wasn\'t shared, because this device has no GitHub token. Add it under Balances to share files.'; return; }
+  ss.textContent='Saving this week\'s file for other scorers…';
+  const headers={'Authorization':`token ${token}`,'Accept':'application/vnd.github.v3+json','Content-Type':'application/json'};
+  const apiUrl=`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${SCORES_DIR}/${fname}`;
+  try{
+    let sha=null;
+    const cur=await fetch(apiUrl+'?ref=main&cb='+Date.now(),{headers,cache:'no-store'});
+    if(cur.ok){ sha=(await cur.json()).sha; }
+    const body={message:`Save scores for ${dateStr}${LEAGUE==='wed'?' (Wednesday)':''}`,content:btoa(unescape(encodeURIComponent(csvText))),branch:'main'};
+    if(sha) body.sha=sha;
+    const res=await fetch(apiUrl,{method:'PUT',headers,body:JSON.stringify(body)});
+    if(!res.ok){ const err=await res.json().catch(()=>({})); throw new Error(err.message||('GitHub answered '+res.status)); }
+    ss.style.color='var(--gm)'; ss.textContent=`✓ Saved for other scorers as ${scoresLabel(fname)}.`;
+    populateSavedScores(fname);
+  }catch(e){
+    ss.style.color='var(--red)'; ss.textContent='⚠ Couldn\'t save this week\'s file for other scorers: '+e.message;
+  }
+}
+setTimeout(()=>populateSavedScores(),0);
 function setGHToken(t){ try{ localStorage.setItem('gh_token',t); }catch(e){} }
 
 // ── Backup status display ──────────────────────────────────────────────────────
@@ -4088,7 +4180,7 @@ function handleImportFileChange(){
   if(csvFile){
     reads.push(new Promise(res=>{
       const r=new FileReader();
-      r.onload=e=>{ _importStore.csv=e.target.result; csvSt.textContent='✓ '+csvFile.name; csvSt.style.color='var(--gm)'; res(); };
+      r.onload=e=>{ _importStore.csv=e.target.result; _importStore.src='file'; csvSt.textContent='✓ '+csvFile.name; csvSt.style.color='var(--gm)'; const sel=document.getElementById('saved-scores-select'); if(sel) sel.value=''; const sst=document.getElementById('saved-scores-status'); if(sst) sst.textContent=''; res(); };
       r.onerror=()=>{ csvSt.textContent='⚠ Could not read file'; csvSt.style.color='var(--red)'; res(); };
       r.readAsText(csvFile);
     }));
@@ -4586,6 +4678,9 @@ function runImport(){
   if(errors.length) summary.push('⚠ '+errors.join(' | '));
   prev.innerHTML=summary.map(s=>`<div>${s}</div>`).join('');
   prev.style.display='block';
+
+  // Share this week's scores file so other scorers can pick it from the drop-down
+  if(csvData && _importStore.src==='file') saveScoresForOthers(_importStore.csv);
 
   // Scroll to Tournament Details
   document.getElementById('t-week').scrollIntoView({behavior:'smooth', block:'center'});
