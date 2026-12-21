@@ -1,6 +1,727 @@
 {
   "weeks": [
     {
+      "id": "2026_12_20",
+      "name": "Week Week 11 — Regular Golf",
+      "date": "December 20, 2026",
+      "notes": "Shotgun on the back nine teed off 12:30 very cold",
+      "cancelled": false,
+      "players": 17,
+      "gnPool": 170,
+      "skinsPool": 85,
+      "pogPool": 85,
+      "league": "sun",
+      "holesPlayed": "back",
+      "recordedAt": "2026-12-21T02:40:06.684Z",
+      "grossRows": [],
+      "flights": {
+        "A": [],
+        "B": [],
+        "C": []
+      },
+      "flightNames": {
+        "A": "Flight A",
+        "B": "Flight B",
+        "C": "Flight C",
+        "D": "Flight D"
+      },
+      "flightRanges": {
+        "A": "0-5",
+        "B": "6-11",
+        "C": "12-17",
+        "D": "18+"
+      },
+      "net": [
+        {
+          "place": 1,
+          "pname": "Follis, Craig",
+          "gross": "37",
+          "score": "36",
+          "hcp": "1",
+          "cb": false,
+          "prize": "30",
+          "flt": "A"
+        },
+        {
+          "place": 2,
+          "pname": "Haigh, Iain",
+          "gross": "38",
+          "score": "37",
+          "hcp": "1",
+          "cb": false,
+          "prize": "10",
+          "flt": "A"
+        },
+        {
+          "place": 3,
+          "pname": "McLean, Ian",
+          "gross": "40",
+          "score": "37",
+          "hcp": "3",
+          "cb": false,
+          "prize": "10",
+          "flt": "A"
+        },
+        {
+          "place": 4,
+          "pname": "VanVelzen, Paul",
+          "gross": "41",
+          "score": "37",
+          "hcp": "4",
+          "cb": false,
+          "prize": "10",
+          "flt": "A"
+        },
+        {
+          "place": 1,
+          "pname": "Smith, Darrell",
+          "gross": "42",
+          "score": "35",
+          "hcp": "7",
+          "cb": false,
+          "prize": "",
+          "flt": "B"
+        },
+        {
+          "place": 2,
+          "pname": "Corkery, Tim",
+          "gross": "43",
+          "score": "37",
+          "hcp": "6",
+          "cb": false,
+          "prize": "15",
+          "flt": "B"
+        },
+        {
+          "place": 3,
+          "pname": "Tarbuck, Bob",
+          "gross": "45",
+          "score": "37",
+          "hcp": "8",
+          "cb": false,
+          "prize": "15",
+          "flt": "B"
+        },
+        {
+          "place": 1,
+          "pname": "Dewitt, Steve",
+          "gross": "46",
+          "score": "36",
+          "hcp": "10",
+          "cb": false,
+          "prize": "25",
+          "flt": "C"
+        },
+        {
+          "place": 2,
+          "pname": "Fauteux, Dave",
+          "gross": "50",
+          "score": "39",
+          "hcp": "11",
+          "cb": false,
+          "prize": "20",
+          "flt": "C"
+        },
+        {
+          "place": 3,
+          "pname": "Davis, Jack",
+          "gross": "51",
+          "score": "41",
+          "hcp": "10",
+          "cb": false,
+          "prize": "10",
+          "flt": "C"
+        }
+      ],
+      "skins": [
+        {
+          "hole": 1,
+          "winner": "",
+          "score": "",
+          "gross": "",
+          "runPot": 62,
+          "payout": 62,
+          "stored": 62,
+          "weekly": 0,
+          "paid": false,
+          "guest": false,
+          "flt": ""
+        },
+        {
+          "hole": 2,
+          "winner": "",
+          "score": "",
+          "gross": "",
+          "runPot": 13,
+          "payout": 13,
+          "stored": 13,
+          "weekly": 0,
+          "paid": false,
+          "guest": false,
+          "flt": ""
+        },
+        {
+          "hole": 5,
+          "winner": "",
+          "score": "",
+          "gross": "",
+          "runPot": 62,
+          "payout": 62,
+          "stored": 62,
+          "weekly": 0,
+          "paid": false,
+          "guest": false,
+          "flt": ""
+        },
+        {
+          "hole": 6,
+          "winner": "",
+          "score": "",
+          "gross": "",
+          "runPot": 0,
+          "payout": 0,
+          "stored": 0,
+          "weekly": 0,
+          "paid": false,
+          "guest": false,
+          "flt": ""
+        },
+        {
+          "hole": 7,
+          "winner": "",
+          "score": "",
+          "gross": "",
+          "runPot": 13,
+          "payout": 13,
+          "stored": 13,
+          "weekly": 0,
+          "paid": false,
+          "guest": false,
+          "flt": ""
+        },
+        {
+          "hole": 8,
+          "winner": "",
+          "score": "",
+          "gross": "",
+          "runPot": 13,
+          "payout": 13,
+          "stored": 13,
+          "weekly": 0,
+          "paid": false,
+          "guest": false,
+          "flt": ""
+        },
+        {
+          "hole": 9,
+          "winner": "",
+          "score": "",
+          "gross": "",
+          "runPot": 28,
+          "payout": 28,
+          "stored": 28,
+          "weekly": 0,
+          "paid": false,
+          "guest": false,
+          "flt": ""
+        },
+        {
+          "hole": 11,
+          "winner": "",
+          "score": "",
+          "gross": "",
+          "runPot": 14.16,
+          "payout": 14.16,
+          "stored": 0,
+          "weekly": 14.16,
+          "paid": false,
+          "guest": false,
+          "flt": ""
+        },
+        {
+          "hole": 12,
+          "winner": "",
+          "score": "",
+          "gross": "",
+          "runPot": 27.16,
+          "payout": 27.16,
+          "stored": 13,
+          "weekly": 14.16,
+          "paid": false,
+          "guest": false,
+          "flt": "B"
+        },
+        {
+          "hole": 13,
+          "winner": "",
+          "score": "",
+          "gross": "",
+          "runPot": 27.16,
+          "payout": 27.16,
+          "stored": 13,
+          "weekly": 14.16,
+          "paid": false,
+          "guest": false,
+          "flt": "A"
+        },
+        {
+          "hole": 14,
+          "winner": "Dewitt, Steve",
+          "score": "4N",
+          "gross": "",
+          "runPot": 14.16,
+          "payout": 14.16,
+          "stored": 0,
+          "weekly": 14.16,
+          "paid": true,
+          "guest": false,
+          "flt": "C"
+        },
+        {
+          "hole": 16,
+          "winner": "",
+          "score": "",
+          "gross": "",
+          "runPot": 14.16,
+          "payout": 14.16,
+          "stored": 0,
+          "weekly": 14.16,
+          "paid": false,
+          "guest": false,
+          "flt": "A"
+        },
+        {
+          "hole": 18,
+          "winner": "",
+          "score": "",
+          "gross": "",
+          "runPot": 14.16,
+          "payout": 14.16,
+          "stored": 0,
+          "weekly": 14.16,
+          "paid": false,
+          "guest": false,
+          "flt": ""
+        }
+      ],
+      "pog": [
+        {
+          "hole": 3,
+          "winner": "",
+          "runPot": 441,
+          "payout": 441,
+          "stored": 441,
+          "weekly": 0,
+          "paid": false,
+          "guest": false,
+          "flt": ""
+        },
+        {
+          "hole": 4,
+          "winner": "",
+          "runPot": 0,
+          "payout": 0,
+          "stored": 0,
+          "weekly": 0,
+          "paid": false,
+          "guest": false,
+          "flt": ""
+        },
+        {
+          "hole": 10,
+          "winner": "",
+          "runPot": 104.33,
+          "payout": 104.33,
+          "stored": 76,
+          "weekly": 28.33,
+          "paid": false,
+          "guest": false,
+          "flt": ""
+        },
+        {
+          "hole": 15,
+          "winner": "",
+          "runPot": 104.33,
+          "payout": 104.33,
+          "stored": 76,
+          "weekly": 28.33,
+          "paid": false,
+          "guest": false,
+          "flt": ""
+        },
+        {
+          "hole": 17,
+          "winner": "",
+          "runPot": 28.33,
+          "payout": 28.33,
+          "stored": 0,
+          "weekly": 28.33,
+          "paid": false,
+          "guest": false,
+          "flt": ""
+        }
+      ],
+      "skill": [
+        {
+          "hole": 10,
+          "winner": "Webber, Carl",
+          "prize": "KP, Sponsored by Subway",
+          "cash": 0,
+          "pref": ""
+        },
+        {
+          "hole": 10,
+          "winner": "Nickerson, Corey",
+          "prize": "LP, Sponsored by the Men's Club — credit in Pro Shop",
+          "cash": 20,
+          "pref": ""
+        },
+        {
+          "hole": 11,
+          "winner": "Smith, Darrell",
+          "prize": "KP 2nd shot, Flight B Sponsored by Speer Golf",
+          "cash": 0,
+          "pref": ""
+        },
+        {
+          "hole": 11,
+          "winner": "Haigh, Iain",
+          "prize": "LP, Sponsored by the Men's Club — credit in Pro Shop",
+          "cash": 20,
+          "pref": ""
+        },
+        {
+          "hole": 12,
+          "winner": "Follis, Craig",
+          "prize": "KP 2nd shot, Flight A Sponsored by Speer Golf",
+          "cash": 0,
+          "pref": ""
+        },
+        {
+          "hole": 12,
+          "winner": "VanVelzen, Paul",
+          "prize": "LP, Sponsored by Speer Golf",
+          "cash": 0,
+          "pref": ""
+        },
+        {
+          "hole": 13,
+          "winner": "Davis, Jack",
+          "prize": "LP, Sponsored by the Men's Club — credit in bar",
+          "cash": 20,
+          "pref": ""
+        },
+        {
+          "hole": 14,
+          "winner": "Haigh, Iain",
+          "prize": "LP, Sponsored by the Men's Club — credit in bar",
+          "cash": 20,
+          "pref": ""
+        },
+        {
+          "hole": 18,
+          "winner": "Corkery, Tim",
+          "prize": "LP, Beer and Burger Sponsored by Tillicum Lounge (Becky and Mark)",
+          "cash": 0,
+          "pref": ""
+        }
+      ],
+      "meat": [],
+      "ff": null,
+      "rdData": [],
+      "moneyWinners": [
+        {
+          "name": "Corkery, Tim",
+          "pref": {
+            "bar": 0,
+            "proshop": 15,
+            "cash": 0,
+            "cheque": 0,
+            "other": ""
+          },
+          "gross": 0,
+          "net": 15,
+          "skins": 0,
+          "pog": 0,
+          "skill": 0,
+          "draw": 0,
+          "total": 15,
+          "weeks": 1,
+          "flt": "B"
+        },
+        {
+          "name": "Davis, Jack",
+          "pref": {
+            "bar": 20,
+            "proshop": 10,
+            "cash": 0,
+            "cheque": 0,
+            "other": ""
+          },
+          "gross": 0,
+          "net": 10,
+          "skins": 0,
+          "pog": 0,
+          "skill": 20,
+          "draw": 0,
+          "total": 30,
+          "weeks": 1,
+          "flt": "C"
+        },
+        {
+          "name": "Dewitt, Steve",
+          "pref": {
+            "bar": 0,
+            "proshop": 39.16,
+            "cash": 0,
+            "cheque": 0,
+            "other": ""
+          },
+          "gross": 0,
+          "net": 25,
+          "skins": 14.16,
+          "pog": 0,
+          "skill": 0,
+          "draw": 0,
+          "total": 39.16,
+          "weeks": 1,
+          "flt": "C"
+        },
+        {
+          "name": "Fauteux, Dave",
+          "pref": {
+            "bar": 20,
+            "proshop": 0,
+            "cash": 0,
+            "cheque": 0,
+            "other": ""
+          },
+          "gross": 0,
+          "net": 20,
+          "skins": 0,
+          "pog": 0,
+          "skill": 0,
+          "draw": 0,
+          "total": 20,
+          "weeks": 1,
+          "flt": "C"
+        },
+        {
+          "name": "Follis, Craig",
+          "pref": {
+            "bar": 30,
+            "proshop": 0,
+            "cash": 0,
+            "cheque": 0,
+            "other": ""
+          },
+          "gross": 0,
+          "net": 30,
+          "skins": 0,
+          "pog": 0,
+          "skill": 0,
+          "draw": 0,
+          "total": 30,
+          "weeks": 1,
+          "flt": "A"
+        },
+        {
+          "name": "Haigh, Iain",
+          "pref": {
+            "bar": 20,
+            "proshop": 30,
+            "cash": 0,
+            "cheque": 0,
+            "other": ""
+          },
+          "gross": 0,
+          "net": 10,
+          "skins": 0,
+          "pog": 0,
+          "skill": 40,
+          "draw": 0,
+          "total": 50,
+          "weeks": 1,
+          "flt": "A"
+        },
+        {
+          "name": "McLean, Ian",
+          "pref": {
+            "bar": 10,
+            "proshop": 0,
+            "cash": 0,
+            "cheque": 0,
+            "other": ""
+          },
+          "gross": 0,
+          "net": 10,
+          "skins": 0,
+          "pog": 0,
+          "skill": 0,
+          "draw": 0,
+          "total": 10,
+          "weeks": 1,
+          "flt": "A"
+        },
+        {
+          "name": "Nickerson, Corey",
+          "pref": {
+            "bar": 0,
+            "proshop": 20,
+            "cash": 0,
+            "cheque": 0,
+            "other": ""
+          },
+          "gross": 0,
+          "net": 0,
+          "skins": 0,
+          "pog": 0,
+          "skill": 20,
+          "draw": 0,
+          "total": 20,
+          "weeks": 1
+        },
+        {
+          "name": "Tarbuck, Bob",
+          "pref": {
+            "bar": 15,
+            "proshop": 0,
+            "cash": 0,
+            "cheque": 0,
+            "other": ""
+          },
+          "gross": 0,
+          "net": 15,
+          "skins": 0,
+          "pog": 0,
+          "skill": 0,
+          "draw": 0,
+          "total": 15,
+          "weeks": 1,
+          "flt": "B"
+        },
+        {
+          "name": "VanVelzen, Paul",
+          "pref": {
+            "bar": 0,
+            "proshop": 10,
+            "cash": 0,
+            "cheque": 0,
+            "other": ""
+          },
+          "gross": 0,
+          "net": 10,
+          "skins": 0,
+          "pog": 0,
+          "skill": 0,
+          "draw": 0,
+          "total": 10,
+          "weeks": 1,
+          "flt": "A"
+        }
+      ],
+      "totals": {
+        "gross": 0,
+        "net": 145,
+        "skins": 14.16,
+        "pog": 0,
+        "skill": 80,
+        "draw": 0
+      },
+      "potsAfter": {
+        "sk_1": {
+          "pot": 62,
+          "updatedAt": "November 15, 2026",
+          "lastWinner": "Yarrow, Ben"
+        },
+        "sk_2": {
+          "pot": 13,
+          "updatedAt": "December 6, 2026",
+          "lastWinner": "Rallison, Jordan"
+        },
+        "sk_5": {
+          "pot": 62,
+          "updatedAt": "November 15, 2026",
+          "lastWinner": "Yarrow, Ben"
+        },
+        "sk_6": {
+          "pot": 0,
+          "updatedAt": "December 13, 2026",
+          "lastWinner": "Fauteux, Dave"
+        },
+        "sk_7": {
+          "pot": 13,
+          "updatedAt": "December 6, 2026",
+          "lastWinner": "Skinner, Trent"
+        },
+        "sk_8": {
+          "pot": 13,
+          "updatedAt": "December 6, 2026",
+          "lastWinner": "Murray, Scott"
+        },
+        "sk_9": {
+          "pot": 28,
+          "updatedAt": "November 29, 2026",
+          "lastWinner": "Carr-Hilton, Mitch"
+        },
+        "sk_11": {
+          "pot": 14.16,
+          "updatedAt": "December 13, 2026",
+          "lastWinner": "Barr, Bob"
+        },
+        "sk_12": {
+          "pot": 27.16,
+          "updatedAt": "December 6, 2026",
+          "lastWinner": "O'Kane, Paul"
+        },
+        "sk_13": {
+          "pot": 27.16,
+          "updatedAt": "December 6, 2026",
+          "lastWinner": "Ferguson, Larry"
+        },
+        "sk_14": {
+          "pot": 0,
+          "updatedAt": "December 20, 2026",
+          "lastWinner": "Dewitt, Steve"
+        },
+        "sk_16": {
+          "pot": 14.16,
+          "updatedAt": "December 13, 2026",
+          "lastWinner": "Koster, Greg"
+        },
+        "sk_18": {
+          "pot": 14.16,
+          "updatedAt": "December 13, 2026",
+          "lastWinner": "Nickerson, Corey"
+        },
+        "pg_3": {
+          "pot": 441,
+          "updatedAt": null,
+          "lastWinner": null
+        },
+        "pg_4": {
+          "pot": 0,
+          "updatedAt": "December 13, 2026",
+          "lastWinner": "Kussauer, Ralph"
+        },
+        "pg_10": {
+          "pot": 104.33,
+          "updatedAt": "November 29, 2026",
+          "lastWinner": "Alberti, Silvio"
+        },
+        "pg_15": {
+          "pot": 104.33,
+          "updatedAt": "November 29, 2026",
+          "lastWinner": "VanVelzen, Paul"
+        },
+        "pg_17": {
+          "pot": 28.33,
+          "updatedAt": "December 13, 2026",
+          "lastWinner": "Murray, Scott"
+        }
+      }
+    },
+    {
       "id": "2026_12_13",
       "name": "Week 10 Ã¢ÂÂ Regular Golf",
       "date": "December 13, 2026",
@@ -10682,6 +11403,156 @@
     }
   ],
   "season": {
+    "Corkery, Tim": {
+      "name": "Corkery, Tim",
+      "pref": {
+        "bar": 0,
+        "proshop": 15,
+        "cash": 0,
+        "cheque": 0,
+        "other": ""
+      },
+      "gross": 0,
+      "net": 30,
+      "skins": 0,
+      "pog": 0,
+      "draw": 0,
+      "total": 30,
+      "weeks": 2,
+      "played": 0
+    },
+    "Davis, Jack": {
+      "name": "Davis, Jack",
+      "pref": {
+        "bar": 20,
+        "proshop": 10,
+        "cash": 0,
+        "cheque": 0,
+        "other": ""
+      },
+      "gross": 0,
+      "net": 10,
+      "skins": 0,
+      "pog": 0,
+      "draw": 0,
+      "total": 30,
+      "weeks": 1,
+      "played": 0
+    },
+    "Dewitt, Steve": {
+      "name": "Dewitt, Steve",
+      "pref": "Pro Shop",
+      "gross": 30,
+      "net": 80,
+      "skins": 193.16,
+      "pog": 0,
+      "draw": 0,
+      "total": 303.15999999999997,
+      "weeks": 6,
+      "played": 0
+    },
+    "Fauteux, Dave": {
+      "name": "Fauteux, Dave",
+      "pref": {
+        "bar": 40,
+        "proshop": 0,
+        "cash": 0,
+        "cheque": 0,
+        "other": ""
+      },
+      "gross": 0,
+      "net": 105,
+      "skins": 28,
+      "pog": 0,
+      "draw": 40,
+      "total": 173,
+      "weeks": 6,
+      "played": 0
+    },
+    "Follis, Craig": {
+      "name": "Follis, Craig",
+      "pref": "Bar",
+      "gross": 45,
+      "net": 125,
+      "skins": 147,
+      "pog": 0,
+      "draw": 40,
+      "total": 357,
+      "weeks": 8,
+      "played": 0
+    },
+    "Haigh, Iain": {
+      "name": "Haigh, Iain",
+      "pref": "Pro Shop",
+      "gross": 45,
+      "net": 105,
+      "skins": 31,
+      "pog": 106,
+      "draw": 0,
+      "total": 273,
+      "weeks": 8,
+      "played": 0
+    },
+    "McLean, Ian": {
+      "name": "McLean, Ian",
+      "pref": {
+        "bar": 25,
+        "proshop": 0,
+        "cash": 0,
+        "cheque": 0,
+        "other": ""
+      },
+      "gross": 0,
+      "net": 60,
+      "skins": 0,
+      "pog": 0,
+      "draw": 0,
+      "total": 60,
+      "weeks": 3,
+      "played": 0
+    },
+    "Nickerson, Corey": {
+      "name": "Nickerson, Corey",
+      "pref": "Pro Shop",
+      "gross": 20,
+      "net": 60,
+      "skins": 28,
+      "pog": 98,
+      "draw": 0,
+      "total": 246,
+      "weeks": 6,
+      "played": 0
+    },
+    "Tarbuck, Bob": {
+      "name": "Tarbuck, Bob",
+      "pref": "Bar",
+      "gross": 0,
+      "net": 55,
+      "skins": 0,
+      "pog": 44,
+      "draw": 0,
+      "total": 99,
+      "weeks": 4,
+      "played": 0
+    },
+    "VanVelzen, Paul": {
+      "name": "VanVelzen, Paul",
+      "pref": {
+        "bar": 0,
+        "proshop": 10,
+        "cash": 0,
+        "cheque": 0,
+        "other": ""
+      },
+      "gross": 45,
+      "net": 55,
+      "skins": 15,
+      "pog": 50,
+      "draw": 42,
+      "total": 207,
+      "weeks": 7,
+      "played": 0
+    },
     "Barr, Bob": {
       "name": "Barr, Bob",
       "pref": {
@@ -10712,24 +11583,6 @@
       "weeks": 4,
       "played": 0
     },
-    "Fauteux, Dave": {
-      "name": "Fauteux, Dave",
-      "pref": {
-        "bar": 40,
-        "proshop": 0,
-        "cash": 0,
-        "cheque": 0,
-        "other": ""
-      },
-      "gross": 0,
-      "net": 85,
-      "skins": 28,
-      "pog": 0,
-      "draw": 40,
-      "total": 153,
-      "weeks": 5,
-      "played": 0
-    },
     "Ferguson, Larry": {
       "name": "Ferguson, Larry",
       "pref": {
@@ -10746,18 +11599,6 @@
       "draw": 0,
       "total": 45,
       "weeks": 3,
-      "played": 0
-    },
-    "Follis, Craig": {
-      "name": "Follis, Craig",
-      "pref": "Bar",
-      "gross": 45,
-      "net": 95,
-      "skins": 147,
-      "pog": 0,
-      "draw": 40,
-      "total": 327,
-      "weeks": 7,
       "played": 0
     },
     "Friesen, Crystal": {
@@ -10788,18 +11629,6 @@
       "draw": 0,
       "total": 74,
       "weeks": 4,
-      "played": 0
-    },
-    "Haigh, Iain": {
-      "name": "Haigh, Iain",
-      "pref": "Pro Shop",
-      "gross": 45,
-      "net": 95,
-      "skins": 31,
-      "pog": 106,
-      "draw": 0,
-      "total": 223,
-      "weeks": 7,
       "played": 0
     },
     "Hunt, Larry": {
@@ -10886,24 +11715,6 @@
       "weeks": 7,
       "played": 0
     },
-    "McLean, Ian": {
-      "name": "McLean, Ian",
-      "pref": {
-        "bar": 25,
-        "proshop": 0,
-        "cash": 0,
-        "cheque": 0,
-        "other": ""
-      },
-      "gross": 0,
-      "net": 50,
-      "skins": 0,
-      "pog": 0,
-      "draw": 0,
-      "total": 50,
-      "weeks": 2,
-      "played": 0
-    },
     "Murray, Scott": {
       "name": "Murray, Scott",
       "pref": "Bar",
@@ -10913,18 +11724,6 @@
       "pog": 76,
       "draw": 0,
       "total": 185,
-      "weeks": 5,
-      "played": 0
-    },
-    "Nickerson, Corey": {
-      "name": "Nickerson, Corey",
-      "pref": "Pro Shop",
-      "gross": 20,
-      "net": 60,
-      "skins": 28,
-      "pog": 98,
-      "draw": 0,
-      "total": 226,
       "weeks": 5,
       "played": 0
     },
@@ -11024,24 +11823,6 @@
       "weeks": 5,
       "played": 0
     },
-    "VanVelzen, Paul": {
-      "name": "VanVelzen, Paul",
-      "pref": {
-        "bar": 0,
-        "proshop": 10,
-        "cash": 0,
-        "cheque": 0,
-        "other": ""
-      },
-      "gross": 45,
-      "net": 45,
-      "skins": 15,
-      "pog": 50,
-      "draw": 42,
-      "total": 197,
-      "weeks": 6,
-      "played": 0
-    },
     "Webber, Carl": {
       "name": "Webber, Carl",
       "pref": "Pro Shop",
@@ -11094,18 +11875,6 @@
       "draw": 0,
       "total": 201.15,
       "weeks": 6,
-      "played": 0
-    },
-    "Dewitt, Steve": {
-      "name": "Dewitt, Steve",
-      "pref": "Pro Shop",
-      "gross": 30,
-      "net": 55,
-      "skins": 179,
-      "pog": 0,
-      "draw": 0,
-      "total": 264,
-      "weeks": 5,
       "played": 0
     },
     "Green, Jim": {
@@ -11207,24 +11976,6 @@
       "pog": 0,
       "draw": 0,
       "total": 20,
-      "weeks": 1,
-      "played": 0
-    },
-    "Corkery, Tim": {
-      "name": "Corkery, Tim",
-      "pref": {
-        "bar": 0,
-        "proshop": 15,
-        "cash": 0,
-        "cheque": 0,
-        "other": ""
-      },
-      "gross": 0,
-      "net": 15,
-      "skins": 0,
-      "pog": 0,
-      "draw": 0,
-      "total": 15,
       "weeks": 1,
       "played": 0
     },
@@ -11522,18 +12273,6 @@
       "weeks": 2,
       "played": 0
     },
-    "Tarbuck, Bob": {
-      "name": "Tarbuck, Bob",
-      "pref": "Bar",
-      "gross": 0,
-      "net": 40,
-      "skins": 0,
-      "pog": 44,
-      "draw": 0,
-      "total": 84,
-      "weeks": 3,
-      "played": 0
-    },
     "Titchener, Peter": {
       "name": "Titchener, Peter",
       "pref": {
@@ -11668,32 +12407,32 @@
       "lastWinner": "Carr-Hilton, Mitch"
     },
     "sk_11": {
-      "pot": 0,
+      "pot": 14.16,
       "updatedAt": "December 13, 2026",
       "lastWinner": "Barr, Bob"
     },
     "sk_12": {
-      "pot": 13,
+      "pot": 27.16,
       "updatedAt": "December 6, 2026",
       "lastWinner": "O'Kane, Paul"
     },
     "sk_13": {
-      "pot": 13,
+      "pot": 27.16,
       "updatedAt": "December 6, 2026",
       "lastWinner": "Ferguson, Larry"
     },
     "sk_14": {
       "pot": 0,
-      "updatedAt": "December 13, 2026",
-      "lastWinner": "Koster, Greg"
+      "updatedAt": "December 20, 2026",
+      "lastWinner": "Dewitt, Steve"
     },
     "sk_16": {
-      "pot": 0,
+      "pot": 14.16,
       "updatedAt": "December 13, 2026",
       "lastWinner": "Koster, Greg"
     },
     "sk_18": {
-      "pot": 0,
+      "pot": 14.16,
       "updatedAt": "December 13, 2026",
       "lastWinner": "Nickerson, Corey"
     },
@@ -11708,911 +12447,19 @@
       "lastWinner": "Kussauer, Ralph"
     },
     "pg_10": {
-      "pot": 76,
+      "pot": 104.33,
       "updatedAt": "November 29, 2026",
       "lastWinner": "Alberti, Silvio"
     },
     "pg_15": {
-      "pot": 76,
+      "pot": 104.33,
       "updatedAt": "November 29, 2026",
       "lastWinner": "VanVelzen, Paul"
     },
     "pg_17": {
-      "pot": 0,
+      "pot": 28.33,
       "updatedAt": "December 13, 2026",
       "lastWinner": "Murray, Scott"
     }
-  },
-  "players": [
-    {
-      "name": "Achen, Chuck",
-      "destination": "Pro Shop",
-      "ace": false
-    },
-    {
-      "name": "Alberti, Silvio",
-      "destination": "Pro Shop",
-      "ace": true
-    },
-    {
-      "name": "Allan, Keith",
-      "destination": "Bar",
-      "ace": true
-    },
-    {
-      "name": "Appleyard, Laurie",
-      "destination": "Bar",
-      "ace": false
-    },
-    {
-      "name": "Arduini, Randy",
-      "destination": "Bar",
-      "ace": false
-    },
-    {
-      "name": "Baker, Ted",
-      "destination": "Pro Shop",
-      "ace": true
-    },
-    {
-      "name": "Banks, Shane",
-      "destination": "Pro Shop",
-      "ace": true
-    },
-    {
-      "name": "Barr, Bob",
-      "destination": "Bar",
-      "ace": false
-    },
-    {
-      "name": "Barr, Jim",
-      "destination": "",
-      "ace": false
-    },
-    {
-      "name": "Begley, David",
-      "destination": "",
-      "ace": false
-    },
-    {
-      "name": "Benedictson, Brian",
-      "destination": "Pro Shop",
-      "ace": false
-    },
-    {
-      "name": "Bennett, James",
-      "destination": "",
-      "ace": false
-    },
-    {
-      "name": "Bennett, Randy",
-      "destination": "Bar",
-      "ace": true
-    },
-    {
-      "name": "Bews, Alex",
-      "destination": "",
-      "ace": false
-    },
-    {
-      "name": "Bishop, Bo",
-      "destination": "Pro Shop",
-      "ace": true
-    },
-    {
-      "name": "Bohmer, Gordon",
-      "destination": "Pro Shop",
-      "ace": true
-    },
-    {
-      "name": "Bool, Ken",
-      "destination": "",
-      "ace": false
-    },
-    {
-      "name": "Boudreault, Andre",
-      "destination": "Pro Shop",
-      "ace": true
-    },
-    {
-      "name": "Brown, Arthur",
-      "destination": "Pro Shop",
-      "ace": false
-    },
-    {
-      "name": "Brown, Bruce",
-      "destination": "Pro Shop",
-      "ace": false
-    },
-    {
-      "name": "Brown, Robert",
-      "destination": "Bar",
-      "ace": false
-    },
-    {
-      "name": "Brown, Scott",
-      "destination": "Pro Shop",
-      "ace": false
-    },
-    {
-      "name": "Brownlee, John",
-      "destination": "Bar",
-      "ace": false
-    },
-    {
-      "name": "Brubacher, Dave",
-      "destination": "Pro Shop",
-      "ace": false
-    },
-    {
-      "name": "Brunger, Carl",
-      "destination": "Pro Shop",
-      "ace": true
-    },
-    {
-      "name": "Buchanan, Brian",
-      "destination": "Pro Shop",
-      "ace": false
-    },
-    {
-      "name": "Buchanan, Brian Jr",
-      "destination": "Pro Shop",
-      "ace": false
-    },
-    {
-      "name": "Burnett, John",
-      "destination": "",
-      "ace": false
-    },
-    {
-      "name": "Bush, David",
-      "destination": "Pro Shop",
-      "ace": false
-    },
-    {
-      "name": "Butcher, Steve",
-      "destination": "Pro Shop",
-      "ace": true
-    },
-    {
-      "name": "Canning, Dwayne",
-      "destination": "",
-      "ace": false
-    },
-    {
-      "name": "Carr-Hilton, Mitch",
-      "destination": "Pro Shop",
-      "ace": true
-    },
-    {
-      "name": "Clare, Josh",
-      "destination": "Bar",
-      "ace": false
-    },
-    {
-      "name": "Corkery, Tim",
-      "destination": "Pro Shop",
-      "ace": true
-    },
-    {
-      "name": "Costello, Earl",
-      "destination": "Bar",
-      "ace": true
-    },
-    {
-      "name": "Cottini, Ken",
-      "destination": "Bar",
-      "ace": false
-    },
-    {
-      "name": "Cox, Jason",
-      "destination": "Pro Shop",
-      "ace": true
-    },
-    {
-      "name": "Dagneau, Randelle",
-      "destination": "",
-      "ace": false
-    },
-    {
-      "name": "Daly, Dan",
-      "destination": "Bar",
-      "ace": true
-    },
-    {
-      "name": "Davis, Jack",
-      "destination": "Pro Shop",
-      "ace": true
-    },
-    {
-      "name": "Davis, Matt",
-      "destination": "",
-      "ace": false
-    },
-    {
-      "name": "Dawson, Rick",
-      "destination": "Bar",
-      "ace": true
-    },
-    {
-      "name": "De Goede, Thyssen",
-      "destination": "Pro Shop",
-      "ace": true
-    },
-    {
-      "name": "Dewitt, Steve",
-      "destination": "Pro Shop",
-      "ace": false
-    },
-    {
-      "name": "Dietrich, Steve",
-      "destination": "Pro Shop",
-      "ace": true
-    },
-    {
-      "name": "Duddy, David",
-      "destination": "Pro Shop",
-      "ace": false
-    },
-    {
-      "name": "Edwards, Jeff",
-      "destination": "Bar",
-      "ace": false
-    },
-    {
-      "name": "Elliot, Peter",
-      "destination": "Bar",
-      "ace": false
-    },
-    {
-      "name": "Ellis, Steve",
-      "destination": "",
-      "ace": false
-    },
-    {
-      "name": "Erickson, Murray",
-      "destination": "Bar",
-      "ace": true
-    },
-    {
-      "name": "Fauteux, Dave",
-      "destination": "Bar",
-      "ace": true
-    },
-    {
-      "name": "Fearing, Ron",
-      "destination": "Bar",
-      "ace": false
-    },
-    {
-      "name": "Ferguson, Larry",
-      "destination": "Pro Shop",
-      "ace": true
-    },
-    {
-      "name": "Fleet, Greg",
-      "destination": "Pro Shop",
-      "ace": false
-    },
-    {
-      "name": "Follis, Craig",
-      "destination": "Bar",
-      "ace": true
-    },
-    {
-      "name": "Fowler, John",
-      "destination": "Bar",
-      "ace": false
-    },
-    {
-      "name": "French, Tim",
-      "destination": "Bar",
-      "ace": false
-    },
-    {
-      "name": "Friesen, Crystal",
-      "destination": "Pro Shop",
-      "ace": false
-    },
-    {
-      "name": "Friesen, Matt",
-      "destination": "Pro Shop",
-      "ace": true
-    },
-    {
-      "name": "Garneau, Ron",
-      "destination": "",
-      "ace": false
-    },
-    {
-      "name": "Girard, Charles",
-      "destination": "Pro Shop",
-      "ace": false
-    },
-    {
-      "name": "Gonyer, Joel",
-      "destination": "Pro Shop",
-      "ace": true
-    },
-    {
-      "name": "Gray, Rod",
-      "destination": "Bar",
-      "ace": true
-    },
-    {
-      "name": "Green, Bruce",
-      "destination": "Pro Shop",
-      "ace": true
-    },
-    {
-      "name": "Green, Jim",
-      "destination": "Pro Shop",
-      "ace": true
-    },
-    {
-      "name": "Guinan, Darrell",
-      "destination": "",
-      "ace": false
-    },
-    {
-      "name": "Guinan, Issac",
-      "destination": "Pro Shop",
-      "ace": false
-    },
-    {
-      "name": "Guinan, Roger",
-      "destination": "Pro Shop",
-      "ace": true
-    },
-    {
-      "name": "Guss, Ken",
-      "destination": "",
-      "ace": false
-    },
-    {
-      "name": "Haaf, Dan",
-      "destination": "Pro Shop",
-      "ace": true
-    },
-    {
-      "name": "Haaf, Tim",
-      "destination": "",
-      "ace": false
-    },
-    {
-      "name": "Haigh, Gavin",
-      "destination": "Pro Shop",
-      "ace": false
-    },
-    {
-      "name": "Haigh, Iain",
-      "destination": "Pro Shop",
-      "ace": true
-    },
-    {
-      "name": "Hamilton, Mark",
-      "destination": "Pro Shop",
-      "ace": false
-    },
-    {
-      "name": "Harper, John",
-      "destination": "Pro Shop",
-      "ace": true
-    },
-    {
-      "name": "Heron, Rob",
-      "destination": "Pro Shop",
-      "ace": true
-    },
-    {
-      "name": "Hetman, Colin",
-      "destination": "Bar",
-      "ace": false
-    },
-    {
-      "name": "Holmes, Tanner",
-      "destination": "Pro Shop",
-      "ace": false
-    },
-    {
-      "name": "Hoover, Jeremy",
-      "destination": "",
-      "ace": false
-    },
-    {
-      "name": "Houg, Gary",
-      "destination": "Pro Shop",
-      "ace": true
-    },
-    {
-      "name": "Howlett, Jeff",
-      "destination": "Pro Shop",
-      "ace": false
-    },
-    {
-      "name": "Huisman, Jon",
-      "destination": "Bar",
-      "ace": true
-    },
-    {
-      "name": "Hunt, Larry",
-      "destination": "Bar",
-      "ace": true
-    },
-    {
-      "name": "Irvine, Todd",
-      "destination": "Pro Shop",
-      "ace": false
-    },
-    {
-      "name": "Johns, Mandy",
-      "destination": "Bar",
-      "ace": true
-    },
-    {
-      "name": "Johnson, Bobby",
-      "destination": "Pro Shop",
-      "ace": true
-    },
-    {
-      "name": "Johnson, Vance",
-      "destination": "",
-      "ace": false
-    },
-    {
-      "name": "Kitto, Aaron",
-      "destination": "Bar",
-      "ace": false
-    },
-    {
-      "name": "Koster, Gerry",
-      "destination": "Pro Shop",
-      "ace": true
-    },
-    {
-      "name": "Koster, Greg",
-      "destination": "Pro Shop",
-      "ace": false
-    },
-    {
-      "name": "Koster, Michael",
-      "destination": "Pro Shop",
-      "ace": true
-    },
-    {
-      "name": "Kuehl, Aaron",
-      "destination": "Pro Shop",
-      "ace": false
-    },
-    {
-      "name": "Kulesh, Larry",
-      "destination": "Bar",
-      "ace": false
-    },
-    {
-      "name": "Kussauer, Ralph",
-      "destination": "Bar",
-      "ace": false
-    },
-    {
-      "name": "Lambert, Sebastien",
-      "destination": "",
-      "ace": false
-    },
-    {
-      "name": "Lloyd Jones, Darren",
-      "destination": "Bar",
-      "ace": false
-    },
-    {
-      "name": "Lloyd, Clay",
-      "destination": "",
-      "ace": false
-    },
-    {
-      "name": "Lund, Gordon",
-      "destination": "Pro Shop",
-      "ace": false
-    },
-    {
-      "name": "Lund, Paul",
-      "destination": "Pro Shop",
-      "ace": false
-    },
-    {
-      "name": "Lychak, Dennis",
-      "destination": "Pro Shop",
-      "ace": true
-    },
-    {
-      "name": "MacGregor, Gary",
-      "destination": "Pro Shop",
-      "ace": true
-    },
-    {
-      "name": "MacKinnon, Ross",
-      "destination": "Pro Shop",
-      "ace": false
-    },
-    {
-      "name": "Marriott, David",
-      "destination": "Pro Shop",
-      "ace": false
-    },
-    {
-      "name": "Matheson, Mike",
-      "destination": "",
-      "ace": false
-    },
-    {
-      "name": "Mattoon, Wade",
-      "destination": "Pro Shop",
-      "ace": true
-    },
-    {
-      "name": "McLean, Ian",
-      "destination": "Bar",
-      "ace": true
-    },
-    {
-      "name": "McMullan, Sean",
-      "destination": "",
-      "ace": false
-    },
-    {
-      "name": "McNeillie, Keith",
-      "destination": "Pro Shop",
-      "ace": true
-    },
-    {
-      "name": "Mesic, Matt",
-      "destination": "Bar",
-      "ace": false
-    },
-    {
-      "name": "Middleton, Mark",
-      "destination": "Pro Shop",
-      "ace": false
-    },
-    {
-      "name": "Milne, Chuck",
-      "destination": "Pro Shop",
-      "ace": false
-    },
-    {
-      "name": "Mullock, Kelly",
-      "destination": "Bar",
-      "ace": true
-    },
-    {
-      "name": "Murphy, Wayne",
-      "destination": "Bar",
-      "ace": false
-    },
-    {
-      "name": "Murray, Scott",
-      "destination": "Bar",
-      "ace": true
-    },
-    {
-      "name": "Nelson, Russ",
-      "destination": "",
-      "ace": false
-    },
-    {
-      "name": "Nicholson, Mark",
-      "destination": "Pro Shop",
-      "ace": true
-    },
-    {
-      "name": "Nickerson, Corey",
-      "destination": "Pro Shop",
-      "ace": true
-    },
-    {
-      "name": "Noble, Matt",
-      "destination": "Pro Shop",
-      "ace": true
-    },
-    {
-      "name": "O'Kane, Paul",
-      "destination": "Pro Shop",
-      "ace": false
-    },
-    {
-      "name": "Osborne, Graham",
-      "destination": "Pro Shop",
-      "ace": false
-    },
-    {
-      "name": "Osborne, Jake",
-      "destination": "Bar",
-      "ace": true
-    },
-    {
-      "name": "Osborne, Ken",
-      "destination": "Pro Shop",
-      "ace": true
-    },
-    {
-      "name": "Pacholuk, Dave",
-      "destination": "",
-      "ace": false
-    },
-    {
-      "name": "Parker, Aston",
-      "destination": "Pro Shop",
-      "ace": false
-    },
-    {
-      "name": "Parsons, Scott",
-      "destination": "Pro Shop",
-      "ace": true
-    },
-    {
-      "name": "Pelletier, Dan",
-      "destination": "",
-      "ace": false
-    },
-    {
-      "name": "Pettigrew, Wally",
-      "destination": "Bar",
-      "ace": false
-    },
-    {
-      "name": "Phelan, Bryan",
-      "destination": "Pro Shop",
-      "ace": true
-    },
-    {
-      "name": "Pisto, Josh",
-      "destination": "Pro Shop",
-      "ace": false
-    },
-    {
-      "name": "Pitt, Tyler",
-      "destination": "",
-      "ace": false
-    },
-    {
-      "name": "Prangnell, Tim",
-      "destination": "",
-      "ace": false
-    },
-    {
-      "name": "Pye, Dave",
-      "destination": "Pro Shop",
-      "ace": true
-    },
-    {
-      "name": "Racine, Brandon",
-      "destination": "",
-      "ace": false
-    },
-    {
-      "name": "Rallison, Gord",
-      "destination": "Bar",
-      "ace": true
-    },
-    {
-      "name": "Rallison, Joan",
-      "destination": "",
-      "ace": false
-    },
-    {
-      "name": "Rallison, Jordan",
-      "destination": "Bar",
-      "ace": true
-    },
-    {
-      "name": "Rasmussen, Kris",
-      "destination": "Pro Shop",
-      "ace": true
-    },
-    {
-      "name": "Rautenberg, Gerry",
-      "destination": "Pro Shop",
-      "ace": false
-    },
-    {
-      "name": "Reid, Brent",
-      "destination": "",
-      "ace": false
-    },
-    {
-      "name": "Ridler, Hugh",
-      "destination": "Pro Shop",
-      "ace": false
-    },
-    {
-      "name": "Riordan, Kevin",
-      "destination": "Bar",
-      "ace": true
-    },
-    {
-      "name": "Robinson, Shane",
-      "destination": "Pro Shop",
-      "ace": true
-    },
-    {
-      "name": "Rondeau, Richard",
-      "destination": "Bar",
-      "ace": true
-    },
-    {
-      "name": "Ross, Robin",
-      "destination": "Pro Shop",
-      "ace": false
-    },
-    {
-      "name": "Rushton, Doug",
-      "destination": "Pro Shop",
-      "ace": true
-    },
-    {
-      "name": "Rushton, Ken",
-      "destination": "",
-      "ace": false
-    },
-    {
-      "name": "Sales, Dave",
-      "destination": "Pro Shop",
-      "ace": false
-    },
-    {
-      "name": "Scavia, Claudio",
-      "destination": "Bar",
-      "ace": false
-    },
-    {
-      "name": "Schwarz, Mike",
-      "destination": "Pro Shop",
-      "ace": true
-    },
-    {
-      "name": "Sheldon, Rick",
-      "destination": "Pro Shop",
-      "ace": true
-    },
-    {
-      "name": "Siddall, Rick",
-      "destination": "Pro Shop",
-      "ace": false
-    },
-    {
-      "name": "Skinner, Trent",
-      "destination": "Pro Shop",
-      "ace": true
-    },
-    {
-      "name": "Slater, Brian",
-      "destination": "Bar",
-      "ace": true
-    },
-    {
-      "name": "Smethurst, David",
-      "destination": "Bar",
-      "ace": false
-    },
-    {
-      "name": "Smith, Darrell",
-      "destination": "Bar",
-      "ace": true
-    },
-    {
-      "name": "Smith, Rick",
-      "destination": "Pro Shop",
-      "ace": true
-    },
-    {
-      "name": "Stevens, Dave",
-      "destination": "Pro Shop",
-      "ace": false
-    },
-    {
-      "name": "Stewart, Ham",
-      "destination": "Bar",
-      "ace": true
-    },
-    {
-      "name": "Stewart, Yvonne",
-      "destination": "Pro Shop",
-      "ace": true
-    },
-    {
-      "name": "Tarbuck, Bob",
-      "destination": "Bar",
-      "ace": true
-    },
-    {
-      "name": "Titchener, Peter",
-      "destination": "Pro Shop",
-      "ace": true
-    },
-    {
-      "name": "Traverse, Guy",
-      "destination": "Bar",
-      "ace": true
-    },
-    {
-      "name": "Turnbull, Brenden",
-      "destination": "Pro Shop",
-      "ace": false
-    },
-    {
-      "name": "Turnbull, Mike",
-      "destination": "Pro Shop",
-      "ace": true
-    },
-    {
-      "name": "Van Anrooy, Tyler",
-      "destination": "Pro Shop",
-      "ace": true
-    },
-    {
-      "name": "VanVelzen, Paul",
-      "destination": "Pro Shop",
-      "ace": true
-    },
-    {
-      "name": "Watt, Sandy",
-      "destination": "Pro Shop",
-      "ace": false
-    },
-    {
-      "name": "Watton, Mike",
-      "destination": "Bar",
-      "ace": true
-    },
-    {
-      "name": "Webber, Alex",
-      "destination": "Pro Shop",
-      "ace": false
-    },
-    {
-      "name": "Webber, Carl",
-      "destination": "Pro Shop",
-      "ace": true
-    },
-    {
-      "name": "Westbrook, Chris",
-      "destination": "Bar",
-      "ace": true
-    },
-    {
-      "name": "Whitehouse, Bob",
-      "destination": "Bar",
-      "ace": false
-    },
-    {
-      "name": "Woods, Dan",
-      "destination": "Pro Shop",
-      "ace": true
-    },
-    {
-      "name": "Woods, Jen",
-      "destination": "Pro Shop",
-      "ace": false
-    },
-    {
-      "name": "Wright, Bill",
-      "destination": "",
-      "ace": false
-    },
-    {
-      "name": "Wright, Valerie",
-      "destination": "",
-      "ace": false
-    },
-    {
-      "name": "Yarrow, Ben",
-      "destination": "Pro Shop",
-      "ace": true
-    },
-    {
-      "name": "Zomar, Ryan",
-      "destination": "",
-      "ace": false
-    }
-  ]
+  }
 }
