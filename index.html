@@ -6825,30 +6825,32 @@ function acPrintSummary(){
   const issued=pe.filter(e=>e.amount>0).reduce((t,e)=>t+e.amount,0), used=-pe.filter(e=>/^Pass used/.test(e.memo||'')).reduce((t,e)=>t+e.amount,0), exp=-pe.filter(e=>/^Pass expired/.test(e.memo||'')).reduce((t,e)=>t+e.amount,0);
   const rec=spon.reduce((t,e)=>t+e.amount,0);
   const dest=k=>sum(r=>r.dest[k]);
-  const wkRows=R.map(r=>{ const p=r.w.players; const n=Array.isArray(p)?p.length:(Number(p)||'');
-    return '<tr><td>'+E(r.label)+'</td><td>'+acShort(r.date)+'</td><td class="r">'+n+'</td><td class="r">'+M(r.totalIn)+'</td><td class="r">'+M(r.total)+'</td></tr>'; });
-  // Long seasons: split the weeks into side-by-side columns so the page stays on one sheet
-  const wkCols=wkRows.length>30?3:(wkRows.length>8?2:1), wkPer=Math.max(1,Math.ceil(wkRows.length/wkCols)), wkHead='<tr><th>Week</th><th>Date</th><th class="r">Players</th><th class="r">Money in</th><th class="r">Winnings</th></tr>';
-  let wk=''; for(let i=0;i<wkRows.length||i===0;i+=wkPer) wk+='<div><table>'+wkHead+wkRows.slice(i,i+wkPer).join('')+'</table></div>';
-  const sp=spon.length?'<div class="two"><div><table><tr><th>Sponsor</th><th class="r">Received</th></tr>'+spon.map(e=>'<tr><td>'+E((e.memo||'').split(' — ')[1]||'Sponsor')+' <small>'+acShort(acDay(e.date))+'</small></td><td class="r">'+M(e.amount)+'</td></tr>').join('')+'<tr class="tot"><td>Total received</td><td class="r">'+M(rec)+'</td></tr></table></div><div><table><tr><td>Passes issued (value)</td><td class="r">'+M(issued)+'</td></tr><tr><td>Passes used (credited to Pro Shop)</td><td class="r">'+M(used)+'</td></tr><tr><td>Passes expired (kept by club)</td><td class="r">'+M(exp)+'</td></tr><tr class="tot"><td>Passes outstanding</td><td class="r">'+M(issued-used-exp)+'</td></tr></table></div></div>':'<div>No sponsor money recorded.</div>';
   const net=B.net;
+  const tb=(rows,tot)=>'<table>'+rows.map((r,i)=>'<tr'+((tot&&i===rows.length-1)?' class="tot"':'')+'><td>'+r[0]+'</td><td class="r">'+M(r[1])+'</td></tr>').join('')+'</table>';
+  const nm=a=>a.map(x=>[E(x.name),x.amt]);
+  const sponP=spon.map(e=>[E((e.memo||'').split(' \u2014 ')[1]||'Sponsor')+' <small>'+acShort(acDay(e.date))+'</small>',e.amount]);
+  const sponBox=tb((spon.length?sponP.concat([['Total received',rec]]):[['No sponsor money recorded',0]]).concat([['Passes issued (value)',issued],['Used (credited to Pro Shop)',used],['Expired (kept by club)',exp],['Passes outstanding',issued-used-exp]]),true);
+  const certBox=(function(){const c=acCertData(); if(!c.lots.length) return '<table><tr><td>No certificates recorded</td></tr></table>'; return '<table>'+c.lots.map(L=>'<tr><td>'+E(L.sp)+' <small>'+M(L.value)+' each; '+L.recv+' received, '+L.awarded+' awarded, '+L.left+' left</small></td><td class="r">'+M(L.leftVal)+'</td></tr>').join('')+'<tr class="tot"><td>Value left</td><td class="r">'+M(c.leftVal)+'</td></tr></table>';})();
+  const expBox=(function(){const c=acExpByCat(); return c.length?tb(c.map(x=>[E(x[0]),x[1]]).concat([['Total expenses',c.reduce((t,x)=>t+x[1],0)]]),true):'<table><tr><td>No expenses recorded</td></tr></table>';})();
+  const aceBox=(function(){const A=acAceStats(); return tb([['Opening balance',A.open],['Fees collected',A.fees],['Hole in one payouts',A.paid],['Fund balance',A.bal]],true);})();
+  const showW=(S.potSplit&&S.potSplit.wed.has&&(acOtherWeeks().length||LEAGUE==='wed'));
+  const settleBox=tb([['Owed to the Bar',S.SB.bal],['Owed to the Pro Shop',S.SP.bal],['Skins / POG pots carried forward',S.potSk+S.potPg]].concat(showW?[['\u00a0\u00a0Sunday pots',S.potSplit.sun.sk+S.potSplit.sun.pg],['\u00a0\u00a0Wednesday Night pots',S.potSplit.wed.sk+S.potSplit.wed.pg]]:[]));
+  const pn=(t,h,c)=>'<div class="pn '+(c||'')+'"><h3>'+t+'</h3>'+h+'</div>';
   document.getElementById('ac-sum-page').innerHTML=
-   '<h1>Sunnydale Men\'s Club: Accounts Summary</h1><div>Season to date, prepared '+new Date().toLocaleDateString('en-CA',{year:'numeric',month:'long',day:'numeric'})+'</div>'+
-   '<div class="hd"><div>Total assets<b>'+M(B.tA)+'</b></div><div>Total liabilities<b>'+M(B.tL)+'</b></div><div>Club net worth<b>'+M(net)+'</b></div></div>'+
-   '<div class="two"><div><h3>Assets: what the club has</h3>'+tbl(B.A.map(a=>[a.name,a.amt]).concat([['Total',B.tA]]))+'</div><div><h3>Liabilities: what the club owes</h3>'+tbl(B.L.map(a=>[a.name,a.amt]).concat([['Total',B.tL]]))+'</div></div>'+
-   '<div class="two"><div><h3>Money in</h3>'+tbl([['Net / gross entries',sum(r=>r.inNet)],['Skins',sum(r=>r.inSk)],['POG',sum(r=>r.inPog)],['50/50 tickets',sum(r=>r.fiftySales)],['Other money in',sum(r=>r.other)+acCompute().looseIn],['Total money in',S.totIn]])+'<div style="margin-top:3px">50/50 club share: '+M(S.clubHalf)+'</div></div>'+
-   '<div><h3>Winnings paid out</h3>'+tbl([['Cash (paid Sunday)',dest('cash')],['Cheque (paid Sunday)',dest('cheque')],['Bar credit',dest('bar')],['Pro Shop credit',dest('proshop')],['Total winnings',S.totOut]])+'</div></div>'+
-   '<h3>Sponsors and passes</h3>'+sp+(function(){const c=acCertData(); return c.lots.length?'<h3>Sponsor certificates</h3><table><tr><th>Sponsor</th><th class="r">Value</th><th class="r">Received</th><th class="r">Awarded</th><th class="r">Left</th><th class="r">Value left</th></tr>'+c.lots.map(L=>'<tr><td>'+E(L.sp)+'</td><td class="r">'+M(L.value)+'</td><td class="r">'+L.recv+'</td><td class="r">'+L.awarded+'</td><td class="r">'+L.left+'</td><td class="r">'+M(L.leftVal)+'</td></tr>').join('')+'<tr class="tot"><td colspan="2">Total</td><td class="r">'+c.recv+'</td><td class="r">'+c.awarded+'</td><td class="r">'+c.left+'</td><td class="r">'+M(c.leftVal)+'</td></tr></table>':'';})()+
-   '<h3>Weekly activity</h3><div class="cols">'+wk+'</div>'+
-   '<div class="cols">'+
-   (function(){ const c=acExpByCat(); if(!c.length) return ''; return '<div><h3>Expenses</h3><table>'+c.map(x=>'<tr><td>'+E(x[0])+'</td><td class="r">'+M(x[1])+'</td></tr>').join('')+'<tr class="tot"><td>Total expenses</td><td class="r">'+M(c.reduce((t,x)=>t+x[1],0))+'</td></tr></table></div>'; })()+(function(){ const A=acAceStats(); return (A.open||A.fees||A.paid)?'<div><h3>Ace insurance fund</h3>'+tbl([['Opening balance',A.open],['Fees collected',A.fees],['Hole in one payouts',A.paid],['Fund balance',A.bal]])+'</div>':''; })()+'<div><h3>Still to settle</h3>'+tbl([['Owed to the Bar',S.SB.bal],['Owed to the Pro Shop',S.SP.bal],['Skins / POG pots carried forward',S.potSk+S.potPg]].concat((S.potSplit&&S.potSplit.wed.has&&(acOtherWeeks().length||LEAGUE==='wed'))?[['\u00a0\u00a0of which Sunday pots',S.potSplit.sun.sk+S.potSplit.sun.pg],['\u00a0\u00a0of which Wednesday Night pots',S.potSplit.wed.sk+S.potSplit.wed.pg]]:[]))+'</div></div>';
+   '<h1>Sunnydale Men\'s Club: Accounts Summary</h1><div class="sub">Season to date, prepared '+new Date().toLocaleDateString('en-CA',{year:'numeric',month:'long',day:'numeric'})+'. Totals only.</div>'+
+   '<div class="hd"><div class="ga">Total assets<b>'+M(B.tA)+'</b></div><div class="rl">Total liabilities<b>'+M(B.tL)+'</b></div><div class="nw">Club net worth<b>'+M(net)+'</b></div></div>'+
+   '<div class="g2"><div class="bx ga"><h2>Assets: what the club has</h2>'+tb(nm(B.A).concat([['Total assets',B.tA]]),true)+'</div><div class="bx rl"><h2>Liabilities: what the club owes</h2>'+tb(nm(B.L).concat([['Total liabilities',B.tL]]),true)+'</div></div>'+
+   '<div class="g4">'+pn('Money in',tb([['Net / gross entries',sum(r=>r.inNet)],['Skins',sum(r=>r.inSk)],['POG',sum(r=>r.inPog)],['50/50 tickets',sum(r=>r.fiftySales)],['Other money in',sum(r=>r.other)+acCompute().looseIn],['Total money in',S.totIn]],true)+'<small>50/50 club share: '+M(S.clubHalf)+'</small>')+
+   pn('Winnings paid out',tb([['Cash (paid Sunday)',dest('cash')],['Cheque (paid Sunday)',dest('cheque')],['Bar credit',dest('bar')],['Pro Shop credit',dest('proshop')],['Total winnings',S.totOut]],true))+
+   pn('Sponsors and passes',sponBox)+pn('Sponsor certificates',certBox)+'</div>'+
+   '<div class="g3">'+pn('Expenses',expBox)+pn('Ace insurance fund',aceBox)+pn('Still to settle',settleBox,'rl')+'</div>';
   document.body.classList.add('ac-ps'); document.getElementById('ac-sum-modal').style.display='block'; window.scrollTo(0,0);
   acFitSummary();
 }
 // Shrink the printed summary just enough to fit one sheet (Letter or A4), however many weeks there are
 function acFitSummary(){
   const el=document.getElementById('ac-sum-page'); if(!el) return;
-  const W=7.3*96, T=9.8*96, s=el.style, w0=s.width, m0=s.maxWidth;
+  const W=9.9*96, T=7.1*96, s=el.style, w0=s.width, m0=s.maxWidth;
   s.width=W+'px'; s.maxWidth='none'; const h=el.offsetHeight; s.width=w0; s.maxWidth=m0;
   const z=(h>T)?Math.max(0.5,Math.floor(T/h*1000)/1000):1;
   s.setProperty('--acz',String(z)); s.setProperty('--acw',(W/z).toFixed(1)+'px');
@@ -6992,8 +6994,8 @@ function applyLeagueUI(){
 applyLeagueUI();
 </script>
 <div id="ac-sum-modal" style="display:none;position:fixed;inset:0;background:#fff;color:#111;z-index:9999;overflow:auto;padding:16px;">
-  <div class="no-print" style="max-width:780px;margin:0 auto 10px;display:flex;gap:8px;"><button class="ac-btn" onclick="window.print()">🖨 Print</button><button class="ac-btn alt" onclick="document.getElementById('ac-sum-modal').style.display='none';document.body.classList.remove('ac-ps')">Close</button></div>
-  <div id="ac-sum-page" style="max-width:780px;margin:0 auto;"></div>
+  <div class="no-print" style="max-width:1060px;margin:0 auto 10px;display:flex;gap:8px;"><button class="ac-btn" onclick="window.print()">🖨 Print</button><button class="ac-btn alt" onclick="document.getElementById('ac-sum-modal').style.display='none';document.body.classList.remove('ac-ps')">Close</button></div>
+  <div id="ac-sum-page" style="max-width:1060px;margin:0 auto;"></div>
 </div>
 <style>
 #ac-sum-page{font:11px/1.25 Arial,sans-serif;}
@@ -7001,9 +7003,17 @@ applyLeagueUI();
 #ac-sum-page table{width:100%;border-collapse:collapse;} #ac-sum-page td,#ac-sum-page th{padding:1px 4px;border-bottom:1px solid #ddd;text-align:left;} #ac-sum-page .r{text-align:right;} #ac-sum-page .tot td{font-weight:700;border-top:1px solid #333;}
 #ac-sum-page td small{font-size:9px;color:#555;}
 #ac-sum-page .hd{display:flex;gap:8px;margin:6px 0;} #ac-sum-page .hd div{flex:1;border:1px solid #333;padding:4px;text-align:center;} #ac-sum-page .hd b{display:block;font-size:14px;}
+#ac-sum-page{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+#ac-sum-page .sub{font-size:10px;color:#444;margin-bottom:4px;}
+#ac-sum-page .hd div{border-radius:6px;border:1px solid #333;padding:4px 8px;} #ac-sum-page .hd .ga{background:#E8F1EB;border-color:#B2CBB9;color:#24493A;} #ac-sum-page .hd .rl{background:#F6E8E3;border-color:#D9B5AB;color:#7A2F22;} #ac-sum-page .hd .nw{background:#141413;border-color:#141413;color:#fff;}
+#ac-sum-page .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0;} #ac-sum-page .g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:6px 0;} #ac-sum-page .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+#ac-sum-page .bx{border-radius:6px;padding:4px 10px 4px;} #ac-sum-page .bx.ga{background:#EEF5F0;border:1px solid #B2CBB9;} #ac-sum-page .bx.rl{background:#FAF0ED;border:1px solid #D9B5AB;}
+#ac-sum-page h2{font-size:12px;margin:2px 0 3px;padding-bottom:2px;} #ac-sum-page .bx.ga h2{color:#24493A;border-bottom:2px solid #5E8F73;} #ac-sum-page .bx.rl h2{color:#7A2F22;border-bottom:2px solid #B86B58;}
+#ac-sum-page .bx.ga .tot td{color:#24493A;border-top:1px solid #5E8F73;} #ac-sum-page .bx.rl .tot td{color:#7A2F22;border-top:1px solid #B86B58;}
+#ac-sum-page .pn{border:1px solid #ccc;border-radius:6px;padding:0 8px 4px;} #ac-sum-page .pn.rl{background:#FAF0ED;border-color:#D9B5AB;} #ac-sum-page .pn h3{margin:5px 0 2px;} #ac-sum-page .pn small{font-size:9px;color:#444;}
 #ac-sum-page .two,#ac-sum-page .cols{display:flex;gap:14px;} #ac-sum-page .two>div,#ac-sum-page .cols>div{flex:1;min-width:0;}
 #ac-sum-page .cols{gap:12px;}
-@media print{ body.ac-ps,html:has(> body.ac-ps){height:auto !important;overflow:visible !important;} body.ac-ps > *:not(#ac-sum-modal){display:none !important;} body.ac-ps #ac-sum-modal{position:static !important;width:auto;overflow:visible;padding:0;} body.ac-ps #ac-sum-page{width:var(--acw,7.3in) !important;max-width:none !important;margin:0 !important;zoom:var(--acz,1);} body.ac-ps .no-print{display:none !important;} @page{margin:12mm;} }
+@media print{ body.ac-ps,html:has(> body.ac-ps){height:auto !important;overflow:visible !important;} body.ac-ps > *:not(#ac-sum-modal){display:none !important;} body.ac-ps #ac-sum-modal{position:static !important;width:auto;overflow:visible;padding:0;} body.ac-ps #ac-sum-page{width:var(--acw,9.9in) !important;max-width:none !important;margin:0 !important;zoom:var(--acz,1);} body.ac-ps .no-print{display:none !important;} @page{size:landscape;margin:10mm;} }
 </style>
 </body>
 </html>
