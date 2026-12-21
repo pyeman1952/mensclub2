@@ -355,19 +355,11 @@ table.pt tr:last-child td{border-bottom:1px solid var(--bdr);}
             </label>
             <div id="csv-status" style="font-size:11px;color:var(--gm);margin-top:5px;min-height:16px;"></div>
           </div>
-          <div id="saved-scores-box">
-            <div style="font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;">📂 Or pick a saved week</div>
-            <select id="saved-scores-select" onchange="loadSavedScores(this.value)" style="width:100%;padding:9px 10px;border:1px solid var(--bdr);border-radius:var(--rad);font-size:14px;background:var(--wh);color:var(--txt);">
-              <option value="">Loading saved weeks…</option>
-            </select>
-            <div id="saved-scores-status" style="font-size:11px;color:var(--mut);margin-top:5px;min-height:16px;"></div>
-          </div>
         </div>
         <div style="margin-top:12px;display:flex;align-items:center;gap:12px;">
           <button id="import-btn" onclick="runImport()" style="padding:9px 20px;font-size:13px;font-weight:700;background:var(--gm);color:#fff;border:none;border-radius:var(--rad);cursor:pointer;opacity:.4;pointer-events:none;" disabled>⬇ Pre-fill from Files</button>
           <span id="import-msg" style="font-size:12px;color:var(--mut);"></span>
         </div>
-        <div id="scores-save-status" style="font-size:12px;color:var(--mut);margin-top:6px;min-height:0;"></div>
         <div id="import-preview" style="display:none;margin-top:10px;padding:10px 12px;background:var(--gl);border:1px solid #95D5B2;border-radius:var(--rad);font-size:12px;line-height:1.7;"></div>
       </div>
     </div>
@@ -385,11 +377,12 @@ table.pt tr:last-child td{border-bottom:1px solid var(--bdr);}
         </div>
         <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;align-items:end;margin-top:10px;">
           <div><label class="flbl" style="display:block;margin-bottom:3px;">POG Buy-ins</label><input type="number" id="t-pog" placeholder="0" min="0"></div>
+          <div id="t-holes-wrap"><label class="flbl" style="display:block;margin-bottom:3px;">Holes played</label><select id="t-holes" style="width:100%;padding:6px 8px;border:1px solid var(--bdr);border-radius:var(--rad);"><option value="all">All 18</option><option value="front">Front 9</option><option value="back">Back 9</option></select></div>
           <div style="display:flex;align-items:center;gap:8px;padding-top:20px;">
             <input type="checkbox" id="t-cancelled" style="width:18px;height:18px;">
             <label class="flbl" for="t-cancelled">Rained Out / Cancelled</label>
           </div>
-          <div style="grid-column:3/6;">
+          <div style="grid-column:4/6;">
             <label class="flbl" style="display:block;margin-bottom:3px;">Notes</label>
             <input type="text" id="t-notes" placeholder="e.g. Shotgun start, 9 holes only">
           </div>
@@ -505,10 +498,6 @@ table.pt tr:last-child td{border-bottom:1px solid var(--bdr);}
           <input type="text" id="ace-check-name" list="ace-check-names" placeholder="Player name" style="max-width:220px;" oninput="aceCheck()">
           <datalist id="ace-check-names"></datalist>
           <span id="ace-check-result" style="font-size:13px;font-weight:700;"></span>
-        </div>
-        <div id="vx-bar" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-          <button type="button" id="vx-start" class="sbtn sbtn-sm" onclick="vxStart()" style="display:none;">🎤 Speak winners</button>
-          <span id="vx-bar-msg" style="font-size:12px;color:var(--mut);">Tap 🎤 Speak winners, then say each hole's winner. Tap 🎤 on a row to fix one hole.</span>
         </div>
         <table class="gt">
           <thead><tr><th style="width:32px;">Hole</th><th>Winner</th><th>Prize Description</th><th style="width:72px;">$</th><th style="width:28px;"></th></tr></thead>
@@ -1249,8 +1238,13 @@ function saveWeek(w){
 }
 
 // ── Pool calc ─────────────────────────────────────────────────────────────────
-const skPerHole=()=>{ const n=(parseFloat(document.getElementById('t-skins').value)||0); return LEAGUE==='wed'?Math.floor(n*LG.skPer/LG.nSk*100)/100:Math.floor(n*5/13); };
-const pgPerHole=()=>(parseFloat(document.getElementById('t-pog').value)||0)*LG.pgPer/LG.nPg;
+function holesSel(){ const e=document.getElementById('t-holes'); return (LEAGUE==='wed'||!e)?'all':e.value; }
+function holeOn(h){ const v=holesSel(); return v==='all'?true:(v==='front'?h<=9:h>=10); }
+const actSk=()=>SKINS_HOLES.filter(holeOn), actPg=()=>POG_HOLES.filter(holeOn);
+const skAmt=pool=>{ const k=actSk().length||1; return (holesSel()!=='all'||LEAGUE==='wed')?Math.floor(pool/k*100)/100:Math.floor(pool/13); };
+const pgAmt=pool=>{ const k=actPg().length||1; return holesSel()!=='all'?Math.floor(pool/k*100)/100:pool/LG.nPg; };
+const skPerHole=()=>skAmt((parseFloat(document.getElementById('t-skins').value)||0)*LG.skPer);
+const pgPerHole=()=>pgAmt((parseFloat(document.getElementById('t-pog').value)||0)*LG.pgPer);
 
 function recalcPools(){
   const total=parseFloat(document.getElementById('t-total').value)||0;
@@ -1258,16 +1252,16 @@ function recalcPools(){
   const pg=parseFloat(document.getElementById('t-pog').value)||0;
   document.getElementById('pool-summary').innerHTML=
     `${LEAGUE==='wed'?'Sweep':'Gross/Net'} pool: <strong>$${(total*LG.sweep).toFixed(0)}</strong> &nbsp;·&nbsp; `+
-    `Skins pool: <strong>$${(sk*LG.skPer).toFixed(0)}</strong> ($${(sk>0?Math.floor((sk*LG.skPer/LG.nSk)*100)/100:0).toFixed(2)}/hole) &nbsp;·&nbsp; `+
-    `POG pool: <strong>$${(pg*LG.pgPer).toFixed(0)}</strong> ($${(pg*LG.pgPer/LG.nPg).toFixed(2).replace(/\.00$/,'')}/hole)`;
+    `Skins pool: <strong>$${(sk*LG.skPer).toFixed(0)}</strong> ($${skPerHole().toFixed(2)}/hole) &nbsp;·&nbsp; `+
+    `POG pool: <strong>$${(pg*LG.pgPer).toFixed(0)}</strong> ($${pgPerHole().toFixed(2).replace(/\.00$/,'')}/hole)`+(holesSel()!=='all'?` &nbsp;·&nbsp; <strong>${holesSel()==='front'?'Front 9':'Back 9'} only</strong>`:'');
   updatePotBar();
   refreshSkinsPotDisplayAll();
   refreshPOGPotDisplayAll();
 }
 
 function updatePotBar(){
-  const skTotal=SKINS_HOLES.reduce((s,h)=>(skinsPots[h]?.pot||0)+skPerHole()+s,0);
-  const pgTotal=POG_HOLES.reduce((s,h)=>(pogPots[h]?.pot||0)+pgPerHole()+s,0);
+  const skTotal=SKINS_HOLES.reduce((s,h)=>(skinsPots[h]?.pot||0)+(holeOn(h)?skPerHole():0)+s,0);
+  const pgTotal=POG_HOLES.reduce((s,h)=>(pogPots[h]?.pot||0)+(holeOn(h)?pgPerHole():0)+s,0);
   const total=parseFloat(document.getElementById('t-total').value)||0;
   document.getElementById('psb-skins').textContent='$'+skTotal.toFixed(2);
   document.getElementById('psb-pog').textContent='$'+pgTotal.toFixed(2);
@@ -1470,7 +1464,7 @@ function addSkillRow(h, isFirst, savedPrize){
   tr.dataset.hole=h;
   tr.innerHTML=`
     <td style="font-weight:600;color:var(--gd);">${isFirst?h:''}</td>
-    <td><div style="display:flex;gap:4px;align-items:center;"><input type="text" id="sp-name-${uid}" placeholder="Winner" style="width:100%;min-width:0;"><button type="button" class="vx-mic" onclick="vxOne('${uid}')" title="Say the winner for hole ${h}" aria-label="Say the winner for hole ${h}">🎤</button></div></td>
+    <td><input type="text" id="sp-name-${uid}" placeholder="Winner" style="width:100%;"></td>
     <td style="min-width:0;">
       <div style="display:flex;gap:4px;align-items:center;margin-bottom:3px;">
         <select id="sp-preset-${uid}" data-uid="${uid}" onchange="onSkillPresetChange(this)" style="flex:1;font-size:12px;">${SKILL_PRESET_OPTS}</select>
@@ -1763,9 +1757,14 @@ function addGrossRow(){ /* no-op */ }
 function refreshSkinsPotDisplayAll(){ SKINS_HOLES.forEach(refreshSkinsPotDisplay); updatePotBar(); }
 function refreshPOGPotDisplayAll(){ POG_HOLES.forEach(refreshPOGPotDisplay); updatePotBar(); }
 
+function dimHole(prefix,h,on){
+  const row=document.getElementById(`${prefix}-row-${h}`); if(!row) return;
+  row.style.opacity=on?'':'0.4';
+  row.querySelectorAll('input,select').forEach(i=>{ i.disabled=!on; if(!on){ if(i.type==='checkbox') i.checked=false; else if(i.type==='text') i.value=''; } });
+}
 function refreshSkinsPotDisplay(h){
   const stored=(skinsPots[h]?.pot)||0;
-  const weekly=skPerHole();
+  const weekly=holeOn(h)?skPerHole():0; dimHole('sk',h,holeOn(h));
   const total=stored+weekly;
   const ep=document.getElementById(`sk-prev-${h}`); if(ep) ep.textContent='$'+stored.toFixed(2);
   const ea=document.getElementById(`sk-add-${h}`);  if(ea) ea.textContent='+$'+weekly.toFixed(2);
@@ -1775,7 +1774,7 @@ function refreshSkinsPotDisplay(h){
 }
 function refreshPOGPotDisplay(h){
   const stored=(pogPots[h]?.pot)||0;
-  const weekly=pgPerHole();
+  const weekly=holeOn(h)?pgPerHole():0; dimHole('pog',h,holeOn(h));
   const total=stored+weekly;
   const ep=document.getElementById(`pog-prev-${h}`); if(ep) ep.textContent='$'+stored.toFixed(2);
   const ea=document.getElementById(`pog-add-${h}`);  if(ea) ea.textContent='+$'+weekly.toFixed(2);
@@ -2092,6 +2091,7 @@ function clearEntries(){
   document.getElementById('t-total').value='';
   document.getElementById('t-skins').value='';
   document.getElementById('t-pog').value='';
+  { const th=document.getElementById('t-holes'); if(th) th.value='all'; }
   document.getElementById('t-cancelled').checked=false;
   for(let i=1;i<=15;i++){
     const key='G'+String(i).padStart(2,'0');
@@ -2108,7 +2108,6 @@ function clearEntries(){
   ['A','B','C'].forEach(f=>{ for(let i=1;i<=10;i++) clearNetFlightRow(`NF${f}${i}`); });
   // Clear imported CSV/HTML so re-importing works cleanly
   if(typeof _importStore!=='undefined'){_importStore.csv=null;_importStore.html=null;}
-  {const sel=document.getElementById('saved-scores-select');if(sel)sel.value='';['saved-scores-status','scores-save-status'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent='';});}
   // Reset file input status indicators and import preview box
   ['csv-status','html-status'].forEach(id=>{const el=document.getElementById(id);if(el){el.textContent='';el.style.color='';}});
   ['import-csv','import-html'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
@@ -2153,7 +2152,7 @@ function saveDraft(){
   if(demoMode){alert('Demo mode — drafts cannot be saved.');return;}
   const d={};
   // Header fields
-  ['t-week','t-name','t-date','t-notes','t-total','t-skins','t-pog'].forEach(id=>{
+  ['t-week','t-name','t-date','t-notes','t-total','t-skins','t-pog','t-holes'].forEach(id=>{
     const el=document.getElementById(id); if(el) d[id]=el.value;
   });
   d['t-cancelled']=document.getElementById('t-cancelled')?.checked||false;
@@ -2253,9 +2252,10 @@ function loadDraft(){
   const saved=new Date(d.savedAt).toLocaleString();
   if(!confirm(`Load draft saved on ${saved}?\n\nThis will overwrite any current entries.`)) return;
   // Header
-  ['t-week','t-name','t-date','t-notes','t-total','t-skins','t-pog'].forEach(id=>{
+  ['t-week','t-name','t-date','t-notes','t-total','t-skins','t-pog','t-holes'].forEach(id=>{
     const el=document.getElementById(id); if(el&&d[id]!=null) el.value=d[id];
   });
+  try{ recalcPools(); refreshSkinsPotDisplayAll(); refreshPOGPotDisplayAll(); }catch(e){}
   const canc=document.getElementById('t-cancelled'); if(canc) canc.checked=!!d['t-cancelled'];
   // Gross — restore flat G01–G15 rows
 ;
@@ -2585,6 +2585,7 @@ async function loadCommittedWeek(){
   if(tSkins&&wk.skinsPool) tSkins.value=Math.round(wk.skinsPool/LG.skPer);
   const tPog=document.getElementById('t-pog');
   if(tPog&&wk.pogPool) tPog.value=Math.round(wk.pogPool/LG.pgPer);
+    { const th=document.getElementById('t-holes'); if(th) th.value=wk.holesPlayed||'all'; }
 
   // ── Flight names/ranges (if stored) ──
   if(wk.flightNames){
@@ -2812,7 +2813,7 @@ async function generatePayout(previewOnly=false){
   const skPly  =parseFloat(document.getElementById('t-skins').value)||0;
   const pgPly  =parseFloat(document.getElementById('t-pog').value)||0;
   const gnPool =totalPly*LG.sweep, skPool=skPly*LG.skPer, pgPool=pgPly*LG.pgPer;
-  const skph=(LEAGUE==='wed'?Math.floor(skPool/LG.nSk*100)/100:Math.floor(skPool/13)), pgph=pgPool/LG.nPg;
+  const skph=skAmt(skPool), pgph=pgAmt(pgPool);
 
   let isOverwrite=false;
   if(!previewOnly){
@@ -2856,12 +2857,13 @@ async function generatePayout(previewOnly=false){
     const paid  =document.getElementById(`sk-paid-${h}`)?.checked;
     const guest =document.getElementById(`sk-guest-${h}`)?.checked||false;
     const stored=(skinsPots[h]?.pot)||0;
-    const runPot=stored+skph;
+    const wkAmt=holeOn(h)?skph:0;
+    const runPot=stored+wkAmt;
     const gross='';
     const flt  =document.getElementById(`sk-flt-${h}`)?.value||'';
     // Guest winner: pays out only this week's share, pot carries
-    const payout=guest?skph:runPot;
-    skinsData.push({hole:h,winner,score,gross,runPot,payout,stored,weekly:skph,paid,guest,flt});
+    const payout=guest?wkAmt:runPot;
+    skinsData.push({hole:h,winner,score,gross,runPot,payout,stored,weekly:wkAmt,paid,guest,flt});
     if(!previewOnly&&!isOverwrite){
       // Guest: pot stays (carries), paid member: pot resets
       const newPot=(paid&&!guest)?0:runPot;
@@ -2882,10 +2884,11 @@ async function generatePayout(previewOnly=false){
     const paid  =document.getElementById(`pog-paid-${h}`)?.checked;
     const guest =document.getElementById(`pog-guest-${h}`)?.checked||false;
     const stored=(pogPots[h]?.pot)||0;
-    const runPot=stored+pgph;
+    const wkAmt=holeOn(h)?pgph:0;
+    const runPot=stored+wkAmt;
     const flt   =document.getElementById(`pog-flt-${h}`)?.value||'';
-    const payout=guest?pgph:runPot;
-    pogData.push({hole:h,winner,runPot,payout,stored,weekly:pgph,paid,guest,flt});
+    const payout=guest?wkAmt:runPot;
+    pogData.push({hole:h,winner,runPot,payout,stored,weekly:wkAmt,paid,guest,flt});
     if(!previewOnly&&!isOverwrite){
       const newPot=(paid&&!guest)?0:runPot;
       pogPots[h]={pot:newPot,updatedAt:new Date().toISOString(),lastWinner:(paid||guest)?winner:null};
@@ -3208,7 +3211,7 @@ function confirmCommit(){
   // Save week (replace if overwrite) — include all fields so reload restores everything
   // Recompute pots from full weeks array (idempotent — prevents double-counting on re-commit)
   replayPotsFromWeeks(weeksLog);
-  const _weekRec={id:pc.weekKey,name:pc.name,date:pc.date,players:parseInt(pc.total)||0,gnPool:pc.gnPool,skinsPool:pc.skPool,pogPool:pc.pgPool,cancelled:pc.cancelled,notes:pc.notes,league:LEAGUE,recordedAt:new Date().toISOString(),grossRows:pc.grossRows,flights:pc.fdata,netData:pc.netData,net:pc.netData,skinsData:pc.skinsData,pogData:pc.pogData,heldBack:pc.heldBack||0,holdPct:pc.holdPct||0,skillData:pc.skillData,meatData:pc.meatData,ffWinner:pc.ffWinner,ffAmount:pc.ffAmount,ffPref:pc.ffPref,rdData:pc.rdData,mwList:pc.mwList,potsAfter:_potsAfter};
+  const _weekRec={id:pc.weekKey,name:pc.name,date:pc.date,players:parseInt(pc.total)||0,gnPool:pc.gnPool,skinsPool:pc.skPool,pogPool:pc.pgPool,cancelled:pc.cancelled,notes:pc.notes,league:LEAGUE,holesPlayed:holesSel(),recordedAt:new Date().toISOString(),grossRows:pc.grossRows,flights:pc.fdata,netData:pc.netData,net:pc.netData,skinsData:pc.skinsData,pogData:pc.pogData,heldBack:pc.heldBack||0,holdPct:pc.holdPct||0,skillData:pc.skillData,meatData:pc.meatData,ffWinner:pc.ffWinner,ffAmount:pc.ffAmount,ffPref:pc.ffPref,rdData:pc.rdData,mwList:pc.mwList,potsAfter:_potsAfter};
   if(pc.isOverwrite){
     const idx=weeksLog.findIndex(w=>w.id===pc.weekKey);
     if(idx>=0) weeksLog[idx]=_weekRec; else weeksLog.push(_weekRec);
@@ -3400,9 +3403,11 @@ document.addEventListener('click',function(e){
   }
 });
 
+document.addEventListener('change',function(e){ if(e.target&&e.target.id==='t-holes'){ recalcPools(); refreshSkinsPotDisplayAll(); refreshPOGPotDisplayAll(); } });
 document.addEventListener('input',function(e){
   const id=e.target.id;
   if(['t-skins','t-pog','t-total'].includes(id)) recalcPools();
+  if(id==='t-holes'){ recalcPools(); refreshSkinsPotDisplayAll(); refreshPOGPotDisplayAll(); }
   if(id==='lb-search') filterLeaderboard(e.target.value,document.getElementById('lb-filter')?.value||'');
   // Flight label updates
   if(id&&id.startsWith('f-')) refreshFlightLabels();
@@ -3418,89 +3423,6 @@ const GH_REPO  = 'mensclub2';
 const GH_FILE  = 'payout-data.json';
 
 function getGHToken(){ try{ return localStorage.getItem('gh_token')||''; }catch(e){return '';} }
-
-// ── Shared weekly scores (saved to the repo's scores/ folder) ────────────────
-// The person who imports a file from GolfSoftware saves a copy; other scorers
-// pick the week from a drop-down. Reading needs no login; saving needs the
-// GitHub token on that device. The preview copy reads sample files from its own
-// branch and never saves anything.
-const SCORES_DIR='scores';
-const SCORES_LIVE = location.hostname==='pyeman1952.github.io';
-const SCORES_REF  = SCORES_LIVE ? 'main' : 'shared-scores-dropdown';
-function scoresFileName(dateStr){ return dateStr + (LEAGUE==='wed' ? '-wed' : '') + '.csv'; }
-function scoresLabel(fname){
-  const m=fname.match(/^(\d{4})-(\d{2})-(\d{2})(-wed)?\.csv$/); if(!m) return null;
-  const d=new Date(+m[1],+m[2]-1,+m[3]);
-  return d.toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'});
-}
-async function populateSavedScores(keep){
-  const sel=document.getElementById('saved-scores-select');
-  const st=document.getElementById('saved-scores-status');
-  if(!sel) return;
-  try{
-    const headers={'Accept':'application/vnd.github.v3+json'};
-    const t=getGHToken(); if(t) headers.Authorization='token '+t;
-    const r=await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${SCORES_DIR}?ref=${SCORES_REF}&cb=${Date.now()}`,{headers,cache:'no-store'});
-    let files=[];
-    if(r.ok){ files=(await r.json()).map(f=>f.name); }
-    else if(r.status!==404){ throw new Error('GitHub answered '+r.status); }
-    const wantWed=(LEAGUE==='wed');
-    files=files.filter(n=>scoresLabel(n) && (/-wed\.csv$/.test(n)===wantWed)).sort().reverse();
-    sel.innerHTML = files.length
-      ? '<option value="">Choose a week…</option>'+files.map(n=>`<option value="${n}">${scoresLabel(n)}</option>`).join('')
-      : '<option value="">No saved weeks yet</option>';
-    if(keep && files.includes(keep)) sel.value=keep;
-    if(st && !keep) st.textContent = SCORES_LIVE ? '' : 'Preview copy: these are made-up sample weeks.';
-  }catch(e){
-    sel.innerHTML='<option value="">Couldn\'t load saved weeks</option>';
-    if(st){ st.textContent='⚠ Could not reach GitHub. Check the internet connection and reload.'; st.style.color='var(--red)'; }
-  }
-}
-async function loadSavedScores(fname){
-  const st=document.getElementById('saved-scores-status');
-  if(!fname) return;
-  st.style.color='var(--mut)'; st.textContent='Loading…';
-  try{
-    const r=await fetch(`https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/${SCORES_REF}/${SCORES_DIR}/${fname}?cb=${Date.now()}`,{cache:'no-store'});
-    if(!r.ok) throw new Error('GitHub answered '+r.status);
-    _importStore.csv=await r.text(); _importStore.html=null; _importStore.src='saved';
-    const fi=document.getElementById('import-csv'); if(fi) fi.value='';
-    const csvSt=document.getElementById('csv-status'); if(csvSt) csvSt.textContent='';
-    const btn=document.getElementById('import-btn'); if(btn){ btn.disabled=false; btn.style.opacity='1'; btn.style.pointerEvents='auto'; }
-    st.style.color='var(--gm)'; st.textContent='✓ Loaded '+scoresLabel(fname);
-    const ss=document.getElementById('scores-save-status'); if(ss) ss.textContent='';
-    runImport();
-  }catch(e){
-    st.style.color='var(--red)'; st.textContent='⚠ Could not load that week: '+e.message;
-  }
-}
-async function saveScoresForOthers(csvText){
-  const ss=document.getElementById('scores-save-status'); if(!ss) return;
-  const dateStr=(document.getElementById('t-date')||{}).value||'';
-  ss.style.color='var(--mut)';
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)){ ss.textContent='This week\'s file wasn\'t saved for other scorers because it has no date. Set the Date and press Pre-fill again.'; return; }
-  const fname=scoresFileName(dateStr);
-  if(!SCORES_LIVE){ ss.textContent=`Preview copy: on the live site this file would be saved as ${scoresLabel(fname)} for other scorers. Nothing was saved.`; return; }
-  const token=getGHToken();
-  if(!token){ ss.textContent='This week\'s file wasn\'t shared, because this device has no GitHub token. Add it under Balances to share files.'; return; }
-  ss.textContent='Saving this week\'s file for other scorers…';
-  const headers={'Authorization':`token ${token}`,'Accept':'application/vnd.github.v3+json','Content-Type':'application/json'};
-  const apiUrl=`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${SCORES_DIR}/${fname}`;
-  try{
-    let sha=null;
-    const cur=await fetch(apiUrl+'?ref=main&cb='+Date.now(),{headers,cache:'no-store'});
-    if(cur.ok){ sha=(await cur.json()).sha; }
-    const body={message:`Save scores for ${dateStr}${LEAGUE==='wed'?' (Wednesday)':''}`,content:btoa(unescape(encodeURIComponent(csvText))),branch:'main'};
-    if(sha) body.sha=sha;
-    const res=await fetch(apiUrl,{method:'PUT',headers,body:JSON.stringify(body)});
-    if(!res.ok){ const err=await res.json().catch(()=>({})); throw new Error(err.message||('GitHub answered '+res.status)); }
-    ss.style.color='var(--gm)'; ss.textContent=`✓ Saved for other scorers as ${scoresLabel(fname)}.`;
-    populateSavedScores(fname);
-  }catch(e){
-    ss.style.color='var(--red)'; ss.textContent='⚠ Couldn\'t save this week\'s file for other scorers: '+e.message;
-  }
-}
-setTimeout(()=>populateSavedScores(),0);
 function setGHToken(t){ try{ localStorage.setItem('gh_token',t); }catch(e){} }
 
 // ── Backup status display ──────────────────────────────────────────────────────
@@ -3637,6 +3559,7 @@ async function publishToGitHub(weekKey, name, date, notes, cancelled, total,
       players:parseInt(total)||0,
       gnPool, skinsPool:skPool, pogPool:pgPool,
       league: LEAGUE,
+      holesPlayed: holesSel(),
       recordedAt: new Date().toISOString(),
       grossRows: grossRows,
       flights: fdata,
@@ -4184,7 +4107,7 @@ function handleImportFileChange(){
   if(csvFile){
     reads.push(new Promise(res=>{
       const r=new FileReader();
-      r.onload=e=>{ _importStore.csv=e.target.result; _importStore.src='file'; csvSt.textContent='✓ '+csvFile.name; csvSt.style.color='var(--gm)'; const sel=document.getElementById('saved-scores-select'); if(sel) sel.value=''; const sst=document.getElementById('saved-scores-status'); if(sst) sst.textContent=''; res(); };
+      r.onload=e=>{ _importStore.csv=e.target.result; csvSt.textContent='✓ '+csvFile.name; csvSt.style.color='var(--gm)'; res(); };
       r.onerror=()=>{ csvSt.textContent='⚠ Could not read file'; csvSt.style.color='var(--red)'; res(); };
       r.readAsText(csvFile);
     }));
@@ -4682,9 +4605,6 @@ function runImport(){
   if(errors.length) summary.push('⚠ '+errors.join(' | '));
   prev.innerHTML=summary.map(s=>`<div>${s}</div>`).join('');
   prev.style.display='block';
-
-  // Share this week's scores file so other scorers can pick it from the drop-down
-  if(csvData && _importStore.src==='file') saveScoresForOthers(_importStore.csv);
 
   // Scroll to Tournament Details
   document.getElementById('t-week').scrollIntoView({behavior:'smooth', block:'center'});
@@ -5707,8 +5627,6 @@ function scClear(){
     const el=e.target; if(!isNameInput(el)) return;
     el.setAttribute('list','player-names-dl'); el.setAttribute('autocomplete','off'); refreshList();
   });
-  window.mcKnownPlayerNames=()=>[...knownNames().values()]; // used by voice entry
-  window.mcCanonName=canon;
   document.addEventListener('change',e=>{
     const el=e.target; if(!isNameInput(el)) return;
     clearHint(el);
@@ -5717,338 +5635,6 @@ function scClear(){
     if(hit){ if(el.value!==hit){ el.value=hit; el.dispatchEvent(new Event('input',{bubbles:true})); } return; } // known: use canonical spelling
     if(/\s|,/.test(v)){ const s=closest(v,known.values()); if(s) showHint(el,s); }
   });
-})();
-
-// ══ VOICE ENTRY — SKILL PRIZE WINNERS ════════════════════════════════════════
-// Uses the browser's own speech recognition (Safari on iPad/iPhone, Chrome, Edge).
-// "Speak winners" walks the Skill Prizes rows hole by hole: say a player's name,
-// or "skip", "back", "hole 7", "clear", "stop". The spoken name is matched to the
-// known player list (roster + past weeks, this week's field first). When it isn't
-// sure, it shows the closest names to tap. Nothing is saved until you commit.
-const VX_SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
-const vx = { rec:null, mode:null, list:[], i:0, uid:null, timer:null, watch:null, limit:null, misses:0, running:false, started:false, got:false, pending:null, errMsg:null, needTap:false };
-const VX_NICK = [
-  ['robert','bob','rob','bobby','robbie','bert'],['william','bill','will','billy','willy'],
-  ['richard','rick','dick','rich','ricky','richie'],['james','jim','jimmy','jamie'],
-  ['michael','mike','mick','mikey'],['david','dave','davey'],['gordon','gord','gordie'],
-  ['gerald','gerry','jerry'],['gregory','greg'],['thomas','tom','tommy'],['timothy','tim'],
-  ['daniel','dan','danny'],['douglas','doug'],['lawrence','larry'],['laurence','laurie','larry'],
-  ['kenneth','ken','kenny'],['ronald','ron','ronnie'],['donald','don','donnie'],
-  ['stephen','steve','stevie'],['steven','steve','stevie'],['anthony','tony'],['joseph','joe','joey'],
-  ['edward','ed','ted','eddie','teddy'],['theodore','ted','teddy'],['charles','chuck','charlie'],
-  ['patrick','pat'],['peter','pete'],['andrew','andy','drew'],['alexander','alex','al'],
-  ['albert','al','bert'],['allan','al'],['allen','al'],['alan','al'],['randall','randy'],
-  ['raymond','ray'],['benjamin','ben'],['matthew','matt'],['nicholas','nick'],['samuel','sam'],
-  ['frederick','fred','freddie'],['harold','harry'],['henry','harry','hank'],['jonathan','jon'],
-  ['john','jack','johnny'],['leonard','len','lenny'],['philip','phil'],['phillip','phil'],
-  ['norman','norm'],['russell','russ'],['terrence','terry'],['terence','terry'],['wayne'],
-  ['gary','gar'],['jeffrey','jeff'],['geoffrey','jeff','geoff'],['kevin','kev'],
-  ['christopher','chris'],['ian','iain'],['mitchell','mitch'],['bradley','brad'],['bryan','brian'],
-  ['dennis','denny'],['dwayne','duane'],['darrell','darryl','daryl','darrel'],['murray'],
-  ['hamilton','ham'],['sandra','sandy'],['margaret','maggie','peggy'],['catherine','cathy','kate'],
-  ['patricia','pat','patty'],['susan','sue'],['elizabeth','liz','beth'],['jennifer','jen','jenny']
-];
-const VX_NICKMAP = (()=>{ const m={}; VX_NICK.forEach(g=>g.forEach(n=>{ (m[n]=m[n]||new Set()); g.forEach(x=>m[n].add(x)); })); return m; })();
-const VX_NUM = {one:1,won:1,two:2,to:2,too:2,three:3,four:4,for:4,five:5,six:6,seven:7,eight:8,ate:8,nine:9,ten:10,
-  eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,first:1,second:2,third:3};
-
-function vxNorm(t){ return (t||'').toLowerCase().replace(/[’'`]/g,'').replace(/[^a-z0-9\s-]/g,' ').replace(/-/g,' ').replace(/\s+/g,' ').trim(); }
-function vxLev(a,b){
-  const m=a.length,n=b.length; if(!m) return n; if(!n) return m;
-  let p=Array.from({length:n+1},(_,j)=>j);
-  for(let i=1;i<=m;i++){ const c=[i]; for(let j=1;j<=n;j++) c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1)); p=c; }
-  return p[n];
-}
-function vxSim(a,b){ if(!a||!b) return 0; const d=vxLev(a,b); return 1-d/Math.max(a.length,b.length); }
-// Rough sound-alike key for one word: Daryl/Darrell -> "trl", Pye/Pie -> "p", Iain/Ian -> "an"
-function vxSound(w){
-  w=(w||'').toLowerCase().replace(/[^a-z]/g,''); if(!w) return '';
-  w=w.replace(/^mc/,'mac').replace(/^kn/,'n').replace(/^wr/,'r').replace(/^ps/,'s').replace(/^x/,'s')
-     .replace(/ph/g,'f').replace(/gh/g,'').replace(/ck/g,'k').replace(/sch/g,'sk').replace(/tch/g,'ch')
-     .replace(/c(?=[eiy])/g,'s').replace(/c/g,'k').replace(/q/g,'k').replace(/x/g,'ks').replace(/z/g,'s')
-     .replace(/dg/g,'j').replace(/v/g,'f').replace(/d/g,'t').replace(/b/g,'p').replace(/g(?=[eiy])/g,'j').replace(/g/g,'k');
-  const first=/[aeiouy]/.test(w[0])?'a':w[0];
-  const rest=w.slice(1).replace(/[aeiouyhw]/g,'');
-  return (first+rest).replace(/(.)\1+/g,'$1');
-}
-function vxSoundStr(s){ return s.split(' ').map(vxSound).join(''); }
-function vxFirstVariants(f){ const v=new Set([f]); const nk=VX_NICKMAP[f]; if(nk) nk.forEach(x=>v.add(x)); return [...v]; }
-
-function vxCandidates(){
-  const out=new Map(); // canonical -> {name, field}
-  const canon=window.mcCanonName||(n=>n);
-  const add=(n,field)=>{ const c=canon(n||''); if(!c||!c.includes(',')) return; const k=c.toLowerCase();
-    const cur=out.get(k); if(cur){ if(field) cur.field=true; } else out.set(k,{name:c,field:!!field}); };
-  try{ if(typeof _importStore!=='undefined'&&_importStore.csv&&typeof parseScoresCSV==='function'){
-    const d=parseScoresCSV(_importStore.csv); (d&&d._players||[]).forEach(p=>add(p.name,true)); } }catch(e){}
-  document.querySelectorAll('input[id^="nf-name-"],input[id^="gr-name-"],input[id^="sk-name-"],input[id^="pog-name-"]').forEach(el=>{ if(el.value.trim()) add(el.value,true); });
-  try{ (window.mcKnownPlayerNames?window.mcKnownPlayerNames():[]).forEach(n=>add(n,false)); }catch(e){}
-  return [...out.values()];
-}
-// Score one spoken phrase against one "Last, First" name (0..1)
-function vxScore(spoken,name){
-  const [L,F='']=name.split(',').map(x=>vxNorm(x));
-  const toks=spoken.split(' ').filter(Boolean); if(!toks.length) return 0;
-  const Lj=L.replace(/ /g,''), Lsnd=vxSoundStr(L);
-  let best=0;
-  const pair=(fs,ls)=>{ // spoken first part vs F, last part vs L
-    const lsj=ls.replace(/ /g,'');
-    const lastS=Math.max(vxSim(lsj,Lj), 0.92*vxSim(vxSoundStr(ls),Lsnd));
-    let firstS=0;
-    vxFirstVariants(F.split(' ')[0]||'').forEach(fv=>{
-      const fsj=fs.replace(/ /g,'');
-      firstS=Math.max(firstS, vxSim(fsj,fv.replace(/ /g,'')), 0.92*vxSim(vxSoundStr(fs),vxSoundStr(fv)));
-      if(F.includes(' ')) firstS=Math.max(firstS, vxSim(fsj,F.replace(/ /g,'')));
-    });
-    return 0.45*firstS+0.55*lastS;
-  };
-  for(let k=1;k<toks.length;k++){
-    const a=toks.slice(0,k).join(' '), b=toks.slice(k).join(' ');
-    best=Math.max(best, pair(a,b), 0.97*pair(b,a)); // "Darrell Smith" or "Smith Darrell"
-  }
-  // one name only (last name or first name): useful but never as strong as both
-  const one=toks.join('');
-  best=Math.max(best, 0.86*Math.max(vxSim(one,Lj),0.92*vxSim(vxSoundStr(toks.join(' ')),Lsnd)));
-  const fOnly=Math.max(...vxFirstVariants(F.split(' ')[0]||'').map(fv=>Math.max(vxSim(one,fv),0.92*vxSim(vxSoundStr(toks.join(' ')),vxSound(fv)))));
-  best=Math.max(best, 0.80*fOnly);
-  return best;
-}
-function vxMatch(alts){
-  const cands=vxCandidates(); const sc=new Map();
-  const nField=cands.filter(c=>c.field).length, bonus=nField>=10?0.08:0.03; // a full field from the scores file counts more
-  alts.forEach((a,ai)=>{ const s=vxNorm(a); if(!s) return;
-    cands.forEach(c=>{ let v=vxScore(s,c.name)*(ai?0.98:1)+(c.field?bonus:0); if(v>(sc.get(c.name)||0)) sc.set(c.name,v); }); });
-  const ranked=[...sc.entries()].sort((a,b)=>b[1]-a[1]).map(([name,score])=>({name,score}));
-  const top=ranked[0], second=ranked[1];
-  const sure=!!top && top.score>=0.78 && (!second || top.score-second.score>=0.07);
-  return { sure, best:top||null, choices:ranked.filter(r=>r.score>=0.6&&r.score>=(top?top.score:0)-0.2).slice(0,4) };
-}
-// Commands: returns {cmd, hole, rest}
-function vxParse(text){
-  let t=vxNorm(text);
-  if(/^(stop|done|finish|finished|that s all|thats all|all done|quit|cancel)\b/.test(t)) return {cmd:'stop'};
-  if(/^(skip|next|no winner|nobody|no one|none|pass|blank)\b/.test(t)) return {cmd:'skip'};
-  if(/^(back|go back|previous|undo)\b/.test(t)) return {cmd:'back'};
-  if(/^(clear|delete|erase|remove)\b/.test(t)) return {cmd:'clear'};
-  const m=/^(?:hole|whole|hold|pole|number)\s+([a-z]+|\d+)\b\s*(.*)$/.exec(t);
-  if(m){ const n=/^\d+$/.test(m[1])?parseInt(m[1]):VX_NUM[m[1]]; if(n) return {cmd:'hole',hole:n,rest:m[2]||''}; }
-  t=t.replace(/^(the )?(winner|winner is|winner was|it s|its|it was)\s+/,'').replace(/^(is|was)\s+/,'');
-  return {cmd:'name',rest:t};
-}
-
-function vxRows(){ return [...document.querySelectorAll('#skill-tbody tr[data-hole]')].map(tr=>tr.id.replace('sk-row-','')); }
-function vxInput(uid){ return document.getElementById(`sp-name-${uid}`); }
-function vxHole(uid){ return (uid||'').split('-')[0]; }
-function vxSetName(uid,name){
-  const el=vxInput(uid); if(!el) return;
-  el.value=name;
-  el.dispatchEvent(new Event('input',{bubbles:true}));
-  el.dispatchEvent(new Event('change',{bubbles:true}));
-}
-function vxHighlight(uid){
-  document.querySelectorAll('#skill-tbody tr.vx-cur').forEach(tr=>tr.classList.remove('vx-cur'));
-  const tr=uid&&document.getElementById(`sk-row-${uid}`); if(!tr) return;
-  tr.classList.add('vx-cur');
-  try{ tr.scrollIntoView({block:'center',behavior:'smooth'}); }catch(e){ tr.scrollIntoView(); }
-}
-// iPad/iPhone Safari only lets the microphone start from a tap, so there each hole
-// waits for a tap on the big button. Chrome and Edge keep listening hole to hole.
-const VX_TAP = (()=>{ const ua=navigator.userAgent||'';
-  const ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-  const safari=/safari/i.test(ua)&&!/chrome|chromium|crios|fxios|edg|android/i.test(ua);
-  return ios||safari; })();
-function vxPanel(){
-  let p=document.getElementById('vx-panel'); if(p) return p;
-  p=document.createElement('div'); p.id='vx-panel';
-  p.innerHTML=`<div class="vx-top"><span id="vx-dot" class="vx-dot"></span><b id="vx-title"></b><button type="button" class="vx-x" onclick="vxFinish()" title="Close">✕</button></div>
-    <div id="vx-heard" class="vx-heard"></div><div id="vx-choices" class="vx-choices"></div>
-    <button type="button" id="vx-again" class="vx-big" onclick="vxTap()">🎤 Say it</button>
-    <div class="vx-btns"><button type="button" onclick="vxCmd('back',true)">◀ Back</button><button type="button" onclick="vxCmd('skip',true)">Skip ▶</button><button type="button" onclick="vxFinish()">Done</button></div>`;
-  document.body.appendChild(p); return p;
-}
-function vxBig(){
-  const b=document.getElementById('vx-again'); if(!b) return;
-  const uid=vxCur();
-  b.classList.toggle('on',vx.running);
-  b.textContent=vx.running?'Listening… say the name':(uid?`🎤 Tap, then say hole ${vxHole(uid)}'s winner`:'🎤 Say it');
-}
-function vxUI(title,heard){
-  vxPanel().style.display='block';
-  if(title!==undefined) document.getElementById('vx-title').textContent=title;
-  if(heard!==undefined) document.getElementById('vx-heard').innerHTML=heard;
-  document.getElementById('vx-dot').classList.toggle('on',vx.running);
-  vxBig();
-}
-function vxChoices(list,heardText){
-  const box=document.getElementById('vx-choices'); box.innerHTML='';
-  (list||[]).forEach(c=>{ const b=document.createElement('button'); b.type='button'; b.textContent=c.name; b.onclick=()=>vxPick(c.name,true); box.appendChild(b); });
-  const raw=(heardText||'').trim();
-  if(raw&&raw.split(' ').length>=2){ // a new player who isn't on any list yet
-    const tt=raw.replace(/\b\w/g,ch=>ch.toUpperCase()), tc=window.mcCanonName?window.mcCanonName(tt):tt;
-    const b=document.createElement('button'); b.type='button'; b.className='vx-new'; b.textContent=`Use “${tc}”`;
-    b.onclick=()=>vxPick(tc,true); box.appendChild(b);
-  }
-}
-function vxEsc(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
-
-function vxCur(){ return vx.mode==='walk'?vx.list[vx.i]:vx.uid; }
-function vxAuto(){ return !VX_TAP && !vx.needTap; }
-// Show the current hole; listen straight away after a tap, or by itself where the browser allows it
-function vxPrompt(tap,note){
-  const uid=vxCur(); if(!uid){ vxFinish(); return; }
-  vxHighlight(uid);
-  const el=vxInput(uid), cur=el&&el.value.trim();
-  vxUI(`Hole ${vxHole(uid)}`, note!==undefined?note:(cur?`Now: <b>${vxEsc(cur)}</b>. Say a new name to change it, or tap Skip.`:''));
-  vxChoices([]);
-  if(tap||vxAuto()) vxListen();
-}
-function vxAdvance(tap,note){
-  if(vx.mode!=='walk'){ vxFinish(); return; }
-  vx.i++; vx.misses=0;
-  if(vx.i>=vx.list.length){ vxFinish(); return; }
-  vxPrompt(tap,note);
-}
-function vxPick(name,tap){
-  const uid=vxCur(); if(!uid) return;
-  clearTimeout(vx.timer);
-  vxSetName(uid,name);
-  const note=`✓ Hole ${vxHole(uid)}: <b>${vxEsc(name)}</b>`;
-  if(vx.mode!=='walk'){ vxUI(`Hole ${vxHole(uid)}`,note); vx.timer=setTimeout(vxFinish,900); return; }
-  if(tap||!vxAuto()){ vxAdvance(tap,note); return; }   // a tap can start the mic for the next hole at once
-  vxUI(undefined,note); vx.timer=setTimeout(()=>vxAdvance(false,note),500);
-}
-function vxCmd(c,tap){
-  clearTimeout(vx.timer);
-  if(c!=='stop'&&c!=='skip'&&c!=='back'&&c!=='clear') return;
-  if(c==='stop'){ vxFinish(); return; }
-  const uid=vxCur(); // if the mic is still on, it simply carries on for the new hole
-  if(c==='skip'){ vxAdvance(tap); return; }
-  if(c==='back'){ if(vx.mode==='walk'&&vx.i>0) vx.i--; vx.misses=0; vxPrompt(tap); return; }
-  if(c==='clear'){ if(uid) vxSetName(uid,''); vxPrompt(tap,'Cleared. Say the winner, or tap Skip.'); return; }
-}
-function vxHeard(alts){
-  const uid=vxCur(); if(!uid) return;
-  const p=vxParse(alts[0]||'');
-  if(p.cmd!=='name'&&p.cmd!=='hole'){ vxCmd(p.cmd,false); return; }
-  let say=p.rest;
-  if(p.cmd==='hole'){
-    if(vxRows().indexOf(`${p.hole}-0`)<0){ vxUI(undefined,`There's no hole ${p.hole} here.`); if(vxAuto()) vxListen(); return; }
-    if(vx.mode==='walk'){ const j=vx.list.indexOf(`${p.hole}-0`); if(j>=0) vx.i=j; } else vx.uid=`${p.hole}-0`;
-    if(!say){ vxPrompt(false); return; }
-    vxHighlight(vxCur());
-    alts=[say];
-  } else {
-    alts=alts.map(a=>vxParse(a).rest||'').filter(Boolean);
-  }
-  const m=vxMatch(alts);
-  if(m.sure){ vxPick(m.best.name,false); return; }
-  vxUI(`Hole ${vxHole(vxCur())}: which player?`, `Heard “${vxEsc(alts[0]||'')}”. Tap the right name, or say it again.`);
-  vxChoices(m.choices, alts[0]);
-  if(vxAuto()) vxListen();
-}
-// A fresh recognizer for each listen, started straight from the tap (that is what
-// worked on the iPad for hole 1). The name is used as soon as Safari hears it,
-// without waiting for Safari to say it has finished, because it can be slow to.
-function vxDetach(){
-  const r=vx.rec; vx.rec=null; vx.running=false; clearTimeout(vx.watch); clearTimeout(vx.limit);
-  if(r){ r.onstart=r.onresult=r.onerror=r.onend=null; try{ r.abort(); }catch(e){} }
-}
-function vxListen(){
-  if(!VX_SR||!vx.mode) return;
-  vxDetach();
-  let r;
-  try{ r=new VX_SR(); }catch(e){ vxUI(undefined,'Voice entry couldn’t start in this browser.'); return; }
-  r.lang=(navigator.language||'en-US').toLowerCase().startsWith('en')?navigator.language:'en-CA';
-  r.continuous=false; r.interimResults=false; r.maxAlternatives=5;
-  let done=false;
-  const finish=()=>{ if(vx.rec===r) vxDetach(); };
-  r.onstart=()=>{ if(vx.rec!==r) return; vx.started=true; vxUI(); };
-  r.onresult=e=>{
-    if(vx.rec!==r||done) return; done=true;
-    const res=e.results[e.results.length-1]; const alts=[];
-    for(let k=0;k<res.length;k++) if(res[k]&&res[k].transcript) alts.push(res[k].transcript);
-    finish(); vx.misses=0; vxUI();
-    if(alts.length) vxHeard(alts); else vxUI(undefined,'I didn’t catch that. Tap the green button and say it again.');
-  };
-  r.onerror=e=>{
-    if(vx.rec!==r||done) return;
-    if(e.error==='aborted') return;
-    done=true; finish();
-    const msg={ 'not-allowed':'The microphone is blocked for this page. On iPad, turn on Siri &amp; Dictation and allow the microphone for Safari, then tap the green button.',
-      'service-not-allowed':'Speech isn’t allowed here. On iPad, turn on Siri &amp; Dictation in Settings, then tap the green button.',
-      'network':'Voice entry needs an internet connection. Tap the green button to try again.',
-      'audio-capture':'No microphone was found.',
-      'no-speech':'I didn’t hear a name. Tap the green button and say it again.' }[e.error]
-      || `Voice entry stopped (${vxEsc(e.error||'unknown')}). Tap the green button to try again.`;
-    if(e.error==='no-speech'&&vxAuto()&&++vx.misses<3){ vxUI(); setTimeout(()=>{ if(vx.mode&&!vx.running) vxListen(); },250); return; }
-    vxUI(undefined,msg);
-  };
-  r.onend=()=>{
-    if(vx.rec!==r||done) return; done=true; finish();
-    if(!vx.mode) return;
-    if(vxAuto()&&++vx.misses<3){ vxUI(); setTimeout(()=>{ if(vx.mode&&!vx.running) vxListen(); },250); return; }
-    vxUI(undefined,'I didn’t hear a name. Tap the green button and say it again.');
-  };
-  vx.rec=r; vx.running=true; vx.started=false;
-  try{ r.start(); }
-  catch(e){ vxDetach(); vx.needTap=true; vxUI(undefined,'Tap the green button, then say the name.'); return; }
-  vxUI();
-  // a browser that doesn't start by itself (no tap) gets taps from now on
-  vx.watch=setTimeout(()=>{ if(vx.rec===r&&!vx.started&&!vxAuto()) return; if(vx.rec===r&&!vx.started){ vxDetach(); vx.needTap=true; vxUI(undefined,'Tap the green button, then say the name.'); } },3000);
-  // never leave the button stuck on "Listening…"
-  vx.limit=setTimeout(()=>{ if(vx.rec===r&&!done){ done=true; vxDetach(); vxUI(undefined,'I didn’t hear a name. Tap the green button and say it again.'); } },10000);
-}
-function vxTap(){ vx.misses=0; vxListen(); } // a tap always starts listening afresh
-function vxStart(){
-  if(!VX_SR) return;
-  const rows=vxRows(); if(!rows.length) return;
-  vx.mode='walk'; vx.list=rows; vx.misses=0;
-  const firstEmpty=rows.findIndex(u=>!(vxInput(u)&&vxInput(u).value.trim()));
-  vx.i=firstEmpty>=0?firstEmpty:0;
-  vxPrompt(true); // this tap starts the mic
-}
-function vxOne(uid){
-  if(!VX_SR) return;
-  vx.mode='one'; vx.uid=uid; vx.misses=0; vxPrompt(true);
-}
-function vxFinish(){
-  const was=vx.mode;
-  const filled=vxRows().filter(u=>vxInput(u)&&vxInput(u).value.trim()).length;
-  vxStop();
-  const m=document.getElementById('vx-bar-msg');
-  if(m&&was==='walk') m.textContent=`${filled} hole${filled===1?' has':'s have'} a winner. Check the names, then carry on as usual.`;
-}
-function vxStop(){
-  clearTimeout(vx.timer); vx.mode=null; vxDetach(); vxHighlight(null);
-  const p=document.getElementById('vx-panel'); if(p) p.style.display='none';
-}
-(function vxInit(){
-  const css=document.createElement('style');
-  css.textContent=`.vx-mic{background:none;border:1px solid var(--bdr,#ccc);border-radius:4px;cursor:pointer;font-size:13px;padding:2px 5px;line-height:1;flex:none;}
-  body:not(.vx-ok) .vx-mic{display:none;}
-  #skill-tbody tr.vx-cur td{background:#FFF4CC !important;}
-  #vx-panel{display:none;position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(520px,calc(100vw - 24px));z-index:9999;background:#fff;border:2px solid var(--gm,#2d6a4f);border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.25);padding:10px 12px;font-size:14px;}
-  #vx-panel .vx-top{display:flex;align-items:center;gap:8px;font-size:16px;}
-  #vx-panel .vx-x{margin-left:auto;background:none;border:none;font-size:18px;cursor:pointer;color:#888;}
-  #vx-panel .vx-dot{width:12px;height:12px;border-radius:50%;background:#bbb;flex:none;}
-  #vx-panel .vx-dot.on{background:#d62828;animation:vxp 1s infinite;}
-  @keyframes vxp{50%{opacity:.35}}
-  #vx-panel .vx-heard{min-height:18px;margin:6px 0;color:#444;}
-  #vx-panel .vx-choices{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;}
-  #vx-panel .vx-choices button{padding:8px 12px;font-size:15px;border:1px solid var(--gm,#2d6a4f);border-radius:6px;background:#f4f8f5;cursor:pointer;}
-  #vx-panel .vx-choices button.vx-new{border-style:dashed;background:#fff;}
-  #vx-panel .vx-big{display:block;width:100%;padding:14px 6px;margin-bottom:8px;font-size:17px;font-weight:700;border:none;border-radius:8px;background:var(--gm,#2d6a4f);color:#fff;cursor:pointer;}
-  #vx-panel .vx-big.on{background:#d62828;}
-  #vx-panel .vx-btns{display:flex;gap:6px;}
-  #vx-panel .vx-btns button{flex:1;padding:10px 4px;font-size:14px;border:1px solid #bbb;border-radius:6px;background:#f7f7f7;cursor:pointer;}
-  @media print{#vx-panel,.vx-mic,#vx-bar{display:none !important;}}`;
-  document.head.appendChild(css);
-  const go=()=>{
-    const btn=document.getElementById('vx-start'), msg=document.getElementById('vx-bar-msg');
-    if(VX_SR){ document.body.classList.add('vx-ok'); if(btn) btn.style.display=''; }
-    else if(msg){ msg.textContent='Voice entry works in Safari on iPad, or Chrome and Edge on a computer.'; }
-  };
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go();
 })();
 
 // ══ ACCOUNTING TAB ═══════════════════════════════════════════════════════════
@@ -6705,12 +6291,9 @@ function acPrintSummary(){
   const issued=pe.filter(e=>e.amount>0).reduce((t,e)=>t+e.amount,0), used=-pe.filter(e=>/^Pass used/.test(e.memo||'')).reduce((t,e)=>t+e.amount,0), exp=-pe.filter(e=>/^Pass expired/.test(e.memo||'')).reduce((t,e)=>t+e.amount,0);
   const rec=spon.reduce((t,e)=>t+e.amount,0);
   const dest=k=>sum(r=>r.dest[k]);
-  const wkRows=R.map(r=>{ const p=r.w.players; const n=Array.isArray(p)?p.length:(Number(p)||'');
-    return '<tr><td>'+E(r.label)+'</td><td>'+acShort(r.date)+'</td><td class="r">'+n+'</td><td class="r">'+M(r.totalIn)+'</td><td class="r">'+M(r.total)+'</td></tr>'; });
-  // Long seasons: split the weeks into side-by-side columns so the page stays on one sheet
-  const wkCols=wkRows.length>30?3:(wkRows.length>8?2:1), wkPer=Math.max(1,Math.ceil(wkRows.length/wkCols)), wkHead='<tr><th>Week</th><th>Date</th><th class="r">Players</th><th class="r">Money in</th><th class="r">Winnings</th></tr>';
-  let wk=''; for(let i=0;i<wkRows.length||i===0;i+=wkPer) wk+='<div><table>'+wkHead+wkRows.slice(i,i+wkPer).join('')+'</table></div>';
-  const sp=spon.length?'<div class="two"><div><table><tr><th>Sponsor</th><th class="r">Received</th></tr>'+spon.map(e=>'<tr><td>'+E((e.memo||'').split(' — ')[1]||'Sponsor')+' <small>'+acShort(acDay(e.date))+'</small></td><td class="r">'+M(e.amount)+'</td></tr>').join('')+'<tr class="tot"><td>Total received</td><td class="r">'+M(rec)+'</td></tr></table></div><div><table><tr><td>Passes issued (value)</td><td class="r">'+M(issued)+'</td></tr><tr><td>Passes used (credited to Pro Shop)</td><td class="r">'+M(used)+'</td></tr><tr><td>Passes expired (kept by club)</td><td class="r">'+M(exp)+'</td></tr><tr class="tot"><td>Passes outstanding</td><td class="r">'+M(issued-used-exp)+'</td></tr></table></div></div>':'<div>No sponsor money recorded.</div>';
+  const wk=R.map(r=>{ const p=r.w.players; const n=Array.isArray(p)?p.length:(Number(p)||'');
+    return '<tr><td>'+E(r.label)+'</td><td>'+acShort(r.date)+'</td><td class="r">'+n+'</td><td class="r">'+M(r.totalIn)+'</td><td class="r">'+M(r.total)+'</td></tr>'; }).join('');
+  const sp=spon.length?'<table><tr><th>Sponsor</th><th class="r">Received</th></tr>'+spon.map(e=>'<tr><td>'+E((e.memo||'').split(' — ')[1]||'Sponsor')+' <small>'+acShort(acDay(e.date))+'</small></td><td class="r">'+M(e.amount)+'</td></tr>').join('')+'<tr class="tot"><td>Total received</td><td class="r">'+M(rec)+'</td></tr></table><table><tr><td>Passes issued (value)</td><td class="r">'+M(issued)+'</td></tr><tr><td>Passes used (credited to Pro Shop)</td><td class="r">'+M(used)+'</td></tr><tr><td>Passes expired (kept by club)</td><td class="r">'+M(exp)+'</td></tr><tr class="tot"><td>Passes outstanding</td><td class="r">'+M(issued-used-exp)+'</td></tr></table>':'<div>No sponsor money recorded.</div>';
   const net=B.net;
   document.getElementById('ac-sum-page').innerHTML=
    '<h1>Sunnydale Men\'s Club: Accounts Summary</h1><div>Season to date, prepared '+new Date().toLocaleDateString('en-CA',{year:'numeric',month:'long',day:'numeric'})+'</div>'+
@@ -6719,21 +6302,10 @@ function acPrintSummary(){
    '<div class="two"><div><h3>Money in</h3>'+tbl([['Net / gross entries',sum(r=>r.inNet)],['Skins',sum(r=>r.inSk)],['POG',sum(r=>r.inPog)],['50/50 tickets',sum(r=>r.fiftySales)],['Other money in',sum(r=>r.other)+acCompute().looseIn],['Total money in',S.totIn]])+'<div style="margin-top:3px">50/50 club share: '+M(S.clubHalf)+'</div></div>'+
    '<div><h3>Winnings paid out</h3>'+tbl([['Cash (paid Sunday)',dest('cash')],['Cheque (paid Sunday)',dest('cheque')],['Bar credit',dest('bar')],['Pro Shop credit',dest('proshop')],['Total winnings',S.totOut]])+'</div></div>'+
    '<h3>Sponsors and passes</h3>'+sp+(function(){const c=acCertData(); return c.lots.length?'<h3>Sponsor certificates</h3><table><tr><th>Sponsor</th><th class="r">Value</th><th class="r">Received</th><th class="r">Awarded</th><th class="r">Left</th><th class="r">Value left</th></tr>'+c.lots.map(L=>'<tr><td>'+E(L.sp)+'</td><td class="r">'+M(L.value)+'</td><td class="r">'+L.recv+'</td><td class="r">'+L.awarded+'</td><td class="r">'+L.left+'</td><td class="r">'+M(L.leftVal)+'</td></tr>').join('')+'<tr class="tot"><td colspan="2">Total</td><td class="r">'+c.recv+'</td><td class="r">'+c.awarded+'</td><td class="r">'+c.left+'</td><td class="r">'+M(c.leftVal)+'</td></tr></table>':'';})()+
-   '<h3>Weekly activity</h3><div class="cols">'+wk+'</div>'+
-   '<div class="cols">'+
-   (function(){ const c=acExpByCat(); if(!c.length) return ''; return '<div><h3>Expenses</h3><table>'+c.map(x=>'<tr><td>'+E(x[0])+'</td><td class="r">'+M(x[1])+'</td></tr>').join('')+'<tr class="tot"><td>Total expenses</td><td class="r">'+M(c.reduce((t,x)=>t+x[1],0))+'</td></tr></table></div>'; })()+(function(){ const A=acAceStats(); return (A.open||A.fees||A.paid)?'<div><h3>Ace insurance fund</h3>'+tbl([['Opening balance',A.open],['Fees collected',A.fees],['Hole in one payouts',A.paid],['Fund balance',A.bal]])+'</div>':''; })()+'<div><h3>Still to settle</h3>'+tbl([['Owed to the Bar',S.SB.bal],['Owed to the Pro Shop',S.SP.bal],['Skins / POG pots carried forward',S.potSk+S.potPg]].concat((S.potSplit&&S.potSplit.wed.has&&(acOtherWeeks().length||LEAGUE==='wed'))?[['\u00a0\u00a0of which Sunday pots',S.potSplit.sun.sk+S.potSplit.sun.pg],['\u00a0\u00a0of which Wednesday Night pots',S.potSplit.wed.sk+S.potSplit.wed.pg]]:[]))+'</div></div>';
+   '<h3>Weekly activity</h3><table><tr><th>Week</th><th>Date</th><th class="r">Players</th><th class="r">Money in</th><th class="r">Winnings</th></tr>'+wk+'</table>'+
+   (function(){ const c=acExpByCat(); if(!c.length) return ''; return '<h3>Expenses</h3><table>'+c.map(x=>'<tr><td>'+E(x[0])+'</td><td class="r">'+M(x[1])+'</td></tr>').join('')+'<tr class="tot"><td>Total expenses</td><td class="r">'+M(c.reduce((t,x)=>t+x[1],0))+'</td></tr></table>'; })()+(function(){ const A=acAceStats(); return (A.open||A.fees||A.paid)?'<h3>Ace insurance fund</h3>'+tbl([['Opening balance',A.open],['Fees collected',A.fees],['Hole in one payouts',A.paid],['Fund balance',A.bal]]):''; })()+'<h3>Still to settle</h3>'+tbl([['Owed to the Bar',S.SB.bal],['Owed to the Pro Shop',S.SP.bal],['Skins / POG pots carried forward',S.potSk+S.potPg]].concat((S.potSplit&&S.potSplit.wed.has&&(acOtherWeeks().length||LEAGUE==='wed'))?[['&nbsp;&nbsp;of which Sunday pots',S.potSplit.sun.sk+S.potSplit.sun.pg],['&nbsp;&nbsp;of which Wednesday Night pots',S.potSplit.wed.sk+S.potSplit.wed.pg]]:[]));
   document.body.classList.add('ac-ps'); document.getElementById('ac-sum-modal').style.display='block'; window.scrollTo(0,0);
-  acFitSummary();
 }
-// Shrink the printed summary just enough to fit one sheet (Letter or A4), however many weeks there are
-function acFitSummary(){
-  const el=document.getElementById('ac-sum-page'); if(!el) return;
-  const W=7.3*96, T=9.8*96, s=el.style, w0=s.width, m0=s.maxWidth;
-  s.width=W+'px'; s.maxWidth='none'; const h=el.offsetHeight; s.width=w0; s.maxWidth=m0;
-  const z=(h>T)?Math.max(0.5,Math.floor(T/h*1000)/1000):1;
-  s.setProperty('--acz',String(z)); s.setProperty('--acw',(W/z).toFixed(1)+'px');
-}
-window.addEventListener('beforeprint',()=>{ if(document.body.classList.contains('ac-ps')) acFitSummary(); });
 function acRenderBS(x){
   const settled=acct.entries.filter(e=>e.type==='settle').reduce((s,e)=>s+e.amount,0), paid=x.cashPaid||0;
   const expPaid=acct.entries.filter(e=>e.type==='exp'&&!e.acct).reduce((t,e)=>t+e.amount,0);
@@ -6858,6 +6430,7 @@ function applyLeagueUI(){
   const f=n=>{ const v=Math.round(n*100)/100; return Number.isInteger(v)?String(v):v.toFixed(2); };
   if(ib) ib.innerHTML='<span>Sweep (score prizes): <strong>$'+f(LG.sweep)+'/player</strong></span><span>Skins: <strong>$'+f(LG.skPer)+'/player ÷ '+LG.nSk+' holes</strong></span><span>POG: <strong>$'+f(LG.pgPer)+'/player · '+LG.nPg+' holes (3,4)</strong></span>';
   const card=document.getElementById('wed-cfg-card'); if(card) card.style.display='';
+  const hw=document.getElementById('t-holes-wrap'); if(hw) hw.style.display='none';
   const set=(id,v)=>{ const el=document.getElementById(id); if(el) el.value=v; };
   set('wc-sweep',LG.sweep); set('wc-sk',LG.skPer); set('wc-pg',LG.pgPer);
   const wn=document.getElementById('wc-note'); if(wn) wn.textContent='Per hole today: skins about $'+(Math.floor(LG.skPer/LG.nSk*100)/100).toFixed(2)+' per player, POG $'+f(LG.pgPer/LG.nPg)+' per player. Changing these affects weeks you enter from now on; committed weeks keep their own amounts.';
@@ -6875,14 +6448,12 @@ applyLeagueUI();
   <div id="ac-sum-page" style="max-width:780px;margin:0 auto;"></div>
 </div>
 <style>
-#ac-sum-page{font:11px/1.25 Arial,sans-serif;}
-#ac-sum-page h1{font-size:16px;margin:0 0 1px;} #ac-sum-page h3{font-size:11px;margin:7px 0 2px;border-bottom:1px solid #333;text-transform:uppercase;letter-spacing:.04em;}
-#ac-sum-page table{width:100%;border-collapse:collapse;} #ac-sum-page td,#ac-sum-page th{padding:1px 4px;border-bottom:1px solid #ddd;text-align:left;} #ac-sum-page .r{text-align:right;} #ac-sum-page .tot td{font-weight:700;border-top:1px solid #333;}
-#ac-sum-page td small{font-size:9px;color:#555;}
-#ac-sum-page .hd{display:flex;gap:8px;margin:6px 0;} #ac-sum-page .hd div{flex:1;border:1px solid #333;padding:4px;text-align:center;} #ac-sum-page .hd b{display:block;font-size:14px;}
-#ac-sum-page .two,#ac-sum-page .cols{display:flex;gap:14px;} #ac-sum-page .two>div,#ac-sum-page .cols>div{flex:1;min-width:0;}
-#ac-sum-page .cols{gap:12px;}
-@media print{ body.ac-ps,html:has(> body.ac-ps){height:auto !important;overflow:visible !important;} body.ac-ps > *:not(#ac-sum-modal){display:none !important;} body.ac-ps #ac-sum-modal{position:static !important;width:auto;overflow:visible;padding:0;} body.ac-ps #ac-sum-page{width:var(--acw,7.3in) !important;max-width:none !important;margin:0 !important;zoom:var(--acz,1);} body.ac-ps .no-print{display:none !important;} @page{margin:12mm;} }
+#ac-sum-page{font:12px/1.35 Arial,sans-serif;}
+#ac-sum-page h1{font-size:18px;margin:0 0 2px;} #ac-sum-page h3{font-size:12px;margin:10px 0 3px;border-bottom:1px solid #333;text-transform:uppercase;letter-spacing:.04em;}
+#ac-sum-page table{width:100%;border-collapse:collapse;} #ac-sum-page td,#ac-sum-page th{padding:2px 4px;border-bottom:1px solid #ddd;text-align:left;} #ac-sum-page .r{text-align:right;} #ac-sum-page .tot td{font-weight:700;border-top:1px solid #333;}
+#ac-sum-page .hd{display:flex;gap:8px;margin:8px 0;} #ac-sum-page .hd div{flex:1;border:1px solid #333;padding:6px;text-align:center;} #ac-sum-page .hd b{display:block;font-size:16px;}
+#ac-sum-page .two{display:flex;gap:16px;} #ac-sum-page .two>div{flex:1;min-width:0;}
+@media print{ body.ac-ps > *:not(#ac-sum-modal){display:none !important;} body.ac-ps #ac-sum-modal{position:absolute !important;left:0;top:0;width:100%;overflow:visible;padding:0;} body.ac-ps .no-print{display:none !important;} @page{margin:12mm;} }
 </style>
 </body>
 </html>
