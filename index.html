@@ -507,6 +507,10 @@ table.pt tr:last-child td{border-bottom:1px solid var(--bdr);}
           <datalist id="ace-check-names"></datalist>
           <span id="ace-check-result" style="font-size:13px;font-weight:700;"></span>
         </div>
+        <div id="vx-bar" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <button type="button" id="vx-start" class="sbtn sbtn-sm" onclick="vxStart()" style="display:none;">🎤 Speak winners</button>
+          <span id="vx-bar-msg" style="font-size:12px;color:var(--mut);">Tap 🎤 Speak winners, then say each hole's winner. Tap 🎤 on a row to fix one hole.</span>
+        </div>
         <table class="gt">
           <thead><tr><th style="width:32px;">Hole</th><th>Winner</th><th>Prize Description</th><th style="width:72px;">$</th><th style="width:28px;"></th></tr></thead>
           <tbody id="skill-tbody"></tbody>
@@ -1472,7 +1476,7 @@ function addSkillRow(h, isFirst, savedPrize){
   tr.dataset.hole=h;
   tr.innerHTML=`
     <td style="font-weight:600;color:var(--gd);">${isFirst?h:''}</td>
-    <td><input type="text" id="sp-name-${uid}" placeholder="Winner" style="width:100%;"></td>
+    <td><div style="display:flex;gap:4px;align-items:center;"><input type="text" id="sp-name-${uid}" placeholder="Winner" style="width:100%;min-width:0;"><button type="button" class="vx-mic" onclick="vxOne('${uid}')" title="Say the winner for hole ${h}" aria-label="Say the winner for hole ${h}">🎤</button></div></td>
     <td style="min-width:0;">
       <div style="display:flex;gap:4px;align-items:center;margin-bottom:3px;">
         <select id="sp-preset-${uid}" data-uid="${uid}" onchange="onSkillPresetChange(this)" style="flex:1;font-size:12px;">${SKILL_PRESET_OPTS}</select>
@@ -5722,6 +5726,8 @@ function scClear(){
     const el=e.target; if(!isNameInput(el)) return;
     el.setAttribute('list','player-names-dl'); el.setAttribute('autocomplete','off'); refreshList();
   });
+  window.mcKnownPlayerNames=()=>[...knownNames().values()]; // used by voice entry
+  window.mcCanonName=canon;
   document.addEventListener('change',e=>{
     const el=e.target; if(!isNameInput(el)) return;
     clearHint(el);
@@ -5730,6 +5736,439 @@ function scClear(){
     if(hit){ if(el.value!==hit){ el.value=hit; el.dispatchEvent(new Event('input',{bubbles:true})); } return; } // known: use canonical spelling
     if(/\s|,/.test(v)){ const s=closest(v,known.values()); if(s) showHint(el,s); }
   });
+})();
+
+// ══ VOICE ENTRY — SKILL PRIZE WINNERS ════════════════════════════════════════
+// Uses the browser's own speech recognition (Safari on iPad/iPhone, Chrome, Edge).
+// "Speak winners" walks the Skill Prizes rows hole by hole: say a player's name,
+// or "skip", "back", "hole 7", "clear", "stop". The spoken name is matched to the
+// known player list (roster + past weeks, this week's field first). When it isn't
+// sure, it shows the closest names to tap. Nothing is saved until you commit.
+const VX_SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+const vx = { rec:null, mode:null, list:[], i:0, uid:null, timer:null, watch:null, limit:null, silentEnds:0, misses:0, running:false, started:false, got:false, pending:null, errMsg:null, needTap:false };
+const VX_NICK = [
+  ['robert','bob','rob','bobby','robbie','bert'],['william','bill','will','billy','willy'],
+  ['richard','rick','dick','rich','ricky','richie'],['james','jim','jimmy','jamie'],
+  ['michael','mike','mick','mikey'],['david','dave','davey'],['gordon','gord','gordie'],
+  ['gerald','gerry','jerry'],['gregory','greg'],['thomas','tom','tommy'],['timothy','tim'],
+  ['daniel','dan','danny'],['douglas','doug'],['lawrence','larry'],['laurence','laurie','larry'],
+  ['kenneth','ken','kenny'],['ronald','ron','ronnie'],['donald','don','donnie'],
+  ['stephen','steve','stevie'],['steven','steve','stevie'],['anthony','tony'],['joseph','joe','joey'],
+  ['edward','ed','ted','eddie','teddy'],['theodore','ted','teddy'],['charles','chuck','charlie'],
+  ['patrick','pat'],['peter','pete'],['andrew','andy','drew'],['alexander','alex','al'],
+  ['albert','al','bert'],['allan','al'],['allen','al'],['alan','al'],['randall','randy'],
+  ['raymond','ray'],['benjamin','ben'],['matthew','matt'],['nicholas','nick'],['samuel','sam'],
+  ['frederick','fred','freddie'],['harold','harry'],['henry','harry','hank'],['jonathan','jon'],
+  ['john','jack','johnny'],['leonard','len','lenny'],['philip','phil'],['phillip','phil'],
+  ['norman','norm'],['russell','russ'],['terrence','terry'],['terence','terry'],['wayne'],
+  ['gary','gar'],['jeffrey','jeff'],['geoffrey','jeff','geoff'],['kevin','kev'],
+  ['christopher','chris'],['ian','iain'],['mitchell','mitch'],['bradley','brad'],['bryan','brian'],
+  ['dennis','denny'],['dwayne','duane'],['darrell','darryl','daryl','darrel'],['murray'],
+  ['hamilton','ham'],['sandra','sandy'],['margaret','maggie','peggy'],['catherine','cathy','kate'],
+  ['patricia','pat','patty'],['susan','sue'],['elizabeth','liz','beth'],['jennifer','jen','jenny']
+];
+const VX_NICKMAP = (()=>{ const m={}; VX_NICK.forEach(g=>g.forEach(n=>{ (m[n]=m[n]||new Set()); g.forEach(x=>m[n].add(x)); })); return m; })();
+const VX_NUM = {one:1,won:1,two:2,to:2,too:2,three:3,four:4,for:4,five:5,six:6,seven:7,eight:8,ate:8,nine:9,ten:10,
+  eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,first:1,second:2,third:3};
+
+function vxNorm(t){ return (t||'').toLowerCase().replace(/[’'`]/g,'').replace(/[^a-z0-9\s-]/g,' ').replace(/-/g,' ').replace(/\s+/g,' ').trim(); }
+function vxLev(a,b){
+  const m=a.length,n=b.length; if(!m) return n; if(!n) return m;
+  let p=Array.from({length:n+1},(_,j)=>j);
+  for(let i=1;i<=m;i++){ const c=[i]; for(let j=1;j<=n;j++) c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1)); p=c; }
+  return p[n];
+}
+function vxSim(a,b){ if(!a||!b) return 0; const d=vxLev(a,b); return 1-d/Math.max(a.length,b.length); }
+// Rough sound-alike key for one word: Daryl/Darrell -> "trl", Pye/Pie -> "p", Iain/Ian -> "an"
+function vxSound(w){
+  w=(w||'').toLowerCase().replace(/[^a-z]/g,''); if(!w) return '';
+  w=w.replace(/^mc/,'mac').replace(/^kn/,'n').replace(/^wr/,'r').replace(/^ps/,'s').replace(/^x/,'s')
+     .replace(/ph/g,'f').replace(/gh/g,'').replace(/ck/g,'k').replace(/sch/g,'sk').replace(/tch/g,'ch')
+     .replace(/c(?=[eiy])/g,'s').replace(/c/g,'k').replace(/q/g,'k').replace(/x/g,'ks').replace(/z/g,'s')
+     .replace(/dg/g,'j').replace(/v/g,'f').replace(/d/g,'t').replace(/b/g,'p').replace(/g(?=[eiy])/g,'j').replace(/g/g,'k');
+  const first=/[aeiouy]/.test(w[0])?'a':w[0];
+  const rest=w.slice(1).replace(/[aeiouyhw]/g,'');
+  return (first+rest).replace(/(.)\1+/g,'$1');
+}
+function vxSoundStr(s){ return s.split(' ').map(vxSound).join(''); }
+function vxFirstVariants(f){ const v=new Set([f]); const nk=VX_NICKMAP[f]; if(nk) nk.forEach(x=>v.add(x)); return [...v]; }
+
+function vxCandidates(){
+  const out=new Map(); // canonical -> {name, field}
+  const canon=window.mcCanonName||(n=>n);
+  const add=(n,field)=>{ const c=canon(n||''); if(!c||!c.includes(',')) return; const k=c.toLowerCase();
+    const cur=out.get(k); if(cur){ if(field) cur.field=true; } else out.set(k,{name:c,field:!!field}); };
+  try{ if(typeof _importStore!=='undefined'&&_importStore.csv&&typeof parseScoresCSV==='function'){
+    const d=parseScoresCSV(_importStore.csv); (d&&d._players||[]).forEach(p=>add(p.name,true)); } }catch(e){}
+  document.querySelectorAll('input[id^="nf-name-"],input[id^="gr-name-"],input[id^="sk-name-"],input[id^="pog-name-"]').forEach(el=>{ if(el.value.trim()) add(el.value,true); });
+  try{ (window.mcKnownPlayerNames?window.mcKnownPlayerNames():[]).forEach(n=>add(n,false)); }catch(e){}
+  return [...out.values()];
+}
+// Score one spoken phrase against one "Last, First" name (0..1)
+function vxScore(spoken,name){
+  const [L,F='']=name.split(',').map(x=>vxNorm(x));
+  const toks=spoken.split(' ').filter(Boolean); if(!toks.length) return 0;
+  const Lj=L.replace(/ /g,''), Lsnd=vxSoundStr(L);
+  let best=0;
+  const pair=(fs,ls)=>{ // spoken first part vs F, last part vs L
+    const lsj=ls.replace(/ /g,'');
+    const lastS=Math.max(vxSim(lsj,Lj), 0.92*vxSim(vxSoundStr(ls),Lsnd));
+    let firstS=0;
+    vxFirstVariants(F.split(' ')[0]||'').forEach(fv=>{
+      const fsj=fs.replace(/ /g,'');
+      firstS=Math.max(firstS, vxSim(fsj,fv.replace(/ /g,'')), 0.92*vxSim(vxSoundStr(fs),vxSoundStr(fv)));
+      if(F.includes(' ')) firstS=Math.max(firstS, vxSim(fsj,F.replace(/ /g,'')));
+    });
+    return 0.45*firstS+0.55*lastS;
+  };
+  for(let k=1;k<toks.length;k++){
+    const a=toks.slice(0,k).join(' '), b=toks.slice(k).join(' ');
+    best=Math.max(best, pair(a,b), 0.97*pair(b,a)); // "Darrell Smith" or "Smith Darrell"
+  }
+  // one name only (last name or first name): useful but never as strong as both
+  const one=toks.join('');
+  best=Math.max(best, 0.86*Math.max(vxSim(one,Lj),0.92*vxSim(vxSoundStr(toks.join(' ')),Lsnd)));
+  const fOnly=Math.max(...vxFirstVariants(F.split(' ')[0]||'').map(fv=>Math.max(vxSim(one,fv),0.92*vxSim(vxSoundStr(toks.join(' ')),vxSound(fv)))));
+  best=Math.max(best, 0.80*fOnly);
+  return best;
+}
+function vxMatch(alts){
+  const cands=vxCandidates(); const sc=new Map();
+  const nField=cands.filter(c=>c.field).length, bonus=nField>=10?0.08:0.03; // a full field from the scores file counts more
+  alts.forEach((a,ai)=>{ const s=vxNorm(a); if(!s) return;
+    cands.forEach(c=>{ let v=vxScore(s,c.name)*(ai?0.98:1)+(c.field?bonus:0); if(v>(sc.get(c.name)||0)) sc.set(c.name,v); }); });
+  const ranked=[...sc.entries()].sort((a,b)=>b[1]-a[1]).map(([name,score])=>({name,score}));
+  const top=ranked[0], second=ranked[1];
+  const sure=!!top && top.score>=0.78 && (!second || top.score-second.score>=0.07);
+  return { sure, best:top||null, choices:ranked.filter(r=>r.score>=0.6&&r.score>=(top?top.score:0)-0.2).slice(0,4) };
+}
+// Commands: returns {cmd, hole, rest}
+function vxParse(text){
+  let t=vxNorm(text);
+  if(/^(stop|done|finish|finished|that s all|thats all|all done|quit|cancel)\b/.test(t)) return {cmd:'stop'};
+  if(/^(skip|next|no winner|nobody|no one|none|pass|blank)\b/.test(t)) return {cmd:'skip'};
+  if(/^(back|go back|previous|undo)\b/.test(t)) return {cmd:'back'};
+  if(/^(clear|delete|erase|remove)\b/.test(t)) return {cmd:'clear'};
+  const m=/^(?:hole|whole|hold|pole|number)\s+([a-z]+|\d+)\b\s*(.*)$/.exec(t);
+  if(m){ const n=/^\d+$/.test(m[1])?parseInt(m[1]):VX_NUM[m[1]]; if(n) return {cmd:'hole',hole:n,rest:m[2]||''}; }
+  t=t.replace(/^(the )?(winner|winner is|winner was|it s|its|it was)\s+/,'').replace(/^(is|was)\s+/,'');
+  return {cmd:'name',rest:t};
+}
+
+function vxRows(){ return [...document.querySelectorAll('#skill-tbody tr[data-hole]')].map(tr=>tr.id.replace('sk-row-','')); }
+function vxInput(uid){ return document.getElementById(`sp-name-${uid}`); }
+function vxHole(uid){ return (uid||'').split('-')[0]; }
+function vxSetName(uid,name){
+  const el=vxInput(uid); if(!el) return;
+  vx.selfSet=true; clearTimeout(vx.kbTimer);
+  el.value=name;
+  el.dispatchEvent(new Event('input',{bubbles:true}));
+  el.dispatchEvent(new Event('change',{bubbles:true}));
+  vx.selfSet=false;
+}
+function vxHighlight(uid){
+  document.querySelectorAll('#skill-tbody tr.vx-cur').forEach(tr=>tr.classList.remove('vx-cur'));
+  const tr=uid&&document.getElementById(`sk-row-${uid}`); if(!tr) return;
+  tr.classList.add('vx-cur');
+  try{ tr.scrollIntoView({block:'center',behavior:'smooth'}); }catch(e){ tr.scrollIntoView(); }
+}
+// iPad/iPhone Safari only lets the microphone start from a tap, so there each hole
+// waits for a tap on the big button. Chrome and Edge keep listening hole to hole.
+const VX_TAP = (()=>{ const ua=navigator.userAgent||'';
+  const ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const safari=/safari/i.test(ua)&&!/chrome|chromium|crios|fxios|edg|android/i.test(ua);
+  return ios||safari; })();
+// iPad home-screen apps (opened from the icon, not Safari) get no web speech
+// recognition from Apple, so there we use the keyboard's own 🎤 dictation key
+// instead: the hole's Winner box opens, you dictate, and the name is matched.
+const VX_STANDALONE = (()=>{ try{ return navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches; }catch(e){ return false; } })();
+function vxPanel(){
+  let p=document.getElementById('vx-panel'); if(p) return p;
+  p=document.createElement('div'); p.id='vx-panel';
+  p.innerHTML=`<div class="vx-top"><span id="vx-dot" class="vx-dot"></span><b id="vx-title"></b><button type="button" class="vx-x" onclick="vxFinish()" title="Close">✕</button></div>
+    <div id="vx-heard" class="vx-heard"></div><div id="vx-choices" class="vx-choices"></div>
+    <button type="button" id="vx-again" class="vx-big" onclick="vxTap()">🎤 Say it</button>
+    <button type="button" id="vx-kbopt" class="vx-link" onclick="vxUseKeyboard()">Not working? Use the keyboard’s 🎤 key instead</button>
+    <div class="vx-btns"><button type="button" onclick="vxCmd('back',true)">◀ Back</button><button type="button" onclick="vxCmd('skip',true)">Skip ▶</button><button type="button" onclick="vxFinish()">Done</button></div>`;
+  document.body.appendChild(p); return p;
+}
+function vxBig(){
+  const b=document.getElementById('vx-again'); if(!b) return;
+  const uid=vxCur();
+  b.classList.toggle('on',vx.running);
+  if(vx.kb){ b.textContent=uid?`⌨️ Open hole ${vxHole(uid)}'s box, then tap 🎤 on the keyboard`:'⌨️ Open the box'; return; }
+  b.textContent=vx.running?'Listening… say the name':(uid?`🎤 Tap, then say hole ${vxHole(uid)}'s winner`:'🎤 Say it');
+}
+function vxUI(title,heard){
+  const pn=vxPanel(); pn.style.display='block'; pn.classList.toggle('vx-kbtop',!!vx.kb);
+  const ko=document.getElementById('vx-kbopt'); if(ko) ko.style.display=(VX_TAP&&!vx.kb)?'':'none';
+  if(title!==undefined) document.getElementById('vx-title').textContent=title;
+  if(heard!==undefined) document.getElementById('vx-heard').innerHTML=heard;
+  document.getElementById('vx-dot').classList.toggle('on',vx.running);
+  vxBig();
+}
+function vxChoices(list,heardText){
+  const box=document.getElementById('vx-choices'); box.innerHTML='';
+  (list||[]).forEach(c=>{ const b=document.createElement('button'); b.type='button'; b.textContent=c.name; b.onclick=()=>vxPick(c.name,true); box.appendChild(b); });
+  const raw=(heardText||'').trim();
+  if(raw&&raw.split(' ').length>=2){ // a new player who isn't on any list yet
+    const tt=raw.replace(/\b\w/g,ch=>ch.toUpperCase()), tc=window.mcCanonName?window.mcCanonName(tt):tt;
+    const b=document.createElement('button'); b.type='button'; b.className='vx-new'; b.textContent=`Use “${tc}”`;
+    b.onclick=()=>vxPick(tc,true); box.appendChild(b);
+  }
+}
+function vxEsc(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+function vxCur(){ return vx.mode==='walk'?vx.list[vx.i]:vx.uid; }
+function vxAuto(){ return !VX_TAP && !vx.needTap; }
+// Show the current hole; listen straight away after a tap, or by itself where the browser allows it
+function vxPrompt(tap,note){
+  const uid=vxCur(); if(!uid){ vxFinish(); return; }
+  vxHighlight(uid);
+  const el=vxInput(uid), cur=el&&el.value.trim();
+  if(vx.kb){
+    vxUI(`Hole ${vxHole(uid)}`, (note!==undefined?note+'<br>':'')+(cur?`Now: <b>${vxEsc(cur)}</b>. `:'')+'Tap 🎤 on the keyboard and say the name, or tap Skip.');
+    vxChoices([]); vxKbFocus(); return;
+  }
+  vxUI(`Hole ${vxHole(uid)}`, note!==undefined?note:(cur?`Now: <b>${vxEsc(cur)}</b>. Say a new name to change it, or tap Skip.`:''));
+  vxChoices([]);
+  if(tap||vxAuto()) vxListen();
+}
+function vxAdvance(tap,note){
+  if(vx.mode!=='walk'){ vxFinish(); return; }
+  vx.i++; vx.misses=0;
+  if(vx.i>=vx.list.length){ vxFinish(); return; }
+  vxPrompt(tap,note);
+}
+function vxPick(name,tap){
+  const uid=vxCur(); if(!uid) return;
+  clearTimeout(vx.timer);
+  vxSetName(uid,name);
+  const note=`✓ Hole ${vxHole(uid)}: <b>${vxEsc(name)}</b>`;
+  if(vx.mode!=='walk'){ vxUI(`Hole ${vxHole(uid)}`,note); vx.timer=setTimeout(vxFinish,900); return; }
+  if(vx.kb||tap||!vxAuto()){ vxAdvance(tap,note); return; }   // a tap can start the mic for the next hole at once
+  vxUI(undefined,note); vx.timer=setTimeout(()=>vxAdvance(false,note),500);
+}
+function vxCmd(c,tap){
+  clearTimeout(vx.timer);
+  if(c!=='stop'&&c!=='skip'&&c!=='back'&&c!=='clear') return;
+  if(c==='stop'){ vxFinish(); return; }
+  const uid=vxCur(); // if the mic is still on, it simply carries on for the new hole
+  if(c==='skip'){ vxAdvance(tap); return; }
+  if(c==='back'){ if(vx.mode==='walk'&&vx.i>0) vx.i--; vx.misses=0; vxPrompt(tap); return; }
+  if(c==='clear'){ if(uid) vxSetName(uid,''); vxPrompt(tap,'Cleared. Say the winner, or tap Skip.'); return; }
+}
+function vxHeard(alts){
+  const uid=vxCur(); if(!uid) return;
+  const p=vxParse(alts[0]||'');
+  if(p.cmd!=='name'&&p.cmd!=='hole'){ vxCmd(p.cmd,false); return; }
+  let say=p.rest;
+  if(p.cmd==='hole'){
+    if(vxRows().indexOf(`${p.hole}-0`)<0){ vxUI(undefined,`There's no hole ${p.hole} here.`); if(vxAuto()) vxListen(); return; }
+    if(vx.mode==='walk'){ const j=vx.list.indexOf(`${p.hole}-0`); if(j>=0) vx.i=j; } else vx.uid=`${p.hole}-0`;
+    if(!say){ vxPrompt(false); return; }
+    vxHighlight(vxCur());
+    alts=[say];
+  } else {
+    alts=alts.map(a=>vxParse(a).rest||'').filter(Boolean);
+  }
+  const m=vxMatch(alts);
+  if(m.sure){ vxPick(m.best.name,false); return; }
+  vxUI(`Hole ${vxHole(vxCur())}: which player?`, `Heard “${vxEsc(alts[0]||'')}”. Tap the right name, or say it again.`);
+  vxChoices(m.choices, alts[0]);
+  if(vxAuto()) vxListen();
+}
+// A fresh recognizer for each listen, started straight from the tap (that is what
+// worked on the iPad for hole 1). The name is used as soon as Safari hears it,
+// without waiting for Safari to say it has finished, because it can be slow to.
+function vxDetach(){
+  const r=vx.rec; vx.rec=null; vx.running=false; clearTimeout(vx.watch); clearTimeout(vx.limit);
+  if(r){ r.onstart=r.onresult=r.onerror=r.onend=null; try{ r.abort(); }catch(e){} }
+}
+// iPad / Safari: one long listening session for all the holes. Starting a new
+// one for each hole failed on the iPad after hole 1, so the mic stays on and
+// each name is taken when the words stop for a moment.
+function vxListenLong(){
+  if(vx.rec&&vx.running) return; // already listening: it simply carries on for this hole
+  vxDetach();
+  let r; try{ r=new VX_SR(); }catch(e){ vxUI(undefined,'Voice entry couldn’t start in this browser.'); return; }
+  r.continuous=true; r.interimResults=true; r.maxAlternatives=1;
+  let used='', full='', quiet=null, gotWords=false;
+  const fullText=e=>{ let t=''; for(let i=0;i<e.results.length;i++){ const a=e.results[i][0]; if(a&&a.transcript) t+=' '+a.transcript; } return t.replace(/\s+/g,' ').trim(); };
+  const take=()=>{ // hand over the words said since the last name
+    clearTimeout(quiet);
+    const fresh=(full.startsWith(used)?full.slice(used.length):full).trim();
+    used=full;
+    if(fresh&&vx.mode) vxHeard([fresh]);
+  };
+  r.onstart=()=>{ if(vx.rec!==r) return; vx.started=true; vxUI(); };
+  r.onresult=e=>{
+    if(vx.rec!==r) return;
+    full=fullText(e); gotWords=true; clearTimeout(vx.limit);
+    const fresh=(full.startsWith(used)?full.slice(used.length):full).trim();
+    if(!fresh) return;
+    const h=document.getElementById('vx-heard'); if(h) h.innerHTML=`Hearing “${vxEsc(fresh)}”…`;
+    clearTimeout(quiet); quiet=setTimeout(take,1200);
+  };
+  r.onerror=e=>{
+    if(vx.rec!==r||e.error==='aborted'||e.error==='no-speech') return;
+    vx.errMsg=e.error;
+  };
+  r.onend=()=>{
+    if(vx.rec!==r) return;
+    const err=vx.errMsg; vx.errMsg=null;
+    take(); vx.rec=null; vx.running=false; clearTimeout(vx.watch); clearTimeout(vx.limit);
+    if(!vx.mode){ vxUI(); return; }
+    if((err==='service-not-allowed'||(err==='not-allowed'&&VX_STANDALONE))){ vx.kb=true; vxPrompt(false,'This app, opened from its icon, can’t use the voice button, so use the keyboard’s 🎤 key instead.'); return; }
+    const msg={ 'not-allowed':'The microphone is blocked for this page. Allow the microphone for Safari, then tap the green button.',
+      'network':'Voice entry needs an internet connection. Tap the green button to try again.',
+      'audio-capture':'No microphone was found. If a Bluetooth headset is connected, turn Bluetooth off and try again.' }[err];
+    if(msg){ vxUI(undefined,msg); return; }
+    if(!gotWords&&++vx.silentEnds>=2){ vxNoWords(); return; }
+    vxUI(undefined, gotWords?'The microphone went to sleep. Tap the green button to carry on.':'I didn’t hear anything. Tap the green button and say the name.');
+  };
+  vx.rec=r; vx.running=true; vx.started=false;
+  try{ r.start(); }catch(e){ vx.rec=null; vx.running=false; vxUI(undefined,'Tap the green button, then say the name.'); return; }
+  vxUI();
+  // no words at all in 8 seconds: offer the keyboard's 🎤 key instead
+  vx.limit=setTimeout(()=>{ if(vx.rec===r&&!gotWords){ vxDetach(); vxNoWords(); } },8000);
+}
+function vxListen(){
+  if(!VX_SR||!vx.mode) return;
+  if(VX_TAP){ vxListenLong(); return; }
+  vxDetach();
+  let r;
+  try{ r=new VX_SR(); }catch(e){ vxUI(undefined,'Voice entry couldn’t start in this browser.'); return; }
+  if(!VX_TAP) r.lang=(navigator.language||'en-US').toLowerCase().startsWith('en')?navigator.language:'en-CA'; // Safari: use the iPad's own dictation language
+  r.continuous=false; r.interimResults=true; r.maxAlternatives=VX_TAP?1:5;
+  // iPad Safari often sends the words only as "not final yet" and then waits, so
+  // when the words stop changing for a moment we use what it heard so far.
+  let done=false, latest=null, quiet=null;
+  const finish=()=>{ if(vx.rec===r) vxDetach(); };
+  const use=alts=>{ if(done) return; done=true; clearTimeout(quiet); finish(); vx.misses=0; vxUI();
+    if(alts&&alts.length) vxHeard(alts); else vxUI(undefined,'I didn’t catch that. Tap the green button and say it again.'); };
+  r.onstart=()=>{ if(vx.rec!==r) return; vx.started=true; vxUI(); };
+  r.onresult=e=>{
+    if(vx.rec!==r||done) return;
+    const res=e.results[e.results.length-1]; const alts=[];
+    for(let k=0;k<res.length;k++) if(res[k]&&res[k].transcript&&res[k].transcript.trim()) alts.push(res[k].transcript.trim());
+    if(!alts.length) return;
+    latest=alts;
+    const h=document.getElementById('vx-heard'); if(h) h.innerHTML=`Hearing “${vxEsc(alts[0])}”…`;
+    if(res.isFinal){ use(alts); return; }
+    clearTimeout(quiet); quiet=setTimeout(()=>{ if(!done){ try{ r.stop(); }catch(e){} use(latest); } },1200);
+  };
+  r.onerror=e=>{
+    if(vx.rec!==r||done) return;
+    if(e.error==='aborted') return;
+    if(latest){ use(latest); return; }
+    done=true; finish();
+    const msg={ 'not-allowed':'The microphone is blocked for this page. On iPad, turn on Siri &amp; Dictation and allow the microphone for Safari, then tap the green button.',
+      'service-not-allowed':'Speech isn’t allowed here. On iPad, turn on Siri &amp; Dictation in Settings, then tap the green button.',
+      'network':'Voice entry needs an internet connection. Tap the green button to try again.',
+      'audio-capture':'No microphone was found.',
+      'no-speech':'I didn’t hear a name. Tap the green button and say it again.' }[e.error]
+      || `Voice entry stopped (${vxEsc(e.error||'unknown')}). Tap the green button to try again.`;
+    if((e.error==='service-not-allowed'||(e.error==='not-allowed'&&VX_STANDALONE))&&VX_TAP){
+      vx.kb=true; vxPrompt(false,'This app, opened from its icon, can’t use the voice button, so use the keyboard’s 🎤 key instead.'); return; }
+    if(e.error==='no-speech'&&vxAuto()&&++vx.misses<3){ vxUI(); setTimeout(()=>{ if(vx.mode&&!vx.running) vxListen(); },250); return; }
+    vxUI(undefined,msg);
+  };
+  r.onend=()=>{
+    if(vx.rec!==r||done) return;
+    if(latest){ use(latest); return; }
+    done=true; finish();
+    if(!vx.mode) return;
+    if(vxAuto()&&++vx.misses<3){ vxUI(); setTimeout(()=>{ if(vx.mode&&!vx.running) vxListen(); },250); return; }
+    if(VX_TAP&&++vx.silentEnds>=2){ vxNoWords(); return; }
+    vxUI(undefined,'I didn’t hear a name. Tap the green button and say it again.');
+  };
+  vx.rec=r; vx.running=true; vx.started=false;
+  try{ r.start(); }
+  catch(e){ vxDetach(); vx.needTap=true; vxUI(undefined,'Tap the green button, then say the name.'); return; }
+  vxUI();
+  // a browser that doesn't start by itself (no tap) gets taps from now on
+  vx.watch=setTimeout(()=>{ if(vx.rec===r&&!vx.started&&!vxAuto()) return; if(vx.rec===r&&!vx.started){ vxDetach(); vx.needTap=true; vxUI(undefined,'Tap the green button, then say the name.'); } },3000);
+  // never leave the button stuck on "Listening…": use what was heard, or ask again
+  vx.limit=setTimeout(()=>{ if(vx.rec===r&&!done){ if(latest){ try{ r.stop(); }catch(e){} use(latest); return; } done=true; vxDetach();
+    if(VX_TAP){ vxNoWords(); return; }
+    vxUI(undefined,'I didn’t hear a name. Tap the green button and say it again.'); } },8000);
+}
+// Safari listened but sent no words at all: switch to the keyboard's own 🎤 key
+function vxNoWords(){
+  vx.kb=true;
+  vxPrompt(false,'Safari didn’t pass on any words, so let’s use the 🎤 key on the iPad keyboard instead. Tap the green button to open the box.');
+}
+function vxUseKeyboard(){ vxDetach(); vx.kb=true; vxPrompt(true); }
+function vxTap(){ vx.misses=0; if(vx.kb){ vxKbFocus(); return; } vxListen(); } // a tap always starts listening afresh
+// ── keyboard-dictation mode ──
+function vxKbFocus(){ const el=vxInput(vxCur()); if(!el) return; try{ el.focus({preventScroll:true}); }catch(e){ el.focus(); } }
+function vxKbCheck(el){
+  if(!vx.mode||!vx.kb) return;
+  const uid=vxCur(); if(!uid||vxInput(uid)!==el) return;
+  const text=(el.value||'').trim(); if(!text) return;
+  const m=vxMatch([text]);
+  if(m.sure){ if(m.best.name===text) { vxAdvance(false,`✓ Hole ${vxHole(uid)}: <b>${vxEsc(text)}</b>`); return; } vxPick(m.best.name,false); return; }
+  vxUI(`Hole ${vxHole(uid)}: which player?`, `Heard “${vxEsc(text)}”. Tap the right name, or say it again.`);
+  vxChoices(m.choices, text);
+}
+document.addEventListener('input',e=>{
+  const el=e.target; if(!vx.kb||!vx.mode||vx.selfSet||!el||!/^sp-name-/.test(el.id||'')) return;
+  clearTimeout(vx.kbTimer); vx.kbTimer=setTimeout(()=>vxKbCheck(el),1400); // dictation types in bursts
+});
+function vxStart(){
+  if(!VX_SR&&!(VX_STANDALONE&&VX_TAP)) return;
+  const rows=vxRows(); if(!rows.length) return;
+  vx.mode='walk'; vx.list=rows; vx.misses=0; vx.silentEnds=0; vx.kb=VX_STANDALONE&&VX_TAP; // each new start tries the voice button again
+  const firstEmpty=rows.findIndex(u=>!(vxInput(u)&&vxInput(u).value.trim()));
+  vx.i=firstEmpty>=0?firstEmpty:0;
+  vxPrompt(true); // this tap starts the mic
+}
+function vxOne(uid){
+  if(!VX_SR&&!(VX_STANDALONE&&VX_TAP)) return;
+  vx.mode='one'; vx.uid=uid; vx.misses=0; if(VX_STANDALONE&&VX_TAP) vx.kb=true; vxPrompt(true);
+}
+function vxFinish(){
+  const was=vx.mode;
+  const filled=vxRows().filter(u=>vxInput(u)&&vxInput(u).value.trim()).length;
+  vxStop();
+  const m=document.getElementById('vx-bar-msg');
+  if(m&&was==='walk') m.textContent=`${filled} hole${filled===1?' has':'s have'} a winner. Check the names, then carry on as usual.`;
+}
+function vxStop(){
+  clearTimeout(vx.timer); clearTimeout(vx.kbTimer); vx.mode=null; vxDetach(); vxHighlight(null);
+  const p=document.getElementById('vx-panel'); if(p) p.style.display='none';
+}
+(function vxInit(){
+  const css=document.createElement('style');
+  css.textContent=`.vx-mic{background:none;border:1px solid var(--bdr,#ccc);border-radius:4px;cursor:pointer;font-size:13px;padding:2px 5px;line-height:1;flex:none;}
+  body:not(.vx-ok) .vx-mic{display:none;}
+  #skill-tbody tr.vx-cur td{background:#FFF4CC !important;}
+  #vx-panel{display:none;position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(520px,calc(100vw - 24px));z-index:9999;background:#fff;border:2px solid var(--gm,#2d6a4f);border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.25);padding:10px 12px;font-size:14px;}
+  #vx-panel.vx-kbtop{bottom:auto;top:calc(12px + env(safe-area-inset-top,0px));}
+  #vx-panel .vx-link{display:block;width:100%;background:none;border:none;color:var(--gm,#2d6a4f);text-decoration:underline;font-size:14px;padding:2px 0 8px;cursor:pointer;}
+  #vx-panel .vx-top{display:flex;align-items:center;gap:8px;font-size:16px;}
+  #vx-panel .vx-x{margin-left:auto;background:none;border:none;font-size:18px;cursor:pointer;color:#888;}
+  #vx-panel .vx-dot{width:12px;height:12px;border-radius:50%;background:#bbb;flex:none;}
+  #vx-panel .vx-dot.on{background:#d62828;animation:vxp 1s infinite;}
+  @keyframes vxp{50%{opacity:.35}}
+  #vx-panel .vx-heard{min-height:18px;margin:6px 0;color:#444;}
+  #vx-panel .vx-choices{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;}
+  #vx-panel .vx-choices button{padding:8px 12px;font-size:15px;border:1px solid var(--gm,#2d6a4f);border-radius:6px;background:#f4f8f5;cursor:pointer;}
+  #vx-panel .vx-choices button.vx-new{border-style:dashed;background:#fff;}
+  #vx-panel .vx-big{display:block;width:100%;padding:14px 6px;margin-bottom:8px;font-size:17px;font-weight:700;border:none;border-radius:8px;background:var(--gm,#2d6a4f);color:#fff;cursor:pointer;}
+  #vx-panel .vx-big.on{background:#d62828;}
+  #vx-panel .vx-btns{display:flex;gap:6px;}
+  #vx-panel .vx-btns button{flex:1;padding:10px 4px;font-size:14px;border:1px solid #bbb;border-radius:6px;background:#f7f7f7;cursor:pointer;}
+  @media print{#vx-panel,.vx-mic,#vx-bar{display:none !important;}}`;
+  document.head.appendChild(css);
+  const go=()=>{
+    const btn=document.getElementById('vx-start'), msg=document.getElementById('vx-bar-msg');
+    if(VX_SR||(VX_STANDALONE&&VX_TAP)){ document.body.classList.add('vx-ok'); if(btn) btn.style.display='';
+      if(VX_STANDALONE&&VX_TAP&&msg) msg.textContent="Tap 🎤 Speak winners. For each hole, tap 🎤 on the keyboard and say the winner's name."; }
+    else if(msg){ msg.textContent='Voice entry works in Safari on iPad, or Chrome and Edge on a computer.'; }
+  };
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go();
 })();
 
 // ══ ACCOUNTING TAB ═══════════════════════════════════════════════════════════
