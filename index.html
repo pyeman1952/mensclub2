@@ -314,7 +314,7 @@ table.pt tr:last-child td{border-bottom:1px solid var(--bdr);}
 
   <div id="gx-fmt-bar" style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
     <label class="flbl" for="gx-fmt" style="margin:0;">Prize format</label>
-    <select id="gx-fmt" onchange="gxSetFmt(this.value==='gn'?'gn':'net',false)" style="padding:6px 8px;border:1px solid var(--bdr);border-radius:var(--rad);font-weight:600;"><option value="net">Net only (3 flights)</option><option value="gn">Gross + Net (top 2 gross, one open net)</option></select>
+    <select id="gx-fmt" onchange="gxSetFmt(this.value==='gn'?'gn':'net',false)" style="padding:6px 8px;border:1px solid var(--bdr);border-radius:var(--rad);font-weight:600;"><option value="net">Net only (3 flights)</option><option value="gn">Gross + Net (4 gross flights, one open net)</option></select>
   </div>
 
   <div class="ibar">
@@ -407,19 +407,29 @@ table.pt tr:last-child td{border-bottom:1px solid var(--bdr);}
 
     <!-- Gross winners (Gross + Net format only) -->
     <div class="card s2" id="gx-card" style="display:none;">
-      <h2>Gross Winners <em>top 2 overall · paid from the gross share of the pool</em></h2>
+      <h2>Gross Winners <em>4 flights, top 2 in each · paid from the gross share of the pool</em></h2>
       <div class="cb">
         <div style="display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;margin-bottom:10px;">
           <div><label class="flbl" style="display:block;margin-bottom:3px;">Gross share of pool %</label><input type="number" id="gx-pct" value="25" min="0" max="90" step="1" style="width:62px;" oninput="gxSave();npReadout()"></div>
-          <div><label class="flbl" style="display:block;margin-bottom:3px;">1st gross gets % of gross pool</label><input type="number" id="gx-first" value="60" min="50" max="100" step="1" style="width:62px;" oninput="gxSave();npReadout()"></div>
+          <div><label class="flbl" style="display:block;margin-bottom:3px;">1st in flight gets % of flight's share</label><input type="number" id="gx-first" value="60" min="50" max="100" step="1" style="width:62px;" oninput="gxSave();npReadout()"></div>
           <div><label class="flbl" style="display:block;margin-bottom:3px;">Net places paid</label><input type="number" id="gx-places" value="10" min="3" max="10" step="1" style="width:56px;" oninput="gxSave();npReadout()"></div>
           <div><button type="button" onclick="npCalc()" style="padding:8px 14px;font-weight:700;background:var(--gm);color:#fff;border:none;border-radius:var(--rad);cursor:pointer;">Calculate gross + net prizes</button></div>
         </div>
         <table class="gt"><thead><tr><th style="width:36px;">#</th><th>Player Name</th><th style="width:70px;">Gross</th><th style="width:80px;">Prize ($)</th></tr></thead><tbody>
-          <tr><td><span id="gr-pos-G01">1st</span><input type="hidden" id="gr-flt-G01"></td><td><input type="text" id="gr-name-G01" placeholder="Player name"></td><td><input type="number" id="gr-score-G01" placeholder="gross" inputmode="numeric"></td><td><input type="number" id="gr-prize-G01" placeholder="$" oninput="npReadout()"></td></tr>
-          <tr><td><span id="gr-pos-G02">2nd</span><input type="hidden" id="gr-flt-G02"></td><td><input type="text" id="gr-name-G02" placeholder="Player name"></td><td><input type="number" id="gr-score-G02" placeholder="gross" inputmode="numeric"></td><td><input type="number" id="gr-prize-G02" placeholder="$" oninput="npReadout()"></td></tr>
+          <tr><td colspan="4" style="font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;background:var(--gl);">Flight A</td></tr>
+          <tr><td><span id="gr-pos-G01">1st</span><input type="hidden" id="gr-flt-G01" value="A"></td><td><input type="text" id="gr-name-G01" placeholder="Player name"></td><td><input type="number" id="gr-score-G01" placeholder="gross" inputmode="numeric"></td><td><input type="number" id="gr-prize-G01" placeholder="$" oninput="npReadout()"></td></tr>
+          <tr><td><span id="gr-pos-G02">2nd</span><input type="hidden" id="gr-flt-G02" value="A"></td><td><input type="text" id="gr-name-G02" placeholder="Player name"></td><td><input type="number" id="gr-score-G02" placeholder="gross" inputmode="numeric"></td><td><input type="number" id="gr-prize-G02" placeholder="$" oninput="npReadout()"></td></tr>
+          <tr><td colspan="4" style="font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;background:var(--gl);">Flight B</td></tr>
+          <tr><td><span id="gr-pos-G03">1st</span><input type="hidden" id="gr-flt-G03" value="B"></td><td><input type="text" id="gr-name-G03" placeholder="Player name"></td><td><input type="number" id="gr-score-G03" placeholder="gross" inputmode="numeric"></td><td><input type="number" id="gr-prize-G03" placeholder="$" oninput="npReadout()"></td></tr>
+          <tr><td><span id="gr-pos-G04">2nd</span><input type="hidden" id="gr-flt-G04" value="B"></td><td><input type="text" id="gr-name-G04" placeholder="Player name"></td><td><input type="number" id="gr-score-G04" placeholder="gross" inputmode="numeric"></td><td><input type="number" id="gr-prize-G04" placeholder="$" oninput="npReadout()"></td></tr>
+          <tr><td colspan="4" style="font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;background:var(--gl);">Flight C</td></tr>
+          <tr><td><span id="gr-pos-G05">1st</span><input type="hidden" id="gr-flt-G05" value="C"></td><td><input type="text" id="gr-name-G05" placeholder="Player name"></td><td><input type="number" id="gr-score-G05" placeholder="gross" inputmode="numeric"></td><td><input type="number" id="gr-prize-G05" placeholder="$" oninput="npReadout()"></td></tr>
+          <tr><td><span id="gr-pos-G06">2nd</span><input type="hidden" id="gr-flt-G06" value="C"></td><td><input type="text" id="gr-name-G06" placeholder="Player name"></td><td><input type="number" id="gr-score-G06" placeholder="gross" inputmode="numeric"></td><td><input type="number" id="gr-prize-G06" placeholder="$" oninput="npReadout()"></td></tr>
+          <tr><td colspan="4" style="font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;background:var(--gl);">Flight D</td></tr>
+          <tr><td><span id="gr-pos-G07">1st</span><input type="hidden" id="gr-flt-G07" value="D"></td><td><input type="text" id="gr-name-G07" placeholder="Player name"></td><td><input type="number" id="gr-score-G07" placeholder="gross" inputmode="numeric"></td><td><input type="number" id="gr-prize-G07" placeholder="$" oninput="npReadout()"></td></tr>
+          <tr><td><span id="gr-pos-G08">2nd</span><input type="hidden" id="gr-flt-G08" value="D"></td><td><input type="text" id="gr-name-G08" placeholder="Player name"></td><td><input type="number" id="gr-score-G08" placeholder="gross" inputmode="numeric"></td><td><input type="number" id="gr-prize-G08" placeholder="$" oninput="npReadout()"></td></tr>
         </tbody></table>
-        <div style="font-size:11px;color:var(--mut);margin-top:6px;">A player who qualifies on both sides is paid on whichever side pays more (a tie goes to gross). The other prize moves to the next player.</div>
+        <div style="font-size:11px;color:var(--mut);margin-top:6px;">The gross pool is shared equally by the flights. A player who qualifies on both sides is paid on whichever side pays more (a tie goes to gross). The other prize moves to the next player.</div>
         <div id="gx-out" style="font-size:12px;line-height:1.7;margin-top:8px;"></div>
       </div>
     </div>
@@ -2980,7 +2990,7 @@ async function generatePayout(previewOnly=false){
   const playerFltMap={};
   netData.forEach(r=>{ if(r.pname&&r.flt) playerFltMap[mwKey(r.pname)]=r.flt; });
 
-  if(gxMode()==='gn'){ ['G01','G02'].forEach((k,i)=>{ const n=(document.getElementById(`gr-name-${k}`)?.value||'').trim(), sc=document.getElementById(`gr-score-${k}`)?.value||'', pr=document.getElementById(`gr-prize-${k}`)?.value||''; if(n||pr) grossRows.push({key:k,flt:'',pname:n,out:'',inV:'',score:sc,prize:pr,cb:false,place:i+1}); }); }
+  if(gxMode()==='gn'){ GXK.forEach((k,i)=>{ const f='ABCD'[i>>1]; const n=(document.getElementById(`gr-name-${k}`)?.value||'').trim(), sc=document.getElementById(`gr-score-${k}`)?.value||'', pr=document.getElementById(`gr-prize-${k}`)?.value||''; if(n||pr) grossRows.push({key:k,flt:f,pname:n,out:'',inV:'',score:sc,prize:pr,cb:false,place:(i%2)+1}); }); }
   grossRows.forEach(r=>addMW(r.pname,'gross',r.prize));
   netData.forEach(r=>addMW(r.pname,'net',r.prize));
   skinsData.filter(r=>(r.paid||r.guest)&&r.winner).forEach(r=>addMW(r.winner,'skins',r.payout));
@@ -6567,7 +6577,7 @@ function npReadout(msg){
   if(msg) html+=`<br><em style="color:var(--mut);">${msg}</em>`;
   el.innerHTML=html;
 }
-function npClear(){ if(gxMode()==='gn') ['G01','G02'].forEach(k=>{ const e=document.getElementById('gr-prize-'+k); if(e) e.value=''; }); ['A','B','C'].forEach(f=>{ for(let i=1;i<=10;i++){ const el=document.getElementById(`nf-prize-NF${f}${i}`); if(el) el.value=''; } }); npReadout('Prizes cleared.'); }
+function npClear(){ if(gxMode()==='gn') GXK.forEach(k=>{ const e=document.getElementById('gr-prize-'+k); if(e) e.value=''; }); ['A','B','C'].forEach(f=>{ for(let i=1;i<=10;i++){ const el=document.getElementById(`nf-prize-NF${f}${i}`); if(el) el.value=''; } }); npReadout('Prizes cleared.'); }
 
 // Tier ladder: $5 tiers (30/25/20/15/10) like the hand payouts. Tied scores always share a tier.
 // Picks the way of splitting the paid players into tiers whose total is closest to the flight budget.
@@ -6638,6 +6648,7 @@ window.addEventListener('load',()=>{ try{ npLoad(); npModeChanged(); }catch(e){}
 
 
 // ── Gross + Net format: top 2 gross overall, one open net flight, larger-of rule ──
+const GXK=['G01','G02','G03','G04','G05','G06','G07','G08'];
 function gxMode(){ try{ return (typeof LEAGUE!=='undefined'&&LEAGUE==='wed')?'net':(localStorage.getItem('club_fmt')==='gn'?'gn':'net'); }catch(e){ return 'net'; } }
 function gxSetFmt(v,go){ try{ localStorage.setItem('club_fmt',v==='gn'?'gn':'net'); }catch(e){} gxApply(); npReadout(); if(go) showTab('setup'); }
 function gxPickFmt(v){ if(v==='grossnet') gxSetFmt('gn',true); else if(v==='setup') gxSetFmt('net',true); else if(v) showTab(v); }
@@ -6663,14 +6674,13 @@ function gxCB(a,b){ // lower gross first; ties by back-9, back-6, back-3, last h
 }
 function gxFillFromCSV(){
   const res=_importStore.csv&&parseScoresCSV(_importStore.csv); const P=res&&res._players; if(!P||!P.length) return;
-  const all=P.filter(p=>p.gross>0).map(p=>({name:p.name,gross:p.gross,hcp:p.hcp,net:p.net,holes:p.holes||[]}));
+  const all=P.filter(p=>p.gross>0).map(p=>({name:p.name,gross:p.gross,hcp:p.hcp,net:p.net,holes:p.holes||[],flt:p.flight}));
   window._gxAll=all;
   ['A','B','C'].forEach(f=>{ for(let i=1;i<=10;i++){ ['name','gross','hcp','net','prize'].forEach(x=>{ const e=document.getElementById(`nf-${x}-NF${f}${i}`); if(e) e.value=''; }); } });
   const N=all.slice().sort((a,b)=>a.net-b.net||a.gross-b.gross);
   N.slice(0,10).forEach((p,i)=>{ const k='NFA'+(i+1); document.getElementById('nf-name-'+k).value=p.name; document.getElementById('nf-gross-'+k).value=p.gross; document.getElementById('nf-hcp-'+k).value=p.hcp; document.getElementById('nf-net-'+k).value=p.net; });
-  const G=all.slice().sort(gxCB);
-  ['G01','G02'].forEach((k,i)=>{ const p=G[i]; document.getElementById('gr-name-'+k).value=p?p.name:''; document.getElementById('gr-score-'+k).value=p?p.gross:''; document.getElementById('gr-prize-'+k).value=''; });
-  const m=document.getElementById('import-msg'); if(m) m.textContent+=' Gross + Net: top 2 gross and the open net list filled.';
+  GXK.forEach((k,i)=>{ const p=all.filter(x=>x.flt==='ABCD'[i>>1]).sort(gxCB)[i%2]; document.getElementById('gr-name-'+k).value=p?p.name:''; document.getElementById('gr-score-'+k).value=p?p.gross:''; document.getElementById('gr-prize-'+k).value=''; });
+  const m=document.getElementById('import-msg'); if(m) m.textContent+=' Gross + Net: top 2 gross in each flight and the open net list filled.';
   if(document.getElementById('np-mode').value==='auto' && npNum('t-total',0)) try{ gxCalc(); }catch(e){ console.error(e); }
 }
 // Open-net ladder: descending $5 steps over k places that spends the whole net pool; tied scores share their places' money
@@ -6695,43 +6705,44 @@ function gxCalc(){
   let all=(window._gxAll||[]).slice();
   if(!all.length){
     const seen={}; for(let i=1;i<=10;i++){ const k='NFA'+i, n=(document.getElementById('nf-name-'+k)?.value||'').trim(), net=parseFloat(document.getElementById('nf-net-'+k)?.value); if(n&&!isNaN(net)) { seen[n]=1; all.push({name:n,gross:parseFloat(document.getElementById('nf-gross-'+k)?.value)||999,hcp:parseFloat(document.getElementById('nf-hcp-'+k)?.value)||0,net,holes:[]}); } }
-    ['G01','G02'].forEach(k=>{ const n=(document.getElementById('gr-name-'+k)?.value||'').trim(), g=parseFloat(document.getElementById('gr-score-'+k)?.value); if(n&&!isNaN(g)&&!seen[n]) all.push({name:n,gross:g,hcp:0,net:999,holes:[]}); });
+    GXK.forEach((k,i)=>{ const n=(document.getElementById('gr-name-'+k)?.value||'').trim(), g=parseFloat(document.getElementById('gr-score-'+k)?.value); if(n&&!isNaN(g)&&!seen[n]) all.push({name:n,gross:g,hcp:0,net:999,holes:[],flt:'ABCD'[i>>1]}); });
   }
   if(!all.length){ npReadout('Import the scores CSV or enter the net winners first.'); return; }
-  const gpool=P.gp, g1=Math.round(gpool*Math.min(100,Math.max(50,npNum('gx-first',60)))/100), Lg=[g1,gpool-g1];
-  const N0=all.slice().sort((a,b)=>a.net-b.net||a.gross-b.gross), G0=all.slice().sort(gxCB);
+  const FL=['A','B','C','D'].filter(f=>all.some(p=>p.flt===f)); const nf=FL.length||1, gpool=P.gp;
+  const Lg={}; FL.forEach((f,i)=>{ const fp=Math.floor(gpool/nf)+(i<gpool-Math.floor(gpool/nf)*nf?1:0), a1=Math.round(fp*Math.min(100,Math.max(50,npNum('gx-first',60)))/100); Lg[f]=[a1,fp-a1]; });
+  const N0=all.slice().sort((a,b)=>a.net-b.net||a.gross-b.gross), G0={}; FL.forEach(f=>{ G0[f]=all.filter(p=>p.flt===f).sort(gxCB); });
   // net ladder on the open flight (overall low net takes the turkey, no cash)
   const turkey=document.getElementById('np-turkey').checked?N0[0]:null;
   const ladderPlayers=N0.filter(p=>p!==turkey);
   const kPl=Math.min(10,Math.max(3,Math.round(npNum('gx-places',10)))), flo=npNum('np-min',8), mkLad=arr=>gxLadder(arr.map(p=>p.net),P.pool,kPl,flo);
   let lad=mkLad(ladderPlayers);
   // what the gross winners would have had on the net side before any choice
-  const before=G0.slice(0,2).map(p=>{ const j=ladderPlayers.indexOf(p); return {p,net:j>=0?(lad[j]||0):0,pos:j>=0?j+1:null}; });
+  const before=[]; FL.forEach(f=>G0[f].slice(0,2).forEach((p,i)=>{ const j=ladderPlayers.indexOf(p); before.push({f,i,p,net:j>=0?(lad[j]||0):0,pos:j>=0?j+1:null}); }));
   // resolve: anyone paid on both sides keeps the larger; ties stay with gross
-  let N=ladderPlayers.slice(), G=G0.slice(); const log=[];
+  let N=ladderPlayers.slice(), G={}; FL.forEach(f=>{ G[f]=G0[f].slice(); }); const log=[];
   for(let it=0;it<30;it++){
     lad=mkLad(N);
     let hit=null;
-    for(let i=0;i<Lg.length&&i<G.length;i++){ const j=N.indexOf(G[i]); if(j>=0&&(lad[j]||0)>0){ hit={p:G[i],gi:i,nj:j}; break; } }
+    for(const f of FL){ for(let i=0;i<2&&i<G[f].length;i++){ const j=N.indexOf(G[f][i]); if(j>=0&&(lad[j]||0)>0){ hit={f,p:G[f][i],gi:i,nj:j}; break; } } if(hit) break; }
     if(!hit) break;
-    const gp=Lg[hit.gi], np=lad[hit.nj], takesNet=np>gp;
-    log.push({p:hit.p,gp,np,takesNet});
-    if(takesNet) G.splice(hit.gi,1); else N.splice(hit.nj,1);
+    const gp=Lg[hit.f][hit.gi], np=lad[hit.nj], takesNet=np>gp;
+    log.push({p:hit.p,gp,np,takesNet,f:hit.f});
+    if(takesNet) G[hit.f].splice(hit.gi,1); else N.splice(hit.nj,1);
   }
   lad=mkLad(N);
   // write prizes
   npClear();
-  ['G01','G02'].forEach((k,i)=>{ const p=G[i]; document.getElementById('gr-name-'+k).value=p?p.name:''; document.getElementById('gr-score-'+k).value=p?p.gross:''; document.getElementById('gr-prize-'+k).value=p?Lg[i]:''; });
+  GXK.forEach((k,i)=>{ const f='ABCD'[i>>1], p=(G[f]||[])[i%2]; document.getElementById('gr-name-'+k).value=p?p.name:''; document.getElementById('gr-score-'+k).value=p?p.gross:''; document.getElementById('gr-prize-'+k).value=p?Lg[f][i%2]:''; });
   ['A','B','C'].forEach(f=>{ for(let i=1;i<=10;i++){ ['name','gross','hcp','net','prize'].forEach(x=>{ const e=document.getElementById(`nf-${x}-NF${f}${i}`); if(e) e.value=''; }); } });
   const paidN=N.filter((p,i)=>(lad[i]||0)>0).length; let over=0;
   N.forEach((p,i)=>{ if(i>=10){ if((lad[i]||0)>0) over++; return; } const k='NFA'+(i+1); document.getElementById('nf-name-'+k).value=p.name; document.getElementById('nf-gross-'+k).value=p.gross===999?'':p.gross; document.getElementById('nf-hcp-'+k).value=p.hcp||''; document.getElementById('nf-net-'+k).value=p.net===999?'':p.net; if((lad[i]||0)>0) document.getElementById('nf-prize-'+k).value=lad[i]; });
   // readout
   const money=v=>'$'+v;
-  let h=`Gross pool <strong>${money(gpool)}</strong> (${npNum('gx-pct',25)}%): 1st ${money(Lg[0])}, 2nd ${money(Lg[1])} · net pool <strong>${money(P.pool)}</strong> paid to ${paidN} places.<br>`;
-  h+='<table style="border-collapse:collapse;margin-top:4px;font-size:12px;"><tr style="text-align:left;"><th style="padding:2px 8px 2px 0;">Top gross finisher</th><th style="padding:2px 8px;">Gross prize</th><th style="padding:2px 8px;">Net prize if paid there</th><th style="padding:2px 8px;">Result</th></tr>';
-  before.forEach((b,i)=>{ const l=log.find(x=>x.p===b.p); const res=!l?(b.net>0?'':'gross only'):(l.takesNet?'takes the larger NET prize; gross prize moves down':'keeps GROSS; net prize moves down'); h+=`<tr><td style="padding:2px 8px 2px 0;">${i+1}. ${acEsc(b.p.name)} (${b.p.gross})</td><td style="padding:2px 8px;">${money(Lg[i])}</td><td style="padding:2px 8px;">${b.pos?(b.net>0?money(b.net)+' (net place '+b.pos+')':'none (net place '+b.pos+')'):'none'}</td><td style="padding:2px 8px;font-weight:600;color:${l?(l.takesNet?'#8a5a00':'var(--gm)'):'var(--mut)'};">${res||'gross only'}</td></tr>`; });
+  let h=`Gross pool <strong>${money(gpool)}</strong> (${npNum('gx-pct',25)}%) shared by ${nf} flights · net pool <strong>${money(P.pool)}</strong> paid to ${paidN} places.<br>`;
+  h+='<table style="border-collapse:collapse;margin-top:4px;font-size:12px;"><tr style="text-align:left;"><th style="padding:2px 8px 2px 0;">Gross finisher</th><th style="padding:2px 8px;">Gross prize</th><th style="padding:2px 8px;">Net prize if paid there</th><th style="padding:2px 8px;">Result</th></tr>';
+  before.forEach(b=>{ const l=log.find(x=>x.p===b.p); const res=!l?(b.net>0?'':'gross only'):(l.takesNet?'takes the larger NET prize; gross prize moves down':'keeps GROSS; net prize moves down'); h+=`<tr><td style="padding:2px 8px 2px 0;">${b.f} ${b.i+1}. ${acEsc(b.p.name)} (${b.p.gross})</td><td style="padding:2px 8px;">${money(Lg[b.f][b.i])}</td><td style="padding:2px 8px;">${b.pos?(b.net>0?money(b.net)+' (net place '+b.pos+')':'none (net place '+b.pos+')'):'none'}</td><td style="padding:2px 8px;font-weight:600;color:${l?(l.takesNet?'#8a5a00':'var(--gm)'):'var(--mut)'};">${res||'gross only'}</td></tr>`; });
   h+='</table>';
-  log.filter(l=>!before.some(b=>b.p===l.p)).forEach(l=>{ h+=`<div>Moved-up gross finisher ${acEsc(l.p.name)}: gross ${money(l.gp)} vs net ${money(l.np)}, ${l.takesNet?'takes net':'keeps gross'}.</div>`; });
+  log.filter(l=>!before.some(b=>b.p===l.p)).forEach(l=>{ h+=`<div>Moved-up gross finisher ${acEsc(l.p.name)} (Flight ${l.f}): gross ${money(l.gp)} vs net ${money(l.np)}, ${l.takesNet?'takes net':'keeps gross'}.</div>`; });
   if(turkey) h+=`<div>Overall low net ${acEsc(turkey.name)} takes the turkey (no cash).</div>`;
   if(over) h+=`<div style="color:#c0392b;">${over} paid net place(s) are past row 10 and cannot be shown. Lower Places paid.</div>`;
   const g=document.getElementById('gx-out'); if(g) g.innerHTML=h;
