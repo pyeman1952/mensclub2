@@ -442,8 +442,8 @@ table.pt tr:last-child td{border-bottom:1px solid var(--bdr);}
       <h2>Fixed Flights <em>gross and net prizes in each flight · one shared pool</em></h2>
       <div class="cb">
         <div style="display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;margin-bottom:10px;">
-          <div><label class="flbl" for="fx-plan" style="display:block;margin-bottom:3px;">Prize plan</label><select id="fx-plan" style="padding:6px;font-weight:600;max-width:100%;" onchange="fxPlanChanged()"><option value="size">Option 1: places by flight size, 1st $35</option><option value="ladder">Option 2: same ladder in every flight, 1st $25</option></select></div>
-          <div><label class="flbl" for="fx-hold" style="display:block;margin-bottom:3px;">Club keeps $ per player</label><input type="number" id="fx-hold" value="1" min="0" step="0.5" style="width:70px;" oninput="fxCfgChanged()"></div>
+          <div><label class="flbl" for="fx-plan" style="display:block;margin-bottom:3px;">Prize plan</label><select id="fx-plan" style="padding:6px;font-weight:600;max-width:100%;" onchange="fxPlanChanged()"><option value="size">Option 1: fixed handicap flights, 1st $35</option><option value="ladder">Option 2: equal flights, same number of players, 1st $25</option></select></div>
+          <div><label class="flbl" for="fx-hold" style="display:block;margin-bottom:3px;">Club keeps at most $ per player</label><input type="number" id="fx-hold" value="1" min="0" step="0.5" style="width:70px;" oninput="fxCfgChanged()"></div>
           <div><label class="flbl" for="fx-src" style="display:block;margin-bottom:3px;">Flights come from</label><select id="fx-src" style="padding:6px;" onchange="fxCfgChanged(true)"><option value="hcp">Handicap ranges below</option><option value="csv">Flight letter in the scores file</option></select></div>
           <div><span class="flbl" style="display:block;margin-bottom:3px;">Top handicap in A / B / C</span><input type="number" id="fx-maxA" aria-label="Top handicap in flight A" value="5" style="width:52px;" onchange="fxCfgChanged(true)"> <input type="number" id="fx-maxB" aria-label="Top handicap in flight B" value="12" style="width:52px;" onchange="fxCfgChanged(true)"> <input type="number" id="fx-maxC" aria-label="Top handicap in flight C" value="18" style="width:52px;" onchange="fxCfgChanged(true)"></div>
           <div><button type="button" onclick="fxCalc()" style="padding:8px 14px;font-weight:700;background:var(--gm);color:#fff;border:none;border-radius:var(--rad);cursor:pointer;">Calculate prizes</button>
@@ -453,7 +453,7 @@ table.pt tr:last-child td{border-bottom:1px solid var(--bdr);}
         <div id="fx-prizes" style="border:1px solid var(--bdr);border-radius:var(--rad);background:var(--gl);padding:8px 12px;margin-bottom:10px;"></div>
         <div id="fx-out" style="font-size:12px;line-height:1.7;margin-bottom:10px;"></div>
         <div id="fx-flights" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px;"></div>
-        <div style="font-size:11px;color:var(--mut);margin-top:10px;">A tie for 1st is broken by countback (last 9, 6, 3, then the last hole). Any other tie is not broken: the players share the prize money for the places they cover, in whole dollars, with at least $10 each. If that puts the week over the pool, a red note appears; use ✕ to delete a row. A player who qualifies for both gross and net is paid the larger prize, and gross if they are equal. The other place moves to the next player.</div>
+        <div style="font-size:11px;color:var(--mut);margin-top:10px;">A tie for 1st is broken by countback (last 9, 6, 3, then the last hole). Any other tie is not broken: the players share the prize money for the places they cover, in whole dollars, with at least $10 each. The club keeps no more than its share at the top; the rest goes to prizes, and the prizes are set in $5 steps to use it up. In a small week, 1st place may be topped up in whole dollars. Use ✕ to delete a row. A player who qualifies for both gross and net is paid the larger prize, and gross if they are equal. The other place moves to the next player.</div>
       </div>
     </div>
 
@@ -3755,7 +3755,7 @@ async function publishToGitHub(weekKey, name, date, notes, cancelled, total,
       }
     };
 
-    if(fxOn()){ weekRecord.fx=fxMeta(); weekRecord.flightRanges=fxRanges(); weekRecord.flightNames={A:'Flight A',B:'Flight B',C:'Flight C',D:'Flight D'}; }
+    if(fxOn()){ weekRecord.fx=fxMeta(); weekRecord.flightRanges=Object.assign(fxRanges(),fxRanges().D?{}:{D:'-'}); weekRecord.flightNames={A:'Flight A',B:'Flight B',C:'Flight C',D:'Flight D'}; }
 
     // Merge weeks (replace if same id, else add)
     const weeks = (existingData.weeks||[]).filter(w=>w.id!==weekKey);
@@ -6583,8 +6583,8 @@ function npPool(){
   if(gxMode()==='gn'){ o.gp=gxGP(o.pool); o.pool=o.pool-o.gp; }
   return o;
 }
-function npHeldNow(){ return fxOn()?npNum('t-total',0)*fxHold():npPool().held; }
-function npPct(){ return fxOn()?Math.round(fxHold()/LG.sweep*1000)/10:npPool().pct; }
+function npHeldNow(){ return fxOn()?npNum('t-total',0)*LG.sweep-fxPaid():npPool().held; }
+function npPct(){ return fxOn()?fxClub(npNum('t-total',0),fxPaid()).pc:npPool().pct; }
 function npModeChanged(){
   const manual=document.getElementById('np-mode').value==='manual';
   document.querySelectorAll('#np-box .np-auto').forEach(el=>{ el.style.display=manual?'none':''; });
@@ -6813,10 +6813,10 @@ function fxBlank(){ const o={counts:{},rows:{},lock:{size:{},ladder:{}},plc:{siz
 function fxOn(){ return gxMode()==='fx'; }
 function fxPlan(){ return document.getElementById('fx-plan').value==='ladder'?'ladder':'size'; }
 function fxPlanChanged(){ fxCfgSave(); if(_fxField){ fxAssign(); fxCalc(); } else fxRender(); }
-const FX_PLAN={size:'Option 1: places by flight size',ladder:'Option 2: same ladder in every flight'}, FX_TOP={size:35,ladder:25};
+const FX_PLAN={size:'Option 1: fixed handicap flights',ladder:'Option 2: equal flights'}, FX_TOP={size:35,ladder:25};
 function fxHold(){ return Math.min(LG.sweep,Math.max(0,npNum('fx-hold',1))); }
 function fxMax(){ return {A:npNum('fx-maxA',5),B:npNum('fx-maxB',12),C:npNum('fx-maxC',18)}; }
-function fxRanges(){ const m=fxMax(); return {A:'0-'+m.A,B:(m.A+1)+'-'+m.B,C:FX.merged?(m.B+1)+'+':(m.B+1)+'-'+m.C,D:(m.C+1)+'+'}; }
+function fxRanges(){ if(fxPlan()==='ladder') return Object.assign({A:'',B:'',C:'',D:''},FX.eq||{}); const m=fxMax(); return {A:'0-'+m.A,B:(m.A+1)+'-'+m.B,C:(m.B+1)+'-'+m.C,D:(m.C+1)+'+'}; }
 function fxCfgSave(){ try{ localStorage.setItem('fx_cfg',JSON.stringify(['fx-plan','fx-hold','fx-src','fx-maxA','fx-maxB','fx-maxC'].reduce((o,id)=>(o[id]=document.getElementById(id).value,o),{}))); }catch(e){} }
 function fxCfgLoad(){ try{ const o=JSON.parse(localStorage.getItem('fx_cfg')||'null'); if(o) Object.keys(o).forEach(id=>{ const e=document.getElementById(id); if(e) e.value=o[id]; }); }catch(e){} }
 function fxCfgChanged(reflight){ fxCfgSave(); if(reflight&&_fxField){ fxAssign(); fxCalc(); } else { fxRender(); } }
@@ -6826,10 +6826,16 @@ function fxFlightOf(p){
   if(document.getElementById('fx-src').value==='csv'||fxNine()) return p.letter;
   const m=fxMax(); return p.hcp<=m.A?'A':p.hcp<=m.B?'B':p.hcp<=m.C?'C':'D';
 }
-// Option 2 plays 3 flights when fewer than 40 turn out: flight D joins flight C
-function fxCounts(plan){ const merged=plan==='ladder'&&_fxField.length<40&&_fxField.some(p=>fxFlightOf(p)==='D'), counts={A:0,B:0,C:0,D:0}, at=p=>{ const f=fxFlightOf(p); return merged&&f==='D'?'C':f; };
-  _fxField.forEach(p=>counts[at(p)]++); return {counts,merged,at}; }
-function fxAssign(){ const c=fxCounts(fxPlan()); FX.counts=c.counts; FX.merged=c.merged; _fxField.forEach(p=>p.flt=c.at(p)); }
+// Option 1 uses the fixed handicap ranges. Option 2 lines everyone up by handicap and cuts the list into equal flights:
+// four, or three when fewer than 40 turn out. Any extra players go to the first flights. Equal handicaps go by name.
+function fxCounts(plan){
+  const counts={A:0,B:0,C:0,D:0};
+  if(plan!=='ladder'){ _fxField.forEach(p=>counts[fxFlightOf(p)]++); return {counts,eq:null,at:fxFlightOf}; }
+  const L=_fxField.slice().sort((a,b)=>a.hcp-b.hcp||a.name.localeCompare(b.name)), n=L.length, k=n<40?3:4, m=new Map(), eq={}; let i=0;
+  FXF.slice(0,k).forEach((f,j)=>{ const size=Math.floor(n/k)+(j<n%k?1:0), part=L.slice(i,i+size); i+=size; counts[f]=size; part.forEach(p=>m.set(p,f)); if(size) eq[f]=Math.max(0,part[0].hcp)+'-'+Math.max(0,part[size-1].hcp); });
+  return {counts,eq,at:p=>m.get(p)};
+}
+function fxAssign(){ const c=fxCounts(fxPlan()); FX.counts=c.counts; FX.eq=c.eq; _fxField.forEach(p=>p.flt=c.at(p)); }
 function fxFromCSV(){
   const res=_importStore.csv&&parseScoresCSV(_importStore.csv), P=res&&res._players; if(!P||!P.length) return;
   _fxField=P.map(p=>({name:p.name,gross:p.gross,hcp:p.hcp,net:p.net,holes:p.holes||[],letter:p.flight}));
@@ -6858,19 +6864,19 @@ document.addEventListener('change',e=>{ const t=e.target; if(!t||!t.dataset) ret
   else if(t.dataset.fxk){ const [f,k]=t.dataset.fxk.split('|'), P=FX.plc[fxPlan()], x=parseInt(t.value,10); P[f]=P[f]||{}; if(isNaN(x)) delete P[f][k]; else P[f][k]=Math.max(0,Math.min(15,x)); if(!Object.keys(P[f]).length) delete P[f]; fxRecalc(); }
 });
 function fxPrizeBar(){
-  const el=document.getElementById('fx-prizes'); if(!el) return; const Z=fxPrizes(FX.counts), L=FX.lock[fxPlan()], ord=['1st','2nd','3rd','4th','5th','6th','7th'];
+  const el=document.getElementById('fx-prizes'); if(!el) return; const Z=fxNow(), L=FX.lock[fxPlan()], ord=['1st','2nd','3rd','4th','5th','6th','7th'];
   if(!Z.N){ el.style.display='none'; return; } el.style.display='';
   el.innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:end;">${Z.v.map((x,i)=>`<label style="font-size:11px;font-weight:700;">${ord[i]||(i+1)+'th'} place $<br><input type="number" min="0" step="5" inputmode="numeric" data-fxl="${i}" value="${x}" style="width:62px;margin-top:3px;${L[i]!=null?'border:2px solid #C9A84C;font-weight:700;':''}"></label>`).join('')}
     ${fxEdited()?'<button type="button" onclick="fxAuto()" style="padding:7px 12px;background:#fff;border:1px solid var(--bdr);border-radius:var(--rad);cursor:pointer;">Back to automatic</button>':''}</div>
-    <div style="font-size:11px;color:var(--mut);margin-top:6px;">Type a prize to set it for every flight, gross and net. The other prizes adjust to fit the pool. Gold border = set by you. To pay more or fewer places in one flight, change its "paid" number below.</div>`;
+    <div style="font-size:11px;color:var(--mut);margin-top:6px;">Type a prize to set it for every flight, gross and net. The other prizes adjust to use the rest of the money. Gold border = set by you. To pay more or fewer places in one flight, change its "paid" number below.</div>`;
 }
 // Summary by flight, shown beside the list of players who qualified twice
 function fxSummary(Z){
   const s=(f,k)=>FX.rows[f][k].reduce((t,r)=>t+(parseFloat(r.prize)||0),0), c=f=>['g','n'].reduce((t,k)=>t+FX.rows[f][k].filter(r=>parseFloat(r.prize)>0).length,0), F=FXF.filter(f=>FX.counts[f]||c(f)), sum=fn=>F.reduce((t,f)=>t+fn(f),0);
-  const paid=fxPaid(), left=Z.pool-paid, td=(x,b)=>`<td style="text-align:right;padding:3px 8px;${b?'font-weight:700;':''}">${x}</td>`, th=x=>`<th style="text-align:right;padding:3px 8px;font-size:11px;">${x}</th>`;
+  const paid=fxPaid(), C=fxClub(Z.N,paid), td=(x,b)=>`<td style="text-align:right;padding:3px 8px;${b?'font-weight:700;':''}">${x}</td>`, th=x=>`<th style="text-align:right;padding:3px 8px;font-size:11px;">${x}</th>`;
   const row=(n,g,q,k,p,b)=>`<tr style="${b?'border-top:2px solid var(--bdr);':''}"><td style="padding:3px 8px 3px 0;font-weight:${b?700:400};">${n}</td>${td('$'+g,b)}${td('$'+q,b)}${td('$'+(g+q),1)}${td(k+' of '+p,b)}</tr>`;
   return `<div style="font-weight:700;margin-bottom:2px;">Payout summary</div><table style="border-collapse:collapse;font-size:12px;"><thead><tr><th style="text-align:left;font-size:11px;">Flight</th>${th('Gross')}${th('Net')}${th('Total')}${th('Players paid')}</tr></thead><tbody>${F.map(f=>row(f,s(f,'g'),s(f,'n'),c(f),FX.counts[f])).join('')}${row('All',sum(f=>s(f,'g')),sum(f=>s(f,'n')),sum(c),Z.N,1)}</tbody></table>
-    <div>Prize pool $${Z.pool} · <strong style="color:${left<0?'#c0392b':'var(--gm)'};">${left<0?`$${-left} over`:`$${left} left over`}</strong></div>`;
+    <div>Collected $${Z.N*LG.sweep} · club keeps <strong style="color:${C.high||C.neg?'#c0392b':'var(--gm)'};">$${C.k} (${C.pc}%)</strong></div>`;
 }
 function fxPrizes(counts,plan){
   if((plan||fxPlan())==='ladder') return fxLadder(counts);
@@ -6940,10 +6946,32 @@ function fxCalc(){
     const take=(rows,k)=>rows.filter(r=>r.name&&r[k]!==''&&!isNaN(parseFloat(r[k]))).map(r=>({name:r.name,gross:parseFloat(r.gross)||0,hcp:r.hcp,net:parseFloat(r.net)||0,holes:[]}));
     return [take(FX.rows[f].g,'gross'),take(FX.rows[f].n,'net')];
   });
-  FX.rows=r.rows; FX.notes=r.notes; fxRender();
+  FX.rows=r.rows; FX.notes=r.notes; FX.v={plan:fxPlan(),v:r.Z.v.slice()}; fxRender();
 }
+// The club's share is a ceiling: find the prizes whose real payout (ties included) uses up the prize pool with the
+// least extra, staying near the plan's ladder. Any small extra comes out of the club's share, never past the money collected.
+function fxTune(Z,plan,field){
+  const lock=FX.lock[plan], n=Z.v.length; if(!_fxField||!n) return;
+  const c=Z.v.map((_,i)=>FXF.reduce((t,f)=>t+(Z.pl[f].g>i?1:0)+(Z.pl[f].n>i?1:0),0)), lists=FXF.map(f=>[f,field(f)[0]]), max=Z.N*LG.sweep, base=Z.v.slice(), seen={};
+  const pay=v=>lists.reduce((t,[f,L])=>{ const S=fxSolve(L,L,Z.pl[f],v); return t+S.g.concat(S.n).reduce((a,r)=>a+r.prize,0); },0);
+  const near=v=>v.reduce((t,x,i)=>t+c[i]*Math.abs(x-base[i]),0)*0.15+v.reduce((t,x,i)=>t+(i?Math.max(0,v[i-1]-x-15)*0.6:0),0);
+  let best=null; const top=Math.max(60,...Object.values(lock).map(Number));
+  const tryIt=v=>{ const k=v.join(); if(seen[k]) return; seen[k]=1; const nom=v.reduce((t,x,i)=>t+x*c[i],0); if(nom<Z.pool*0.8||nom>Z.pool*1.35) return;
+    const p=pay(v), d=p-Z.pool; if(p>max) return; const score=d>=0?d+near(v):1000-d+near(v)*0.01; if(!best||score<best.score) best={score,v:v.slice()}; };
+  (function build(v){ const i=v.length; if(i===n){ tryIt(v); return; }
+    if(lock[i]!=null){ build(v.concat(lock[i])); return; }
+    const hi=i?Math.min(v[i-1],i>2?20:top):top;
+    for(let x=10;x<=hi;x+=5){ if(i&&i<3&&x===v[i-1]&&x>10) continue; if(i>3&&x>10&&x!==v[i-1]&&x!==v[i-1]-5) continue; build(v.concat(x)); } })([]);
+  tryIt(base); if(best) Z.v=best.v;
+  // small weeks: if no set of $5 prizes brings the club down to its share, add whole dollars to 1st place
+  if(lock[0]==null){ const v=Z.v.slice(); let p=pay(v), k=0; while(p<Z.pool&&k++<60){ v[0]++; p=pay(v); } if(k&&p>=Z.pool&&p<=max) Z.v=v; }
+  Z.first=Z.v[0]||0;
+}
+// Prizes as last calculated for the form (falls back to the plan's ladder before scores are in)
+function fxNow(){ const Z=fxPrizes(FX.counts); if(FX.v&&FX.v.plan===fxPlan()&&FX.v.v.length===Z.v.length){ Z.v=FX.v.v.slice(); Z.first=Z.v[0]||0; } return Z; }
+function fxClub(N,paid){ const k=N*LG.sweep-paid, pc=N?Math.round(k/(N*LG.sweep)*1000)/10:0; return {k,pc,high:k>N*fxHold()+0.001,neg:k<0}; }
 function fxRun(plan,counts,field){
-  const Z=fxPrizes(counts,plan), notes=[], rows={};
+  const Z=fxPrizes(counts,plan), notes=[], rows={}; fxTune(Z,plan,field);
   FXF.forEach(f=>{
     const [G,N0]=field(f), N=N0||G;
     const S=fxSolve(G,N,Z.pl[f],Z.v), row=r=>({name:r.p.name,gross:r.p.gross||'',hcp:r.p.hcp===0?0:(r.p.hcp||''),net:r.p.net||'',prize:r.prize,place:r.place,tie:!!r.tie,cb:!!r.cb});
@@ -6959,26 +6987,28 @@ function fxCompare(){
   if(!_fxField){ alert('Import a scores file first. Both options are then worked out from the same scores.'); return; }
   const res={}; ['size','ladder'].forEach(k=>{ const c=fxCounts(k), r=fxRun(k,c.counts,f=>[_fxField.filter(p=>c.at(p)===f&&p.gross>0)]);
     const all=[]; FXF.forEach(f=>['g','n'].forEach(s=>r.rows[f][s].forEach(x=>all.push(Object.assign({s,f},x))))); const sum=a=>a.reduce((t,x)=>t+x.prize,0);
-    res[k]=Object.assign(r,{counts:c.counts,merged:c.merged,all,paid:sum(all),gp:sum(all.filter(x=>x.s==='g')),np:sum(all.filter(x=>x.s==='n'))}); });
-  const A=res.size,B=res.ladder,n=_fxField.length,m=x=>'$'+x, left=r=>r.Z.pool-r.paid, ord=['1st','2nd','3rd','4th','5th','6th','7th'];
+    res[k]=Object.assign(r,{counts:c.counts,R:c.eq||null,all,paid:sum(all),gp:sum(all.filter(x=>x.s==='g')),np:sum(all.filter(x=>x.s==='n'))}); });
+  const A=res.size,B=res.ladder,n=_fxField.length,m=x=>'$'+x, ord=['1st','2nd','3rd','4th','5th','6th','7th'];
   const places=r=>r.Z.v.map((x,i)=>`${ord[i]||(i+1)+'th'} $${x}`).join(', ');
   const line=(t,f)=>`<tr><td style="font-weight:600;">${t}</td><td>${f(A)}</td><td>${f(B)}</td></tr>`;
-  const list=(r,f)=>{ const g=r.rows[f].g,q=r.rows[f].n; if(!g.length&&!q.length) return r.merged&&f==='D'?'<em style="color:var(--mut)">Played in Flight C</em>':'<em style="color:var(--mut)">No players</em>';
+  const list=(r,f)=>{ const g=r.rows[f].g,q=r.rows[f].n; if(!g.length&&!q.length) return r===B&&f==='D'?'<em style="color:var(--mut)">Three flights under 40 players</em>':'<em style="color:var(--mut)">No players</em>';
     const one=(x,s)=>`<div style="display:flex;justify-content:space-between;gap:8px;"><span>${s} ${x.tie?'T':''}${x.place}${x.cb?' (CB)':''} · ${acEsc(x.name)} (${s==='Gross'?x.gross:x.net})</span><strong>$${x.prize}</strong></div>`;
     const tot=g.concat(q).reduce((t,x)=>t+x.prize,0);
-    return g.map(x=>one(x,'Gross')).join('')+q.map(x=>one(x,'Net')).join('')+`<div style="display:flex;justify-content:space-between;border-top:1px solid var(--bdr);margin-top:3px;padding-top:2px;"><span>${g.length+q.length} of ${r.counts[f]} players paid</span><strong>$${tot}</strong></div>`; };
+    const rg=r===B?(B.R||{})[f]:(fxNine()||document.getElementById('fx-src').value==='csv'?'':R[f]);
+    return `<div style="font-size:11px;color:var(--mut);">${r.counts[f]} players${rg?', handicap '+rg:''}</div>`+g.map(x=>one(x,'Gross')).join('')+q.map(x=>one(x,'Net')).join('')+`<div style="display:flex;justify-content:space-between;border-top:1px solid var(--bdr);margin-top:3px;padding-top:2px;"><span>${g.length+q.length} of ${r.counts[f]} players paid</span><strong>$${tot}</strong></div>`; };
   const th=`<thead><tr><th style="width:18%;"></th><th style="width:41%;">${FX_PLAN.size}</th><th style="width:41%;">${FX_PLAN.ladder}</th></tr></thead>`;
-  const R=fxRanges(), d=document.getElementById('t-date').value;
-  document.getElementById('payout-sheet').innerHTML=`<div class="masthead"><h1>Two prize options, same scores</h1><div class="meta">${d?acEsc(formatDateDisplay(d))+' &nbsp;·&nbsp; ':''}${n} players &nbsp;·&nbsp; $${n*LG.sweep} collected &nbsp;·&nbsp; club keeps $${fxHold()} each &nbsp;·&nbsp; prize pool $${A.Z.pool}</div></div>
+  const m1=fxMax(), R={A:'0-'+m1.A,B:(m1.A+1)+'-'+m1.B,C:(m1.B+1)+'-'+m1.C,D:(m1.C+1)+'+'}, d=document.getElementById('t-date').value;
+  document.getElementById('payout-sheet').innerHTML=`<div class="masthead"><h1>Two prize options, same scores</h1><div class="meta">${d?acEsc(formatDateDisplay(d))+' &nbsp;·&nbsp; ':''}${n} players &nbsp;·&nbsp; $${n*LG.sweep} collected &nbsp;·&nbsp; club keeps at most $${n*fxHold()} &nbsp;·&nbsp; at least $${A.Z.pool} to prizes</div></div>
     <div class="psec"><div class="ptitle">At a glance</div><table class="pt">${th}<tbody>
+    ${line('Flights',r=>r===A?'Fixed handicap ranges, so sizes differ':'Players lined up by handicap and split evenly')}
     ${line('How places are set',r=>(r===A?'By the number of players in each flight':'By total turnout, the same in every flight')+(Object.keys(FX.plc[r===A?'size':'ladder']).length?' <em style="color:var(--mut)">(adjusted by hand)</em>':''))}
     ${line('Prizes by place',r=>places(r)+(fxEdited(r===A?'size':'ladder')?' <em style="color:var(--mut)">(adjusted by hand)</em>':''))}
     ${line('Players paid',r=>`${r.all.length} (${Math.round(r.all.length/n*100)}% of the field)`)}
     ${line('Gross / Net money',r=>`${m(r.gp)} / ${m(r.np)}`)}
-    ${line('Total paid',r=>m(r.paid)+(left(r)<0?` <strong style="color:#c0392b;">($${-left(r)} over the pool)</strong>`:''))}
-    ${line('Left over for the club',r=>left(r)<0?'$0':m(left(r)))}
+    ${line('Total paid',r=>m(r.paid))}
+    ${line('Club keeps',r=>{ const k=fxClub(n,r.paid); return m(k.k)+` (${k.pc}% of the sweep)`; })}
     </tbody></table></div>
-    <div class="psec"><div class="ptitle">Who gets paid</div><table class="pt">${th}<tbody>${FXF.filter(f=>A.counts[f]||B.counts[f]).map(f=>`<tr style="page-break-inside:avoid;"><td style="font-weight:600;vertical-align:top;">Flight ${f}<br><span style="font-weight:400;color:var(--mut);font-size:11px;">${fxNine()?'':(f==='C'?(fxMax().B+1)+'-'+fxMax().C:R[f])}</span></td><td style="vertical-align:top;">${list(A,f)}</td><td style="vertical-align:top;">${list(B,f)}</td></tr>`).join('')}</tbody></table></div>
+    <div class="psec"><div class="ptitle">Who gets paid</div><table class="pt">${th}<tbody>${FXF.filter(f=>A.counts[f]||B.counts[f]).map(f=>`<tr style="page-break-inside:avoid;"><td style="font-weight:600;vertical-align:top;">Flight ${f}</td><td style="vertical-align:top;">${list(A,f)}</td><td style="vertical-align:top;">${list(B,f)}</td></tr>`).join('')}</tbody></table></div>
     <div style="font-size:11px;color:var(--mut);margin-top:8px;">Both options: a tie for 1st goes to countback (CB). Other ties (T) share the money, at least $10 each. A player is paid once, for the larger prize.</div>
     <div class="no-print" style="margin-top:12px;"><button type="button" onclick="showTab('setup')" style="padding:8px 14px;font-weight:700;background:var(--gm);color:#fff;border:none;border-radius:var(--rad);cursor:pointer;">Back to entry form</button></div>`;
   window._pendingCommit=null; document.body.classList.add('fx-cmp'); showTab('payout');
@@ -6988,15 +7018,16 @@ function fxReset(){ FX=fxBlank(); _fxField=null; fxCfgLoad(); document.body.clas
 function fxPos(r,i){ return (r.tie?'T':'')+(r.place||i+1); }
 function fxRender(){
   const box=document.getElementById('fx-flights'); if(!box) return;
-  const R=fxRanges(), Z=fxPrizes(FX.counts), th=(t,w)=>`<th${w?` style="width:${w}px;"`:''}>${t}</th>`;
-  box.innerHTML=FXF.map(f=>{
+  const R=fxRanges(), Z=fxNow(), th=(t,w)=>`<th${w?` style="width:${w}px;"`:''}>${t}</th>`;
+  ['fx-src','fx-maxA'].forEach(id=>{ document.getElementById(id).parentNode.style.display=fxPlan()==='ladder'?'none':''; });
+  box.innerHTML=FXF.filter(f=>!(fxPlan()==='ladder'&&_fxField&&!FX.counts[f])).map(f=>{
     const pl=Z.pl[f];
     const tbl=(s)=>{ const rows=FX.rows[f][s], net=s==='n';
       const inp=(i,k,type,label)=>`<input type="${type}" ${type==='number'?'inputmode="decimal"':''} aria-label="Flight ${f} ${net?'net':'gross'} row ${i+1} ${label}" data-fx="${f}|${s}|${i}|${k}" value="${acEsc(rows[i][k])}">`;
       return `<div style="font-size:12px;font-weight:700;margin:8px 0 3px;">${net?'Net':'Gross'} <label style="font-weight:400;color:var(--mut);"><input type="number" min="0" max="15" inputmode="numeric" data-fxk="${f}|${s}" aria-label="Flight ${f} ${net?'net':'gross'} places paid" value="${pl[s]}" style="width:44px;padding:3px 5px;${(FX.plc[fxPlan()][f]||{})[s]!=null?'border:2px solid #C9A84C;font-weight:700;':''}"> paid</label></div>
       <table class="gt"><thead><tr>${th('#',34)}${th('Player Name')}${net?th('Hcp',46)+th('Net',50):th('Gross',56)}${th('Prize ($)',62)}${th('',30)}</tr></thead><tbody>${rows.map((r,i)=>`<tr><td style="white-space:nowrap;font-size:11px;">${fxPos(r,i)}${r.cb?' <span class="countback-badge">CB</span>':''}</td><td>${inp(i,'name','text','player')}</td>${net?`<td>${inp(i,'hcp','number','handicap')}</td><td>${inp(i,'net','number','net score')}</td>`:`<td>${inp(i,'gross','number','gross score')}</td>`}<td>${inp(i,'prize','number','prize')}</td><td><button type="button" title="Delete this row" aria-label="Delete flight ${f} ${net?'net':'gross'} row ${i+1}" onclick="fxDelRow('${f}','${s}',${i})" style="padding:4px 7px;background:none;border:1px solid var(--bdr);border-radius:var(--rad);color:#c0392b;cursor:pointer;">✕</button></td></tr>`).join('')}</tbody></table>
       <button type="button" class="no-print" onclick="fxAddRow('${f}','${s}')" style="margin-top:4px;padding:5px 9px;font-size:11px;background:none;border:1px solid var(--bdr);border-radius:var(--rad);cursor:pointer;">+ Add ${net?'net':'gross'} row</button>`; };
-    return `<div><div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;padding:4px 6px;background:var(--gl);border-radius:4px;"><span>Flight ${f} (${R[f]})</span><label style="font-weight:400;">Players <input type="number" min="0" inputmode="numeric" aria-label="Players in flight ${f}" data-fxc="${f}" value="${FX.counts[f]||''}" style="width:52px;"></label></div>${tbl('g')}${tbl('n')}</div>`;
+    return `<div><div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;padding:4px 6px;background:var(--gl);border-radius:4px;"><span>Flight ${f}${R[f]?` (${R[f]})`:''}</span><label style="font-weight:400;">Players <input type="number" min="0" inputmode="numeric" aria-label="Players in flight ${f}" data-fxc="${f}" value="${FX.counts[f]||''}" style="width:52px;"></label></div>${tbl('g')}${tbl('n')}</div>`;
   }).join('');
   fxPrizeBar(); fxReadout();
 }
@@ -7005,15 +7036,15 @@ function fxDelRow(f,s,i){ const r=FX.rows[f][s][i]; if(!r||((r.name||r.prize)&&!
   const left=FX.rows[f][s].filter(x=>x.tie&&x.place===r.place); if(r.tie&&left.length===1) left[0].tie=false; fxRender(); }
 function fxPaid(){ let t=0; FXF.forEach(f=>['g','n'].forEach(s=>FX.rows[f][s].forEach(r=>t+=parseFloat(r.prize)||0))); return t; }
 function fxReadout(){
-  const el=document.getElementById('fx-out'); if(!el) return; const Z=fxPrizes(FX.counts), tot=npNum('t-total',0);
+  const el=document.getElementById('fx-out'); if(!el) return; const Z=fxNow(), tot=npNum('t-total',0);
   if(!Z.N){ el.innerHTML='<span style="color:var(--mut);">Import the scores file to fill this in, or type the number of players in each flight.</span>'; return; }
-  const paid=fxPaid(), held=Z.N*LG.sweep-Z.pool, left=Z.pool-paid;
-  let h=`Sweep money <strong>$${Z.N*LG.sweep}</strong> · club keeps <strong>$${held}</strong> · prize pool <strong>$${Z.pool}</strong>${Z.share!=null?` · <strong>$${Z.share}</strong> per flight`:''}<br>`;
-  h+=`Paid <strong style="color:${left<0?'#c0392b':'var(--gm)'}">$${paid}</strong>`+(left<0?` <strong style="color:#c0392b;">over the pool by $${-left}. Delete a row with ✕ or lower a prize.</strong>`:` · $${left} left over stays with the club`);
+  const paid=fxPaid(), C=fxClub(Z.N,paid);
+  let h=`Sweep money <strong>$${Z.N*LG.sweep}</strong> · club keeps at most <strong>$${Z.N*LG.sweep-Z.pool}</strong> · at least <strong>$${Z.pool}</strong> goes to prizes${Z.share!=null?` · <strong>$${Z.share}</strong> per flight`:''}<br>`;
+  h+=`Paid <strong style="color:${C.neg?'#c0392b':'var(--gm)'}">$${paid}</strong> · club keeps <strong style="color:${C.high||C.neg?'#c0392b':'var(--gm)'}">$${C.k} (${C.pc}%)</strong>`+(C.neg?' <strong style="color:#c0392b;">More is paid out than was collected. Lower a prize or delete a row with ✕.</strong>':C.high?` <strong style="color:#c0392b;">$${C.k-Z.N*fxHold()} more should go to prizes.</strong>`:'');
   if(tot!==Z.N) h+=`<br><strong style="color:#c0392b;">The flights add up to ${Z.N} players but Total Players is ${tot}.</strong>`;
-  if(Z.first&&Z.first<FX_TOP[fxPlan()]&&!fxEdited()) h+=`<br>1st place is under $${FX_TOP[fxPlan()]} because of the turnout.`;
-  if(FX.merged) h+='<br>Fewer than 40 players: Flight D plays in Flight C.';
-  if(fxNine()) h+='<br>9-hole week: flights come from the letter in the scores file.';
+  if(Z.first&&Z.first<FX_TOP[fxPlan()]&&!fxEdited()) h+=`<br>1st place is under $${FX_TOP[fxPlan()]} this week because of the turnout.`;
+  if(fxPlan()==='ladder'&&_fxField) h+=`<br>Players are lined up by handicap and split into ${FX.counts.D?4:3} equal flights${FX.counts.D?'':' (under 40 players)'}.`;
+  if(fxNine()&&fxPlan()==='size') h+='<br>9-hole week: flights come from the letter in the scores file.';
   if(Z.v.some((x,i)=>i&&x>Z.v[i-1])) h+='<br><strong style="color:#c0392b;">A lower place pays more than the place above it. Check the prizes you set.</strong>';
   h+=`<div style="display:flex;flex-wrap:wrap;gap:12px 36px;margin-top:8px;">${(FX.notes||[]).length?`<div><div style="font-weight:700;margin-bottom:2px;">Players who qualified for both</div>${FX.notes.map(x=>`<div>${x}</div>`).join('')}</div>`:''}<div>${fxSummary(Z)}</div></div>`;
   el.innerHTML=h;
@@ -7031,10 +7062,10 @@ function fxCollect(){
   });
   return {g,n};
 }
-function fxMeta(){ return {lock:JSON.parse(JSON.stringify(FX.lock)),plc:JSON.parse(JSON.stringify(FX.plc)),plan:fxPlan(),merged:!!FX.merged,counts:Object.assign({},FX.counts),hold:fxHold(),ranges:fxRanges()}; }
+function fxMeta(){ return {lock:JSON.parse(JSON.stringify(FX.lock)),plc:JSON.parse(JSON.stringify(FX.plc)),plan:fxPlan(),eq:FX.eq||null,v:FX.v||null,counts:Object.assign({},FX.counts),hold:fxHold(),ranges:fxRanges()}; }
 function fxRestore(wk){
   FX=fxBlank(); _fxField=null;
-  if(wk.fx){ Object.assign(FX.counts,wk.fx.counts||{}); FX.merged=!!wk.fx.merged; if(wk.fx.lock) FX.lock=JSON.parse(JSON.stringify(wk.fx.lock)); if(wk.fx.plc) FX.plc=JSON.parse(JSON.stringify(wk.fx.plc)); document.getElementById('fx-plan').value=wk.fx.plan||'size'; if(wk.fx.hold!=null) document.getElementById('fx-hold').value=wk.fx.hold; }
+  if(wk.fx){ Object.assign(FX.counts,wk.fx.counts||{}); FX.eq=wk.fx.eq||null; FX.v=wk.fx.v||null; if(wk.fx.lock) FX.lock=JSON.parse(JSON.stringify(wk.fx.lock)); if(wk.fx.plc) FX.plc=JSON.parse(JSON.stringify(wk.fx.plc)); document.getElementById('fx-plan').value=wk.fx.plan||'size'; if(wk.fx.hold!=null) document.getElementById('fx-hold').value=wk.fx.hold; }
   (wk.grossRows||[]).forEach(r=>{ if(FX.rows[r.flt]) FX.rows[r.flt].g.push({name:r.pname||'',gross:r.score,hcp:'',net:'',prize:r.prize,place:r.place,tie:!!r.tie,cb:!!r.cb}); });
   (wk.netData||wk.net||[]).forEach(r=>{ if(FX.rows[r.flt]) FX.rows[r.flt].n.push({name:r.pname||'',gross:r.gross,hcp:r.hcp,net:r.score,prize:r.prize,place:r.place,tie:!!r.tie,cb:!!r.cb}); });
   fxRender();
@@ -7043,7 +7074,7 @@ function fxSheet(G,N,fmt){
   const R=fxRanges(); let h='';
   FXF.forEach(f=>{ const g=G.filter(r=>r.flt===f), n=N.filter(r=>r.flt===f), tot=g.concat(n).reduce((s,r)=>s+(parseFloat(r.prize)||0),0);
     const line=(r,s)=>`<tr><td>${s}</td><td style="white-space:nowrap;"><span class="pbadge ${r.place<=3?`p${r.place}b`:'pnb'}">${r.tie?'T':''}${r.place}</span>${r.cb?' <span class="countback-badge">CB</span>':''}</td><td>${acEsc(r.pname)||'—'}</td><td style="color:var(--mut);font-size:11px;">${acEsc(r.score)||'—'}</td><td class="r"><span class="money">${parseFloat(r.prize)?fmt(r.prize):'—'}</span></td></tr>`;
-    h+=`<div class="psec"><div class="ptitle">Flight ${f} (${R[f]}) · ${FX.counts[f]||0} players</div><table class="pt"><thead><tr><th>Prize</th><th>Place</th><th>Player</th><th>Score</th><th class="r">Amount</th></tr></thead><tbody>`
+    h+=`<div class="psec"><div class="ptitle">Flight ${f}${R[f]?` (${R[f]})`:''} · ${FX.counts[f]||0} players</div><table class="pt"><thead><tr><th>Prize</th><th>Place</th><th>Player</th><th>Score</th><th class="r">Amount</th></tr></thead><tbody>`
       +(g.length+n.length?g.map(r=>line(r,'Gross')).join('')+n.map(r=>line(r,'Net')).join('')+`<tr><td colspan="4" style="text-align:right;font-weight:700;">Total paid</td><td class="r"><span class="money">${fmt(tot)}</span></td></tr>`:'<tr><td colspan="5" style="color:var(--mut);padding:8px 9px;">No entries</td></tr>')+'</tbody></table></div>'; });
   return h;
 }
