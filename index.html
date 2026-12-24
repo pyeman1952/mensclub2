@@ -503,7 +503,8 @@ table.pt tr:last-child td{border-bottom:1px solid var(--bdr);}
             </tbody>
           </table>
         </div>
-        <div style="margin-bottom:10px;">
+        <!-- No longer run. Shows only when an old week that had random draw winners is loaded, so they are kept -->
+        <div id="rd-box" style="margin-bottom:10px;display:none;">
           <div style="font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;">🎟 Random Draw — Sponsored by Men's Club</div>
           <table class="gt">
             <thead><tr><th>#</th><th>Winner</th><th>Amount ($)</th><th>Payout</th></tr></thead>
@@ -2206,7 +2207,7 @@ function clearEntries(){
   [1,2,3,4].forEach(i=>{
     const n=document.getElementById(`rd-name-${i}`);if(n)n.value='';
     const a=document.getElementById(`rd-amount-${i}`);if(a)a.value='';
-    const p=document.getElementById(`rd-pref-${i}`);if(p)p.selectedIndex=0;
+    const p=document.getElementById(`rd-pref-${i}`);if(p)p.selectedIndex=0; rdShow();
   });
   recalcPools();
   if(typeof npReadout==='function') npReadout();
@@ -2320,6 +2321,8 @@ function saveDraft(){
   alert(`Draft saved at ${new Date().toLocaleTimeString()}.\n\nYou can reload this any time with Load Draft.`);
 }
 
+function rdShow(){ const b=document.getElementById('rd-box'); if(b) b.style.display=[1,2,3,4].some(i=>document.getElementById(`rd-name-${i}`)?.value||document.getElementById(`rd-amount-${i}`)?.value)?'':'none'; }
+
 function loadDraft(){
   const d=LS.get('draft_week',null);
   if(!d||typeof d!=='object'||!d.savedAt){alert('No draft found. Use Save Draft first.');return;}
@@ -2399,6 +2402,7 @@ function loadDraft(){
     const a=document.getElementById(`rd-amount-${idx}`); if(a) a.value=row.amount||'';
     const p=document.getElementById(`rd-pref-${idx}`); if(p) p.value=row.pref||'Bar';
   });
+  rdShow();
   recalcPools();
   alert('Draft loaded. Review entries then Preview & Commit when ready.');
 }
@@ -2791,12 +2795,14 @@ async function loadCommittedWeek(){
   // localStorage: wk.rdData [{name,amount,pref}]
   // JSON fallback: jsonWk.rdData [{name,amount,pref}]
   const rdSrc=wk.rdData||(jsonWk&&jsonWk.rdData)||[];
+  [1,2,3,4].forEach(i=>['name','amount'].forEach(k=>{ const e=document.getElementById(`rd-${k}-${i}`); if(e) e.value=''; })); // do not carry winners over from a week loaded earlier
   rdSrc.forEach((row,i)=>{
     const idx=i+1;
     const n=document.getElementById(`rd-name-${idx}`); if(n) n.value=row.name||'';
     const a=document.getElementById(`rd-amount-${idx}`); if(a) a.value=row.amount||'';
     const p=document.getElementById(`rd-pref-${idx}`); if(p) p.value=row.pref||'Bar';
   });
+  rdShow();
   // 50/50
   if(wk.ff){
     const ffw=document.getElementById('ff-winner'); if(ffw) ffw.value=wk.ff.winner||'';
@@ -3185,7 +3191,8 @@ async function generatePayout(previewOnly=false){
       <td>${r.cash&&r.pref?`<span class="pref-bar ${r.pref==='Bar'?'pref-bar':r.pref==='Pro Shop'?'pref-pro':'pref-cash'}">${r.pref}</span>`:'—'}</td></tr>`;});
     html+=`</tbody></table></div>`;
 
-    // RANDOM DRAW
+    // RANDOM DRAW (old weeks only)
+    if(rdData.length){
     html+=`<div class="psec"><div class="ptitle" style="background:#2D6A4F;">🎟 Random Draw — Sponsored by Men's Club</div>
       <table class="pt"><thead><tr><th>#</th><th>Winner</th><th class="r">Amount</th><th>Payout</th></tr></thead><tbody>`;
     if(!rdData.length){
@@ -3200,6 +3207,7 @@ async function generatePayout(previewOnly=false){
       });
     }
     html+=`</tbody></table></div>`;
+    }
 
     // DRAWS
     html+=`<div class="psec"><div class="ptitle" style="background:#5C3D00;">Draw Winners</div>
