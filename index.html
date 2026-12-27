@@ -4480,7 +4480,7 @@ const SK_PAR = [4,5,3,3,4,4,5,4,4,3,4,4,4,5,3,5,3,4];
 function calcSkinsPOGFromCSV(players){
   if(LEAGUE==='wed'){ return calcPOGOnly9(players); }
   // Eligible = non-guest (flight A-D), with valid hole scores
-  const eligible = players.filter(p=>(fxOn()?['A','B','C','D']:['A','B','C']).includes(p.flight) && p.holes && p.holes.length===18);
+  const eligible = players.filter(p=>['A','B','C','D'].includes(p.flight) && p.holes && p.holes.length===18);
 
   // ── Strokes per hole for each player ────────────────────────────────────────
   // Full handicap: each hole gets floor(hcp/18) strokes, plus 1 more if
@@ -4546,7 +4546,7 @@ function calcSkinsPOGFromCSV(players){
 }
 
 function calcPOGOnly9(players){
-  const eligible=players.filter(p=>['A','B','C'].includes(p.flight)&&p.holes&&p.holes.length===18);
+  const eligible=players.filter(p=>['A','B','C','D'].includes(p.flight)&&p.holes&&p.holes.length===18);
   const holePlayers=h=>eligible.map(p=>({name:p.name,flight:p.flight,gross:p.holes[h-1]})).filter(p=>!isNaN(p.gross)&&p.gross>0);
   const pogWinners={};
   POG_HOLES.forEach(h=>{ const par=SK_PAR[h-1]; const b=holePlayers(h).filter(p=>p.gross<=par-1);
@@ -4734,6 +4734,13 @@ function runImport(){
     });
     summary.push(`📋 Net: ${total} winners filled across 3 flights`);
   }
+
+  // ── Clear old skins / POG winners first, so a hole that now carries does not keep an earlier name ──
+  if(csvData||pogData) [['sk',SKINS_HOLES],['pog',POG_HOLES]].forEach(([k,H])=>H.forEach(h=>{
+    ['name','score'].forEach(f=>{ const e=document.getElementById(`${k}-${f}-${h}`); if(e) e.value=''; });
+    const fl=document.getElementById(`${k}-flt-${h}`); if(fl) fl.selectedIndex=0;
+    updateSkinRowHighlight(k,h);
+  }));
 
   // ── Fill Skins ──────────────────────────────────────────────────────────────
   if(pogData && Object.keys(pogData.skinsWinners).length){
