@@ -3797,7 +3797,7 @@ async function publishToGitHub(weekKey, name, date, notes, cancelled, total,
           weeks:(ex.weeks||0)+1,played:(ex.played||0)};
       });
     });
-    const newData = { weeks, season:builtSeason, pots };
+    const newData = { ...existingData, weeks, season:builtSeason, pots }; // keep the player roster and Wednesday data
     const content = btoa(unescape(encodeURIComponent(JSON.stringify(newData, null, 2))));
 
     const body = { message:`Payout update: ${name} ${date}`, content };
@@ -5066,7 +5066,7 @@ async function saveRoster(){
     const getR=await fetch(apiUrl,{headers});
     if(!getR.ok) throw new Error(`GitHub GET ${getR.status}`);
     const meta=await getR.json();
-    const currentData=JSON.parse(atob(meta.content.replace(/\n/g,'')));
+    const currentData=JSON.parse(b64decode(meta.content)); // plain atob() garbled dashes and accents
     // Inject roster
     currentData.players = roster;
     const newContent=btoa(unescape(encodeURIComponent(JSON.stringify(currentData,null,2))));
