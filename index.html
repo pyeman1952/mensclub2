@@ -409,6 +409,21 @@ table.pt tr:last-child td{border-bottom:1px solid var(--bdr);}
     </div>
 
 
+    <!-- Who paid into Skins and POG this week -->
+    <div class="card s2" id="bi-card" style="display:none;">
+      <h2>Skins &amp; POG Buy-ins <em>untick anyone who did not pay in</em></h2>
+      <div class="cb">
+        <div id="bi-sum" style="font-size:14px;line-height:1.7;margin-bottom:8px;"></div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center;">
+          <input type="text" id="bi-find" placeholder="Find a player…" aria-label="Find a player" style="max-width:220px;" oninput="biList()">
+          <label style="font-size:13px;display:flex;align-items:center;gap:6px;"><input type="checkbox" id="bi-only" onchange="biList()" style="width:18px;height:18px;"> Show only players not in both</label>
+          <button type="button" onclick="biAllIn()" style="padding:7px 12px;font-size:12px;font-weight:600;background:#fff;color:var(--gm);border:1px solid var(--gm);border-radius:var(--rad);cursor:pointer;">Tick everyone</button>
+        </div>
+        <div id="bi-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:0 18px;max-height:420px;overflow-y:auto;border:1px solid var(--bdr);border-radius:var(--rad);padding:4px 10px;"></div>
+        <div style="font-size:11px;color:var(--mut);margin-top:8px;">A player who is not ticked cannot win, tie or block that game. Gross and Net are not affected. For regulars who never pay in, set it once in Players &amp; Prefs.</div>
+      </div>
+    </div>
+
     <!-- Gross winners (Gross + Net format only) -->
     <div class="card s2" id="gx-card" style="display:none;">
       <h2>Gross Winners <em>4 flights, top 2 in each · paid from the gross share of the pool</em></h2>
@@ -885,6 +900,7 @@ table.pt tr:last-child td{border-bottom:1px solid var(--bdr);}
           <option value="unset">— Unset —</option>
           <option value="ace-yes">Ace Insurance: Yes</option>
           <option value="ace-no">Ace Insurance: No</option>
+          <option value="bi">Skins/POG: not in both</option>
         </select>
         <button onclick="applyAceList()" style="padding:7px 14px;font-size:12px;font-weight:600;background:#fff;color:var(--gm);border:1px solid var(--gm);border-radius:var(--rad);cursor:pointer;" title="Marks the players listed as YES in the Hole in One insurance file">🎯 Apply Ace list</button>
         <button onclick="addRosterRow()" style="padding:7px 14px;font-size:12px;font-weight:600;background:var(--gm);color:#fff;border:none;border-radius:var(--rad);cursor:pointer;">+ Add Player</button>
@@ -898,6 +914,7 @@ table.pt tr:last-child td{border-bottom:1px solid var(--bdr);}
             <th>Player Name</th>
             <th style="min-width:140px;">Payout To</th>
             <th style="text-align:center;">Ace Insurance</th>
+            <th>Skins &amp; POG</th>
             <th></th>
           </tr></thead>
           <tbody id="roster-tbody"></tbody>
@@ -2179,7 +2196,7 @@ function clearEntries(){
   }
   // Clear the three net flights (10 rows each) and the prize calculator readout
   ['A','B','C'].forEach(f=>{ for(let i=1;i<=10;i++) clearNetFlightRow(`NF${f}${i}`); });
-  fxReset();
+  fxReset(); BI=null; biRender();
   // Clear imported CSV/HTML so re-importing works cleanly
   if(typeof _importStore!=='undefined'){_importStore.csv=null;_importStore.html=null;}
   {const sel=document.getElementById('saved-scores-select');if(sel)sel.value='';['saved-scores-status','scores-save-status'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent='';});}
@@ -2316,7 +2333,7 @@ function saveDraft(){
     amount:document.getElementById(`rd-amount-${i}`)?.value||'',
     pref:document.getElementById(`rd-pref-${i}`)?.value||'Bar'
   }));
-  d.fmt=gxMode(); if(fxOn()){ const C=fxCollect(); d.fx={grossRows:C.g,net:C.n,fx:fxMeta()}; }
+  d.buyins=biMeta(); d.fmt=gxMode(); if(fxOn()){ const C=fxCollect(); d.fx={grossRows:C.g,net:C.n,fx:fxMeta()}; }
   d.savedAt=new Date().toISOString();
   LS.set('draft_week',d);
   alert(`Draft saved at ${new Date().toLocaleTimeString()}.\n\nYou can reload this any time with Load Draft.`);
@@ -2335,6 +2352,7 @@ function loadDraft(){
   });
   try{ recalcPools(); refreshSkinsPotDisplayAll(); refreshPOGPotDisplayAll(); }catch(e){}
   const canc=document.getElementById('t-cancelled'); if(canc) canc.checked=!!d['t-cancelled'];
+  biRestore(d.buyins,d['t-date']);
   if(d.fmt&&d.fmt!==gxMode()) gxSetFmt(d.fmt,false);
   if(d.fmt==='fx'&&d.fx) fxRestore(d.fx);
   // Gross — restore flat G01–G15 rows
@@ -2877,6 +2895,7 @@ async function loadCommittedWeek(){
     }
   }
   refreshSkinsPotDisplayAll(); refreshPOGPotDisplayAll();
+  biRestore(wk.buyins||(jsonWk&&jsonWk.buyins),document.getElementById('t-date').value);
   // Store saved mwList so buildWeeklySummary() can restore pref dropdowns on Refresh
   window._loadedWeekMwList=wk.mwList||(jsonWk&&jsonWk.moneyWinners)||[];
   showTab('setup');
@@ -3107,6 +3126,7 @@ async function generatePayout(previewOnly=false){
   let html=`
     ${previewOnly?`<div style="background:#6300CC;color:#fff;font-family:system-ui;font-size:12px;font-weight:700;text-align:center;padding:5px;margin-bottom:10px;border-radius:4px;">⚠ PREVIEW ONLY — Nothing saved to database</div>`:''}
     ${cancelled?`<div style="background:#FFF3CD;border:2px solid #FFCA2C;border-radius:4px;padding:10px;text-align:center;font-weight:700;font-size:15px;color:#856404;margin-bottom:10px;">🌧 TOURNAMENT CANCELLED / RAINED OUT — No payouts this week</div>`:''}
+    ${biIssues().length?`<div class="no-print" style="background:#FDECEA;border:2px solid #c0392b;border-radius:4px;padding:10px;font-family:system-ui;font-size:13px;color:#c0392b;margin-bottom:10px;"><strong>Check the buy-ins</strong>${biIssues().map(x=>`<div>${acEsc(x)}</div>`).join('')}</div>`:''}
     <div class="masthead">
       <h1>${name!=='—'?name:'Weekly Payout Sheet'}</h1>
       <div class="meta">${date}${notes?' &nbsp;·&nbsp; '+notes:''} &nbsp;·&nbsp; ${total} players</div>
@@ -3283,6 +3303,7 @@ async function generatePayout(previewOnly=false){
 function confirmCommit(){
   const pc=window._pendingCommit;
   if(!pc){alert('Nothing to commit.');return;}
+  { const iss=biIssues(); if(iss.length&&!confirm('Check the Skins and POG buy-ins:\n\n'+iss.join('\n')+'\n\nPublish anyway?')) return; }
   window._pendingCommit=null; // clear immediately to prevent double-fire
   // Re-sync from localStorage to avoid stale in-memory state
   weeksLog=LS.get('weeks',[]);
@@ -3307,6 +3328,7 @@ function confirmCommit(){
   replayPotsFromWeeks(weeksLog);
   const _weekRec={id:pc.weekKey,name:pc.name,date:pc.date,players:parseInt(pc.total)||0,gnPool:pc.gnPool,skinsPool:pc.skPool,pogPool:pc.pgPool,cancelled:pc.cancelled,notes:pc.notes,league:LEAGUE,holesPlayed:holesSel(),recordedAt:new Date().toISOString(),grossRows:pc.grossRows,flights:pc.fdata,netData:pc.netData,net:pc.netData,skinsData:pc.skinsData,pogData:pc.pogData,heldBack:pc.heldBack||0,holdPct:pc.holdPct||0,skillData:pc.skillData,meatData:pc.meatData,ffWinner:pc.ffWinner,ffAmount:pc.ffAmount,ffPref:pc.ffPref,rdData:pc.rdData,mwList:pc.mwList,potsAfter:_potsAfter,fmt:pc.fmt};
   if(pc.fx) _weekRec.fx=pc.fx;
+  if(BI) _weekRec.buyins=biMeta();
   if(pc.isOverwrite){
     const idx=weeksLog.findIndex(w=>w.id===pc.weekKey);
     if(idx>=0) weeksLog[idx]=_weekRec; else weeksLog.push(_weekRec);
@@ -3764,6 +3786,7 @@ async function publishToGitHub(weekKey, name, date, notes, cancelled, total,
       }
     };
 
+    if(BI) weekRecord.buyins=biMeta();
     if(fxOn()){ weekRecord.fx=fxMeta(); weekRecord.flightRanges=Object.assign(fxRanges(),fxRanges().D?{}:{D:'-'},fx26()?{A:'0-'+fxMax().A}:{}); weekRecord.flightNames={A:'Flight A',B:'Flight B',C:'Flight C',D:'Flight D'}; }
 
     // Merge weeks (replace if same id, else add)
@@ -4508,7 +4531,7 @@ function calcSkinsPOGFromCSV(players){
   // Any tie = no winner this week (pot carries to next week via running balance).
   const skinsWinners = {};
   SKINS_HOLES.forEach(h=>{
-    const hp = holePlayers(h);
+    const hp = holePlayers(h).filter(p=>biIn(p.name,'sk')); // only players who paid in
     if(hp.length === 0) return;
 
     const minNet = Math.min(...hp.map(p=>p.net));
@@ -4534,7 +4557,7 @@ function calcSkinsPOGFromCSV(players){
   const pogWinners = {};
   POG_HOLES.forEach(h=>{
     const par = SK_PAR[h-1];
-    const hp  = holePlayers(h);
+    const hp  = holePlayers(h).filter(p=>biIn(p.name,'pg')); // only players who paid in
     const birdieOrBetter = hp.filter(p=>p.gross <= par-1);
     if(birdieOrBetter.length === 1){
       const w = birdieOrBetter[0];
@@ -4550,7 +4573,7 @@ function calcPOGOnly9(players){
   const eligible=players.filter(p=>['A','B','C','D'].includes(p.flight)&&p.holes&&p.holes.length===18);
   const holePlayers=h=>eligible.map(p=>({name:p.name,flight:p.flight,gross:p.holes[h-1]})).filter(p=>!isNaN(p.gross)&&p.gross>0);
   const pogWinners={};
-  POG_HOLES.forEach(h=>{ const par=SK_PAR[h-1]; const b=holePlayers(h).filter(p=>p.gross<=par-1);
+  POG_HOLES.forEach(h=>{ const par=SK_PAR[h-1]; const b=holePlayers(h).filter(p=>p.gross<=par-1&&biIn(p.name,'pg'));
     if(b.length===1) pogWinners[h]={name:b[0].name,flight:b[0].flight,score:String(b[0].gross),type:''}; });
   return {skinsWinners:{},pogWinners};
 }
@@ -4653,10 +4676,11 @@ function runImport(){
     try{ pogData=parsePOGHTML(_importStore.html); }
     catch(e){ errors.push('HTML parse error: '+e.message); }
   }
+  if(csvData){ try{ biFromCSV(csvData); }catch(e){ console.error(e); } }
   // ── Auto-calculate skins/POG from CSV when no HTML provided ─────────────────
   if(csvData && !pogData){
     try{
-      const csvPOG = calcSkinsPOGFromCSV(csvData._players||[]);
+      const csvPOG = calcSkinsPOGFromCSV(csvData._players||[]); if(BI) BI.calc=csvPOG;
       // _players is attached below by parseScoresCSV (see patch); fall back gracefully
       if(csvPOG && (Object.keys(csvPOG.skinsWinners).length || Object.keys(csvPOG.pogWinners).length)){
         pogData = csvPOG;
@@ -4714,6 +4738,8 @@ function runImport(){
       if(el) el.value=csvData.playerCount;
       summary.push(`👥 ${csvData.playerCount} players`);
     }
+    // Skins and POG counts come from the buy-in ticks
+    biCounts();
     // Trigger pool recalc
     if(typeof recalcPools==='function') recalcPools();
   }
@@ -4787,6 +4813,9 @@ function runImport(){
     summary.push(`💰 POG: all holes carry`);
   }
 
+  if(BI) summary.push(`🎟 Buy-ins: ${biN('sk')} in Skins, ${biN('pg')} in POG of ${BI.p.length}. Untick anyone who did not pay.`);
+  biRender();
+
   // ── Show summary ────────────────────────────────────────────────────────────
   msg.textContent='✓ Import complete — review all fields before committing.';
   msg.style.color='var(--gm)';
@@ -4800,6 +4829,71 @@ function runImport(){
   // Scroll to Tournament Details
   document.getElementById('t-week').scrollIntoView({behavior:'smooth', block:'center'});
 }
+
+// ── Skins & POG buy-ins: who paid in this week ──────────────────────────────
+// BI = {date, p:[{name,k,sk,pg,no,t}], calc}.  t = ticked by hand, so the usual choice no longer applies
+let BI=null;
+const biKey=n=>(mwKey(n)||String(n||'')).trim().toLowerCase();
+function biGet(name){ const k=biKey(name); return BI&&k?BI.p.find(x=>x.k===k)||null:null; }
+function biIn(name,g){ const x=biGet(name); return x?!!x[g]:true; }
+function biN(g){ return BI?BI.p.filter(x=>x[g]).length:0; }
+function biDefaults(){
+  const m={}; getRoster().forEach(r=>{ if(r.bi) m[biKey(r.name)]=r.bi; });
+  BI.p.forEach(x=>{ const b=m[x.k]||''; x.no=b==='no'; if(x.no){ x.sk=x.pg=false; x.t=false; } else if(!x.t){ x.sk=b!=='sk'&&b!=='both'; x.pg=b!=='pg'&&b!=='both'; } });
+}
+function biFromCSV(c){
+  const d=c.date, date=d?`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`:'';
+  const old={}; if(BI&&date&&BI.date===date) BI.p.forEach(x=>{ if(x.t) old[x.k]=x; }); // same week imported again: keep the ticks
+  BI={date,calc:null,p:(c._players||[]).map(q=>{ const k=biKey(q.name), o=old[k]; return {name:q.name,k,sk:o?o.sk:true,pg:o?o.pg:true,t:!!o}; }).sort((a,b)=>a.name.localeCompare(b.name))};
+  biDefaults();
+}
+function biCounts(){ if(!BI) return; [['t-skins','sk'],['t-pog','pg']].forEach(([id,g])=>{ const e=document.getElementById(id); if(e) e.value=biN(g); }); }
+// After a tick changes: new counts, and new winners on the holes it affects (a winner typed by hand elsewhere stays)
+function biChanged(){
+  biCounts();
+  if(BI&&BI.calc&&_importStore.csv&&!_importStore.html){
+    const P=(parseScoresCSV(_importStore.csv)||{})._players||[], now=calcSkinsPOGFromCSV(P), was=BI.calc;
+    [['sk',SKINS_HOLES,'skinsWinners'],['pog',POG_HOLES,'pogWinners']].forEach(([k,H,w])=>H.forEach(h=>{
+      const a=was[w][h]||{}, b=now[w][h]||{}; if((a.name||'')===(b.name||'')&&(a.score||'')===(b.score||'')) return;
+      const n=document.getElementById(`${k}-name-${h}`), f=document.getElementById(`${k}-flt-${h}`), sc=document.getElementById(`${k}-score-${h}`), pd=document.getElementById(`${k}-paid-${h}`);
+      if(n) n.value=b.name||''; if(f) f.value=b.flight||''; if(sc) sc.value=b.score||''; if(pd&&!b.name) pd.checked=false; updateSkinRowHighlight(k,h); }));
+    BI.calc=now;
+  }
+  recalcPools(); biRender();
+}
+function biIssues(){
+  if(!BI) return []; const out=[];
+  [['sk',SKINS_HOLES,'sk','Skins'],['pog',POG_HOLES,'pg','POG']].forEach(([k,H,g,t])=>H.forEach(h=>{ const n=(document.getElementById(`${k}-name-${h}`)?.value||'').trim(); if(n&&!biIn(n,g)) out.push(`${t} hole ${h}: ${n} did not buy in.`); }));
+  [['t-skins','sk','Skins'],['t-pog','pg','POG']].forEach(([id,g,t])=>{ const v=parseFloat(document.getElementById(id).value)||0; if(v!==biN(g)) out.push(`${t}: the buy-in count says ${v}, but ${biN(g)} players are ticked.`); });
+  return out;
+}
+function biMarks(){
+  [['sk',SKINS_HOLES,'sk'],['pog',POG_HOLES,'pg']].forEach(([k,H,g])=>H.forEach(h=>{ const e=document.getElementById(`${k}-name-${h}`); if(!e) return; const bad=!!(BI&&e.value.trim()&&!biIn(e.value,g)); e.style.color=bad?'#c0392b':''; e.style.borderColor=bad?'#c0392b':''; e.style.fontWeight=bad?'700':''; e.title=bad?'This player did not buy in':''; }));
+}
+function biSummary(){
+  const el=document.getElementById('bi-sum'); biMarks(); if(!el||!BI) return; const f=v=>'$'+(Number.isInteger(v)?v:v.toFixed(2));
+  const line=(g,t,per)=>{ const n=biN(g), o=BI.p.filter(x=>!x[g]); return `<div><strong>${t}: ${n} in, ${o.length} out · ${f(n*per)} should be collected</strong>${o.length?` <span style="color:var(--mut);font-size:12px;">Out: ${o.map(x=>acEsc(x.name)).join('; ')}</span>`:''}</div>`; };
+  el.innerHTML=line('sk','Skins',LG.skPer)+line('pg','POG',LG.pgPer)
+    +(BI.calc?'':'<div style="font-size:12px;color:var(--mut);">The scores file is not loaded, so changing a tick updates the counts but not the winners.</div>')
+    +(LEAGUE==='wed'?'<div style="font-size:12px;color:var(--mut);">On Wednesday Night, Skins winners are typed in. A winner who did not buy in shows in red.</div>':'')
+    +biIssues().map(x=>`<div style="color:#c0392b;font-weight:700;font-size:13px;">⚠ ${acEsc(x)}</div>`).join('');
+}
+function biList(){
+  const el=document.getElementById('bi-list'); if(!el||!BI) return; const q=(document.getElementById('bi-find').value||'').trim().toLowerCase(), only=document.getElementById('bi-only').checked;
+  const box=(x,i,g,t)=>`<label style="display:flex;align-items:center;gap:5px;font-size:12px;padding:7px 2px;cursor:pointer;"><input type="checkbox" data-bi="${i}|${g}" aria-label="${acEsc(x.name)} in ${t}" ${x[g]?'checked':''} ${x.no?'disabled':''} style="width:20px;height:20px;"> ${t}</label>`;
+  el.innerHTML=BI.p.map((x,i)=>(q&&!x.name.toLowerCase().includes(q))||(only&&x.sk&&x.pg)?'':`<div style="display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--bdr);padding:0 4px;${x.sk&&x.pg?'':'background:#FFF3CD;'}"><span style="flex:1;font-size:13px;">${acEsc(x.name)}${x.no?' <span style="font-size:11px;color:var(--mut);">not eligible</span>':''}</span>${box(x,i,'sk','Skins')}${box(x,i,'pg','POG')}</div>`).join('')||'<div style="padding:8px;color:var(--mut);font-size:12px;">No players to show</div>';
+}
+function biRender(){ const c=document.getElementById('bi-card'); if(!c) return; c.style.display=BI&&BI.p.length?'':'none'; biSummary(); biList(); }
+function biAllIn(){ if(!BI) return; if(BI.p.some(x=>!x.no&&(!x.sk||!x.pg))&&!confirm('Tick everyone for Skins and POG? Players marked not eligible stay out.')) return; BI.p.forEach(x=>{ if(!x.no){ x.sk=x.pg=x.t=true; } }); biChanged(); }
+function biMeta(){ return BI?{p:BI.p.map(x=>x.name),skOut:BI.p.filter(x=>!x.sk).map(x=>x.name),pgOut:BI.p.filter(x=>!x.pg).map(x=>x.name)}:null; }
+function biRestore(m,date){
+  if(!m||!Array.isArray(m.p)){ BI=null; biRender(); return; }
+  const so=new Set((m.skOut||[]).map(biKey)), po=new Set((m.pgOut||[]).map(biKey));
+  BI={date:date||'',calc:null,p:m.p.map(n=>{ const k=biKey(n); return {name:n,k,sk:!so.has(k),pg:!po.has(k),t:true}; })}; biRender();
+}
+document.addEventListener('change',e=>{ const t=e.target; if(!t||!t.dataset||!t.dataset.bi||!BI) return; const [i,g]=t.dataset.bi.split('|'), x=BI.p[+i]; if(!x) return;
+  const L=document.getElementById('bi-list'), y=L.scrollTop; x[g]=t.checked; x.t=true; biChanged(); L.scrollTop=y; L.querySelector(`[data-bi="${i}|${g}"]`)?.focus({preventScroll:true}); });
+document.addEventListener('input',e=>{ if(BI&&/^(sk-name-|pog-name-|t-skins$|t-pog$)/.test(e.target?.id||'')) biSummary(); });
 
 // ══ PLAYERS & PREFS ROSTER ═══════════════════════════════════════════════════
 // Stored in weeksData.players = [{name, destination}]
@@ -4924,6 +5018,7 @@ function renderRosterTable(){
     if(pref==='unset') return !r.destination;
     if(pref==='ace-yes') return !!r.ace;
     if(pref==='ace-no') return !r.ace;
+    if(pref==='bi') return !!r.bi;
     if(pref && r.destination !== pref) return false;
     return true;
   });
@@ -4941,6 +5036,7 @@ function renderRosterTable(){
         </select>
       </td>
       <td style="text-align:center;"><input type="checkbox" ${r.ace?'checked':''} onchange="rosterSetAce(${globalIdx},this.checked)" title="Has Hole in One (Ace) insurance"></td>
+      <td><select aria-label="Skins and POG for ${acEsc(dispName)}" onchange="rosterSetBi(${globalIdx},this.value)" style="font-size:12px;padding:4px 6px;width:150px;">${BI_OPTS.map(([v,t])=>`<option value="${v}" ${(r.bi||'')===v?'selected':''}>${t}</option>`).join('')}</select></td>
       <td><button onclick="rosterDelete(${globalIdx})" style="background:none;border:none;cursor:pointer;color:var(--red);font-size:13px;" title="Remove player">✕</button></td>
     </tr>`;
   }).join('');
@@ -4954,6 +5050,12 @@ function rosterSetDest(idx, dest){
   _rosterDirty = true;
   document.getElementById('roster-save-btn').style.display='inline-block';
 }
+
+// Usual Skins/POG choice, used as the starting ticks each week
+const BI_OPTS=[['','Usually in both'],['sk','Usually skips Skins'],['pg','Usually skips POG'],['both','Usually skips both'],['no','Not eligible']];
+function rosterSetBi(idx,v){ const roster=getRoster(); if(!roster[idx]) return; if(v) roster[idx].bi=v; else delete roster[idx].bi;
+  setRoster(roster); _rosterDirty=true; document.getElementById('roster-save-btn').style.display='inline-block';
+  if(BI){ biDefaults(); biChanged(); } }
 
 function aceFind(raw){
   const q=(raw||'').trim().toLowerCase(); if(!q) return null;
