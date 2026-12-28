@@ -429,7 +429,7 @@ function renderWeek(w){
       const label=nm.toLowerCase().startsWith(('flight '+f).toLowerCase())?nm:`Flight ${f} (${nm})`;
       html+=netTable(`Net Winners — ${label}${turkeyRow&&turkeyRow.flt===f?' <span title="Winter low net turkey prize">🦃</span>':''}`, netData.filter(r=>r.flt===f));
     });
-    if(noFlight.length) html+=netTable('Net Winners — No flight', noFlight);
+    if(noFlight.length) html+=netTable(w.fx&&w.fx.plan==='s26'?'Overall Net Winners':'Net Winners — No flight', noFlight);
 
     // SKINS
     const skinsData = w.skins||[];
@@ -757,7 +757,7 @@ function renderFlightReport(){
     const normName=n=>(n||'').toLowerCase().replace(/,/g,'').trim().split(/\s+/).sort().join(' ');
     const playerFlight={};
     (wk.grossRows||[]).forEach(r=>{ if(r.pname&&r.flt) playerFlight[normName(r.pname)]=r.flt; });
-    (wk.net||[]).forEach(r=>{ if(r.pname&&r.flt&&!playerFlight[normName(r.pname)]) playerFlight[normName(r.pname)]=r.flt; });
+    (wk.net||[]).forEach(r=>{ const f=r.flt||r.of; if(r.pname&&f&&!playerFlight[normName(r.pname)]) playerFlight[normName(r.pname)]=f; });
     (wk.moneyWinners||[]).forEach(r=>{
       const f=r.flt||playerFlight[normName(r.name)]||'?';
       const pf=flights.includes(f)?f:'?';
