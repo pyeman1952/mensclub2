@@ -3553,6 +3553,8 @@ function getGHToken(){ try{ return localStorage.getItem('gh_token')||''; }catch(
 // GitHub token on that device. The preview copy reads sample files from its own
 // branch and never saves anything.
 const SCORES_DIR='scores';
+const SCORES_DIR_WED='scores-wednesday'; // Wednesday Night weeks live in their own folder
+function scoresDir(){ return LEAGUE==='wed' ? SCORES_DIR_WED : SCORES_DIR; }
 const SCORES_LIVE = location.hostname==='pyeman1952.github.io';
 const SCORES_REF  = SCORES_LIVE ? 'main' : 'shared-scores-dropdown';
 function scoresFileName(dateStr){ return dateStr + (LEAGUE==='wed' ? '-wed' : '') + '.csv'; }
@@ -3568,12 +3570,12 @@ async function populateSavedScores(keep){
   try{
     const headers={'Accept':'application/vnd.github.v3+json'};
     const t=getGHToken(); if(t) headers.Authorization='token '+t;
-    const r=await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${SCORES_DIR}?ref=${SCORES_REF}&cb=${Date.now()}`,{headers,cache:'no-store'});
+    const r=await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${scoresDir()}?ref=${SCORES_REF}&cb=${Date.now()}`,{headers,cache:'no-store'});
     let files=[];
     if(r.ok){ files=(await r.json()).map(f=>f.name); }
     else if(r.status!==404){ throw new Error('GitHub answered '+r.status); }
     const wantWed=(LEAGUE==='wed');
-    files=files.filter(n=>scoresLabel(n) && (/-wed\.csv$/.test(n)===wantWed)).sort().reverse();
+    files=files.filter(n=>scoresLabel(n) && (wantWed || !/-wed\.csv$/.test(n))).sort().reverse();
     sel.innerHTML = files.length
       ? '<option value="">Choose a week…</option>'+files.map(n=>`<option value="${n}">${scoresLabel(n)}</option>`).join('')
       : '<option value="">No saved weeks yet</option>';
@@ -3589,7 +3591,7 @@ async function loadSavedScores(fname){
   if(!fname) return;
   st.style.color='var(--mut)'; st.textContent='Loading…';
   try{
-    const r=await fetch(`https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/${SCORES_REF}/${SCORES_DIR}/${fname}?cb=${Date.now()}`,{cache:'no-store'});
+    const r=await fetch(`https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/${SCORES_REF}/${scoresDir()}/${fname}?cb=${Date.now()}`,{cache:'no-store'});
     if(!r.ok) throw new Error('GitHub answered '+r.status);
     _importStore.csv=await r.text(); _importStore.html=null; _importStore.src='saved';
     const fi=document.getElementById('import-csv'); if(fi) fi.value='';
@@ -3613,7 +3615,7 @@ async function saveScoresForOthers(csvText){
   if(!token){ ss.textContent='This week\'s file wasn\'t shared, because this device has no GitHub token. Add it under Balances to share files.'; return; }
   ss.textContent='Saving this week\'s file for other scorers…';
   const headers={'Authorization':`token ${token}`,'Accept':'application/vnd.github.v3+json','Content-Type':'application/json'};
-  const apiUrl=`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${SCORES_DIR}/${fname}`;
+  const apiUrl=`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${scoresDir()}/${fname}`;
   try{
     let sha=null;
     const cur=await fetch(apiUrl+'?ref=main&cb='+Date.now(),{headers,cache:'no-store'});
