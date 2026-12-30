@@ -331,8 +331,9 @@ table.pt tr:last-child td{border-bottom:1px solid var(--bdr);}
   <div class="card" id="wed-cfg-card" style="display:none;margin-bottom:12px;">
     <h2>Wednesday Night amounts <em>dollars per player, edit any time</em></h2>
     <div class="cb">
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-items:end;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;align-items:end;">
         <div><label class="flbl" style="display:block;margin-bottom:3px;">Sweep (score prizes)</label><input type="number" id="wc-sweep" min="0" step="0.01"></div>
+        <div><label class="flbl" for="wc-hold" style="display:block;margin-bottom:3px;">Club holdback</label><input type="number" id="wc-hold" min="0" step="0.01"></div>
         <div><label class="flbl" style="display:block;margin-bottom:3px;">Skins (shared over 7 holes)</label><input type="number" id="wc-sk" min="0" step="0.01"></div>
         <div><label class="flbl" style="display:block;margin-bottom:3px;">POG (shared over 2 holes)</label><input type="number" id="wc-pg" min="0" step="0.01"></div>
         <div><button type="button" onclick="saveWedCfg()" style="padding:8px 16px;font-size:12px;font-weight:700;background:var(--gm);color:#fff;border:none;border-radius:var(--rad);cursor:pointer;">Save amounts</button></div>
@@ -1183,10 +1184,10 @@ table.pt tr:last-child td{border-bottom:1px solid var(--bdr);}
 const LEAGUE=(function(){ try{ return localStorage.getItem('club_league')==='wed'?'wed':'sun'; }catch(e){ return 'sun'; } })();
 const LG_DEFAULTS={
   sun:{id:'sun',name:'Sunday',short:'Sun',pfx:'',nh:18,skHoles:[1,2,5,6,7,8,9,11,12,13,14,16,18],pgHoles:[3,4,10,15,17],sweep:10,skPer:5,pgPer:5},
-  wed:{id:'wed',name:'Wednesday Night',short:'Wed',pfx:'wed_',nh:9,skHoles:[1,2,5,6,7,8,9],pgHoles:[3,4],sweep:10,skPer:3,pgPer:2}
+  wed:{id:'wed',name:'Wednesday Night',short:'Wed',pfx:'wed_',nh:9,skHoles:[1,2,5,6,7,8,9],pgHoles:[3,4],sweep:9.5,hold:0.5,skPer:3.5,pgPer:2}
 };
 const LG=Object.assign({},LG_DEFAULTS[LEAGUE]);
-(function(){ if(LEAGUE!=='wed') return; try{ const o=JSON.parse(localStorage.getItem('wed_cfg')||'null'); if(o) ['sweep','skPer','pgPer'].forEach(k=>{ const v=parseFloat(o[k]); if(isFinite(v)&&v>=0) LG[k]=v; }); }catch(e){} })();
+(function(){ if(LEAGUE!=='wed') return; try{ const o=JSON.parse(localStorage.getItem('wed_cfg2')||'null'); if(o) ['sweep','hold','skPer','pgPer'].forEach(k=>{ const v=parseFloat(o[k]); if(isFinite(v)&&v>=0) LG[k]=v; }); }catch(e){} })();
 LG.nSk=LG.skHoles.length; LG.nPg=LG.pgHoles.length;
 const SKINS_HOLES = LG.skHoles;
 const POG_HOLES   = LG.pgHoles;
@@ -1329,18 +1330,19 @@ function saveWeek(w){
 function holesSel(){ const e=document.getElementById('t-holes'); return (LEAGUE==='wed'||!e)?'all':e.value; }
 function holeOn(h){ const v=holesSel(); return v==='all'?true:(v==='front'?h<=9:h>=10); }
 const actSk=()=>SKINS_HOLES.filter(holeOn), actPg=()=>POG_HOLES.filter(holeOn);
-const skAmt=pool=>{ const k=actSk().length||1; return (holesSel()!=='all'||LEAGUE==='wed')?Math.floor(pool/k*100)/100:Math.floor(pool/13); };
+const skAmt=pool=>{ const k=actSk().length||1; return LEAGUE==='wed'?Math.floor(pool/k+1e-9):holesSel()!=='all'?Math.floor(pool/k*100)/100:Math.floor(pool/13); };
 const pgAmt=pool=>{ const k=actPg().length||1; return holesSel()!=='all'?Math.floor(pool/k*100)/100:pool/LG.nPg; };
 const skPerHole=()=>skAmt((parseFloat(document.getElementById('t-skins').value)||0)*LG.skPer);
 const pgPerHole=()=>pgAmt((parseFloat(document.getElementById('t-pog').value)||0)*LG.pgPer);
 
+const m$=x=>Number.isInteger(x)?String(x):x.toFixed(2);
 function recalcPools(){
   const total=parseFloat(document.getElementById('t-total').value)||0;
   const sk=parseFloat(document.getElementById('t-skins').value)||0;
   const pg=parseFloat(document.getElementById('t-pog').value)||0;
   document.getElementById('pool-summary').innerHTML=
-    `${LEAGUE==='wed'?'Sweep':'Gross/Net'} pool: <strong>$${(total*LG.sweep).toFixed(0)}</strong> &nbsp;·&nbsp; `+
-    `Skins pool: <strong>$${(sk*LG.skPer).toFixed(0)}</strong> ($${skPerHole().toFixed(2)}/hole) &nbsp;·&nbsp; `+
+    `${LEAGUE==='wed'?'Sweep':'Gross/Net'} pool: <strong>$${m$(total*LG.sweep)}</strong> &nbsp;·&nbsp; `+
+    `Skins pool: <strong>$${m$(sk*LG.skPer)}</strong> ($${skPerHole().toFixed(2)}/hole) &nbsp;·&nbsp; `+
     `POG pool: <strong>$${(pg*LG.pgPer).toFixed(0)}</strong> ($${pgPerHole().toFixed(2).replace(/\.00$/,'')}/hole)`+(holesSel()!=='all'?` &nbsp;·&nbsp; <strong>${holesSel()==='front'?'Front 9':'Back 9'} only</strong>`:'');
   updatePotBar();
   refreshSkinsPotDisplayAll();
@@ -1353,7 +1355,7 @@ function updatePotBar(){
   const total=parseFloat(document.getElementById('t-total').value)||0;
   document.getElementById('psb-skins').textContent='$'+skTotal.toFixed(2);
   document.getElementById('psb-pog').textContent='$'+pgTotal.toFixed(2);
-  document.getElementById('psb-pool').textContent='$'+(total*LG.sweep).toFixed(0);
+  document.getElementById('psb-pool').textContent='$'+m$(total*LG.sweep);
 }
 
 // ── Flight label refresh ──────────────────────────────────────────────────────
@@ -3795,7 +3797,7 @@ async function publishToGitHub(weekKey, name, date, notes, cancelled, total,
     };
 
     if(BI) weekRecord.buyins=biMeta();
-    if(fxOn()){ weekRecord.fx=fxMeta(); weekRecord.flightRanges=Object.assign(fxRanges(),fxRanges().D?{}:{D:'-'},fx26()?{A:'0-'+fxMax().A}:{}); weekRecord.flightNames={A:'Flight A',B:'Flight B',C:'Flight C',D:'Flight D'}; }
+    if(fxOn()){ weekRecord.fx=fxMeta(); weekRecord.flightRanges=Object.assign(fxRanges(),fxRanges().D?{}:{D:'-'},LEAGUE==='wed'?{A:'0-9',B:'10-16',C:'17+'}:fx26()?{A:'0-'+fxMax().A}:{}); weekRecord.flightNames={A:'Flight A',B:'Flight B',C:'Flight C',D:'Flight D'}; }
 
     // Merge weeks (replace if same id, else add)
     const weeks = (existingData.weeks||[]).filter(w=>w.id!==weekKey);
@@ -4543,19 +4545,20 @@ const SK_PAR = [4,5,3,3,4,4,5,4,4,3,4,4,4,5,3,5,3,4];
  * players — array from parseScoresCSV: { name, flight, gross, hcp, holes[] }
  *   holes[0] = hole 1 gross score, holes[17] = hole 18 gross score
  */
+// Holes with scores (1-18). When only nine were played, the file holds nine-hole handicaps.
+function skPlayed(players){ const on=[]; for(let h=1;h<=18;h++) if(players.some(p=>p.holes&&p.holes[h-1]>0)) on.push(h); return on; }
+// Strokes on one hole: shared out by stroke index over the holes played (9 or 18)
+function skStrokes(hcp,h,on){
+  if(!(hcp>0)) return 0; // plus handicaps / scratch get no strokes
+  const L=on.length===9?9:18, rank=L===9?on.slice().sort((a,b)=>SK_SI[a-1]-SK_SI[b-1]).indexOf(h)+1:SK_SI[h-1];
+  return Math.floor(hcp/L)+(rank<=hcp%L?1:0);
+}
 function calcSkinsPOGFromCSV(players){
-  if(LEAGUE==='wed'){ return calcPOGOnly9(players); }
   // Eligible = non-guest (flight A-D), with valid hole scores
   const eligible = players.filter(p=>['A','B','C','D'].includes(p.flight) && p.holes && p.holes.length===18);
 
-  // ── Strokes per hole for each player ────────────────────────────────────────
-  // Full handicap: each hole gets floor(hcp/18) strokes, plus 1 more if
-  // that hole's stroke index <= (hcp mod 18).  Handles hcp > 18 (2 strokes) and > 36 (3).
-  function strokesOnHole(hcp, holeNum){
-    if(hcp <= 0) return 0; // plus handicaps / scratch get no strokes
-    const si = SK_SI[holeNum-1]; // 1-based SI for this hole
-    return Math.floor(hcp/18) + (si <= hcp%18 ? 1 : 0);
-  }
+  // ── Strokes per hole for each player (skStrokes): 18-hole or 9-hole handicap, by stroke index ──
+  const on = skPlayed(eligible), strokesOnHole = (hcp, holeNum) => skStrokes(hcp, holeNum, on);
 
   // ── Build per-hole arrays ────────────────────────────────────────────────────
   // For each eligible player on each hole: gross score, net score
@@ -4565,7 +4568,7 @@ function calcSkinsPOGFromCSV(players){
       const st    = strokesOnHole(p.hcp, holeNum);
       const net   = isNaN(gross) ? NaN : gross - st;
       return { name:p.name, flight:p.flight, gross, net, hcp:p.hcp };
-    }).filter(p=>!isNaN(p.gross)); // skip players with no score on this hole
+    }).filter(p=>p.gross>0); // skip players with no score on this hole
   }
 
   // ── Skins algorithm ──────────────────────────────────────────────────────────
@@ -4577,6 +4580,7 @@ function calcSkinsPOGFromCSV(players){
     if(hp.length === 0) return;
 
     const minNet = Math.min(...hp.map(p=>p.net));
+    if(minNet >= SK_PAR[h-1]) return; // a skin needs a net score under par, otherwise the pot carries
     const netTied = hp.filter(p=>p.net===minNet);
 
     if(netTied.length === 1){
@@ -4611,14 +4615,6 @@ function calcSkinsPOGFromCSV(players){
   return { skinsWinners, pogWinners };
 }
 
-function calcPOGOnly9(players){
-  const eligible=players.filter(p=>['A','B','C','D'].includes(p.flight)&&p.holes&&p.holes.length===18);
-  const holePlayers=h=>eligible.map(p=>({name:p.name,flight:p.flight,gross:p.holes[h-1]})).filter(p=>!isNaN(p.gross)&&p.gross>0);
-  const pogWinners={};
-  POG_HOLES.forEach(h=>{ const par=SK_PAR[h-1]; const b=holePlayers(h).filter(p=>p.gross<=par-1&&biIn(p.name,'pg'));
-    if(b.length===1) pogWinners[h]={name:b[0].name,flight:b[0].flight,score:String(b[0].gross),type:''}; });
-  return {skinsWinners:{},pogWinners};
-}
 // ── Parse skins/POG HTML ──────────────────────────────────────────────────────
 const POG_HOLE_SET = new Set(POG_HOLES);
 
@@ -4906,6 +4902,9 @@ function biChanged(){
 function biIssues(){
   if(!BI) return []; const out=[];
   [['sk',SKINS_HOLES,'sk','Skins'],['pog',POG_HOLES,'pg','POG']].forEach(([k,H,g,t])=>H.forEach(h=>{ const n=(document.getElementById(`${k}-name-${h}`)?.value||'').trim(); if(n&&!biIn(n,g)) out.push(`${t} hole ${h}: ${n} did not buy in.`); }));
+  // a skins winner typed by hand must also have a net score under par
+  if(BI.calc&&_importStore.csv){ const P=(parseScoresCSV(_importStore.csv)||{})._players||[], on=skPlayed(P); SKINS_HOLES.forEach(h=>{ const n=(document.getElementById(`sk-name-${h}`)?.value||'').trim(); if(!n) return;
+    const q=P.find(x=>biKey(x.name)===biKey(n)), g=q&&q.holes&&q.holes[h-1]; if(g>0&&g-skStrokes(q.hcp,h,on)>=SK_PAR[h-1]) out.push(`Skins hole ${h}: ${n} was not under par net.`); }); }
   [['t-skins','sk','Skins'],['t-pog','pg','POG']].forEach(([id,g,t])=>{ const v=parseFloat(document.getElementById(id).value)||0; if(v!==biN(g)) out.push(`${t}: the buy-in count says ${v}, but ${biN(g)} players are ticked.`); });
   return out;
 }
@@ -4917,7 +4916,6 @@ function biSummary(){
   const line=(g,t,per)=>{ const n=biN(g), o=BI.p.filter(x=>!x[g]); return `<div><strong>${t}: ${n} in, ${o.length} out · ${f(n*per)} should be collected</strong>${o.length?` <span style="color:var(--mut);font-size:12px;">Out: ${o.map(x=>acEsc(x.name)).join('; ')}</span>`:''}</div>`; };
   el.innerHTML=line('sk','Skins',LG.skPer)+line('pg','POG',LG.pgPer)
     +(BI.calc?'':'<div style="font-size:12px;color:var(--mut);">The scores file is not loaded, so changing a tick updates the counts but not the winners.</div>')
-    +(LEAGUE==='wed'?'<div style="font-size:12px;color:var(--mut);">On Wednesday Night, Skins winners are typed in. A winner who did not buy in shows in red.</div>':'')
     +biIssues().map(x=>`<div style="color:#c0392b;font-weight:700;font-size:13px;">⚠ ${acEsc(x)}</div>`).join('');
 }
 function biList(){
@@ -6849,9 +6847,9 @@ window.addEventListener('load',()=>{ try{ npLoad(); npModeChanged(); }catch(e){}
 
 // ── Gross + Net format: top 2 gross overall, one open net flight, larger-of rule ──
 const GXK=['G01','G02','G03','G04','G05','G06','G07','G08'];
-function gxMode(){ try{ return (typeof LEAGUE!=='undefined'&&LEAGUE==='wed')?'net':({gn:'gn',fx:'fx'}[localStorage.getItem('club_fmt')]||'net'); }catch(e){ return 'net'; } }
+function gxMode(){ try{ return (typeof LEAGUE!=='undefined'&&LEAGUE==='wed')?(localStorage.getItem('wed_fmt')==='net'?'net':'fx'):({gn:'gn',fx:'fx'}[localStorage.getItem('club_fmt')]||'net'); }catch(e){ return 'net'; } }
 function fmtMenu(){ return fx26()?'summer26':({gn:'grossnet',fx:'fixed'}[gxMode()]||'setup'); }
-function gxSetFmt(v,go){ if(v==='s26'||v==='fx') v=fxUsePlan(v); try{ localStorage.setItem('club_fmt',v==='gn'||v==='fx'?v:'net'); }catch(e){} gxApply(); npReadout(); if(v==='fx'&&_importStore.csv&&!_fxField){ try{ fxFromCSV(); }catch(e){ console.error(e); } } if(go) showTab('setup'); }
+function gxSetFmt(v,go){ if(v==='s26'||v==='fx') v=fxUsePlan(v); try{ if(LEAGUE==='wed') localStorage.setItem('wed_fmt',v==='net'?'net':'fx'); else localStorage.setItem('club_fmt',v==='gn'||v==='fx'?v:'net'); }catch(e){} gxApply(); npReadout(); if(v==='fx'&&_importStore.csv&&!_fxField){ try{ fxFromCSV(); }catch(e){ console.error(e); } } if(go) showTab('setup'); }
 function gxPickFmt(v){ if(v==='grossnet') gxSetFmt('gn',true); else if(v==='fixed') gxSetFmt('fx',true); else if(v==='summer26') gxSetFmt('s26',true); else if(v==='setup') gxSetFmt('net',true); else if(v) showTab(v); }
 function gxGP(pool){ const g=window._gxGP; return (g&&g.n===npNum('t-total',0)&&g.raw===pool)?g.gp:Math.round(pool*0.25); }
 function gxSave(){ try{ localStorage.setItem('gx_cfg',JSON.stringify({pct:npNum('gx-pct',25),first:npNum('gx-first',60),places:npNum('gx-places',10)})); }catch(e){} }
@@ -6974,20 +6972,20 @@ let FX=fxBlank();                 // what is on the form: counts per flight, gro
 let _fxField=null;                // every player in the imported scores file
 function fxBlank(){ const o={counts:{},rows:{}}; FXF.forEach(f=>{ o.counts[f]=0; o.rows[f]={g:[],n:[]}; }); o.rows.O={g:[],n:[]}; return o; }
 function fxOn(){ return gxMode()==='fx'; }
-function fxPlan(){ const v=document.getElementById('fx-plan').value; return v==='ladder'||v==='s26'?v:'size'; }
+function fxPlan(){ if(LEAGUE==='wed') return 's26'; const v=document.getElementById('fx-plan').value; return v==='ladder'||v==='s26'?v:'size'; }
 function fx26(){ return fxOn()&&fxPlan()==='s26'; }
 function fxPlanChanged(){ fxCfgSave(); if(!_fxField) FXA.forEach(f=>{ FX.rows[f].n=[]; }); FX.notes=[]; gxApply(); if(_fxField){ fxAssign(); fxCalc(); } else fxRender(); }
 // Choosing a format from the menu picks the matching prize plan
-function fxUsePlan(v){ const e=document.getElementById('fx-plan'), want=v==='s26'?'s26':(e.value==='s26'?'size':e.value);
+function fxUsePlan(v){ if(LEAGUE==='wed') return 'fx'; const e=document.getElementById('fx-plan'), want=v==='s26'?'s26':(e.value==='s26'?'size':e.value);
   if(e.value!==want){ e.value=want; fxCfgSave(); if(_fxField){ fxAssign(); fxCalc(); } else { FXA.forEach(f=>{ FX.rows[f].n=[]; }); FX.notes=[]; fxRender(); } }
   return 'fx'; }
-function fxHold(plan){ if((plan||fxPlan())==='s26') return !_fxField&&FX.h26!=null?FX.h26:(fxNine()?0.5:1); return Math.min(LG.sweep,Math.max(0,npNum('fx-hold',1))); }
+function fxHold(plan){ if((plan||fxPlan())==='s26') return !_fxField&&FX.h26!=null?FX.h26:(LEAGUE==='wed'?LG.hold:fxNine()?0.5:1); return Math.min(LG.sweep,Math.max(0,npNum('fx-hold',1))); }
 function fxMax(){ return {A:npNum('fx-maxA',5),B:npNum('fx-maxB',12),C:npNum('fx-maxC',18)}; }
-function fxRanges(){ if(fxPlan()==='ladder') return Object.assign({A:'',B:'',C:'',D:''},FX.eq||{}); const m=fxMax(); return {A:fxPlan()==='s26'?m.A+' and under':'0-'+m.A,B:(m.A+1)+'-'+m.B,C:(m.B+1)+'-'+m.C,D:(m.C+1)+'+'}; }
+function fxRanges(){ if(LEAGUE==='wed') return {A:'index 9.9 and below',B:'index 10.0–16.9',C:'index 17.0+',D:''}; if(fxPlan()==='ladder') return Object.assign({A:'',B:'',C:'',D:''},FX.eq||{}); const m=fxMax(); return {A:fxPlan()==='s26'?m.A+' and under':'0-'+m.A,B:(m.A+1)+'-'+m.B,C:(m.B+1)+'-'+m.C,D:(m.C+1)+'+'}; }
 function fxCfgSave(){ try{ localStorage.setItem('fx_cfg',JSON.stringify(['fx-plan','fx-hold','fx-src','fx-maxA','fx-maxB','fx-maxC'].reduce((o,id)=>(o[id]=document.getElementById(id).value,o),{}))); }catch(e){} }
 function fxCfgLoad(){ try{ const o=JSON.parse(localStorage.getItem('fx_cfg')||'null'); if(o) Object.keys(o).forEach(id=>{ const e=document.getElementById(id); if(e) e.value=o[id]; }); }catch(e){} }
 function fxCfgChanged(reflight){ fxCfgSave(); if(reflight&&_fxField){ fxAssign(); fxCalc(); } else { fxRender(); } }
-function fxNine(){ return holesSel()!=='all'||!!(_fxField&&_fxField.nine); }
+function fxNine(){ return LEAGUE==='wed'||holesSel()!=='all'||!!(_fxField&&_fxField.nine); }
 function fxFlightOf(p){
   // a 9-hole week lists 9-hole handicaps, so the ranges do not apply: use the letter in the file
   if(document.getElementById('fx-src').value==='csv'||fxNine()) return p.letter;
@@ -7009,7 +7007,7 @@ function fxFromCSV(){
   const cnt=p=>p.holes.filter(x=>x>0).length;
   _fxField.nine=_fxField.some(p=>cnt(p)>0)&&_fxField.every(p=>cnt(p)<=9);
   fxAssign(); fxCalc();
-  const m=document.getElementById('import-msg'); if(m) m.textContent+=' '+(fx26()?'2026 Summer: flight gross and overall net prizes calculated.':'Fixed Flights: gross and net prizes calculated for each flight.');
+  const m=document.getElementById('import-msg'); if(m) m.textContent+=' '+(LEAGUE==='wed'?'Flight gross and overall net prizes calculated.':fx26()?'2026 Summer: flight gross and overall net prizes calculated.':'Fixed Flights: gross and net prizes calculated for each flight.');
 }
 // One ladder for every format: gross and net prizes are the 2026 Summer amounts (S26G and S26N).
 // Gross places go by flight size. The rest is net, paid place by place inside the flights.
@@ -7082,8 +7080,8 @@ function fxRun(plan,counts,field){
   return {Z,rows,notes};
 }
 // ── 2026 Summer scheme: gross prizes in each handicap flight, the rest of the money to one overall net list ──
-const S26G=[35,30,20,15,10], S26N=[35,30,25,20,20,15,15,10,10,10];
-const s26Places=n=>n<1?0:n===1?1:Math.max(2,1+Math.floor((n-1)/7));   // 2 places, 3 at 15 players, one more every 7
+const S26G=LEAGUE==='wed'?[30,20,15,10]:[35,30,20,15,10], S26N=LEAGUE==='wed'?[30,25,20,15,15,10]:[35,30,25,20,20,15,15,10,10,10];
+const s26Places=n=>n<1?0:LEAGUE==='wed'&&n<8?1:n===1?1:Math.max(2,1+Math.floor((n-1)/7));   // 2 places, 3 at 15 players, one more every 7
 function s26Net(money){                                                 // typical table from the top, then $10 places, then one $15
   const v=[]; let left=money;
   for(const x of S26N){ if(x>left) break; v.push(x); left-=x; }
@@ -7100,7 +7098,8 @@ function s26Sum(Z){ const amt=i=>S26G[Math.min(i,S26G.length-1)], by={}; Z.v=[];
   FXF.forEach(f=>by[f]=Z.v.slice(0,Z.pl[f].g).reduce((a,x)=>a+x,0)); Z.by=by; Z.gross=FXF.reduce((a,f)=>a+by[f],0); Z.first=Z.v[0]||0; }
 function s26Cut(Z){ const k=Z.v.length; FXF.forEach(f=>{ if(Z.pl[f].g===k) Z.pl[f].g--; }); Z.cut++; s26Sum(Z); }
 // The holdback is a ceiling: round the net money up to the next $5, out of the club's share, never past the money collected
-function s26Up(Z){ const up=Math.ceil((Z.pool-Z.gross)/5)*5; return Z.gross+up<=Z.N*LG.sweep?up:Z.pool-Z.gross; }
+function s26Up(Z){ if(LEAGUE==='wed') return Z.pool-Z.gross;   // Wednesday: a flat holdback, so never round up
+  const up=Math.ceil((Z.pool-Z.gross)/5)*5; return Z.gross+up<=Z.N*LG.sweep?up:Z.pool-Z.gross; }
 function s26Prizes(counts){ const Z=s26Gross(counts,fxHold('s26')); Z.nv=s26Net(s26Up(Z)); Z.net=Z.nv.reduce((a,x)=>a+x,0); return Z; }
 // Countback: hole by hole from the last hole played back to the first. Net takes off each player's strokes on that hole.
 function s26CB(a,b,net){
@@ -7142,7 +7141,9 @@ function s26Labels(){
   const on=fxPlan()==='s26', set=(id,v)=>{ const e=document.getElementById(id); if(!e) return; if(e.dataset.o==null) e.dataset.o=e.innerHTML; const w=on?v:e.dataset.o; if(e.innerHTML!==w) e.innerHTML=w; }, show=(id,up)=>{ const e=document.getElementById(id), t=up?e.parentNode:e; t.style.display=on?'none':''; };
   set('fx-title','2026 Summer <em>gross prizes in each flight · the rest to overall net</em>');
   set('fx-rules','The club keeps at most $1 per player ($0.50 for nine holes). Gross is paid first: $35, $30, $20, $15 in each flight, with 2 places up to 14 players, 3 from 15, 4 from 22. What is left goes to overall net, rounded up to the next $5 out of the club\'s share: $10 places first, then one $10 prize becomes $15 if $5 is left. All ties go to countback, hole by hole from 18 back to 1. A player is paid once, the larger prize, and gross if they are equal; the next player moves up. Use ✕ to delete a row.');
-  show('fx-plan',1); show('fx-hold',1);
+  if(LEAGUE==='wed'){ set('fx-title','Wednesday Night <em>gross prizes in each flight · the rest to overall net</em>');
+    set('fx-rules','The Sweep pays out $'+m$(LG.sweep-LG.hold)+' per player and the club holds back $'+LG.hold.toFixed(2)+'. Gross is paid first: $30, $20, $15, $10 in each flight, with 1 place up to 7 players, 2 from 8, 3 from 15, 4 from 22. What is left goes to overall net: $30, $25, $20, $15, $15, then $10 places. If $5 is left, one prize goes up by $5. Anything still left goes to the club. All ties go to countback, hole by hole from 9 back to 1. A player is paid once, the larger prize, and gross if they are equal; the next player moves up. Flights come from the letter in the scores file.'); }
+  show('fx-plan',1); show('fx-hold',1); if(LEAGUE==='wed') show('fx-cmp-btn');
 }
 function s26Table(f,s,rows){
   const net=s==='n', who=net?'Overall net':'Flight '+f+' gross', th=(t,w)=>`<th${w?` style="width:${w}px;"`:''}>${t}</th>`;
@@ -7152,8 +7153,8 @@ function s26Table(f,s,rows){
 }
 function s26Render(box){
   const R=fxRanges(), bar='display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;padding:4px 6px;background:var(--gl);border-radius:4px;margin-bottom:4px;';
-  ['fx-src','fx-maxA'].forEach(id=>{ document.getElementById(id).parentNode.style.display=''; });
-  box.innerHTML=FXF.map(f=>`<div><div style="${bar}"><span>Flight ${f} gross (${R[f]})</span><label style="font-weight:400;">Players <input type="number" min="0" inputmode="numeric" aria-label="Players in flight ${f}" data-fxc="${f}" value="${FX.counts[f]||''}" style="width:52px;"></label></div>${s26Table(f,'g',FX.rows[f].g)}</div>`).join('')
+  ['fx-src','fx-maxA'].forEach(id=>{ document.getElementById(id).parentNode.style.display=LEAGUE==='wed'?'none':''; });
+  box.innerHTML=FXF.filter(f=>LEAGUE!=='wed'||f!=='D'||FX.counts.D||FX.rows.D.g.length).map(f=>`<div><div style="${bar}"><span>Flight ${f} gross (${R[f]})</span><label style="font-weight:400;">Players <input type="number" min="0" inputmode="numeric" aria-label="Players in flight ${f}" data-fxc="${f}" value="${FX.counts[f]||''}" style="width:52px;"></label></div>${s26Table(f,'g',FX.rows[f].g)}</div>`).join('')
     +`<div style="grid-column:1/-1;"><div style="${bar}"><span>Overall net (all flights)</span></div>${s26Table('O','n',FX.rows.O.n)}</div>`;
   fxReadout();
 }
@@ -7163,14 +7164,14 @@ function s26Readout(el){
   const F=FXF.filter(f=>FX.counts[f]), sum=(f,s)=>FX.rows[f][s].reduce((t,r)=>t+(parseFloat(r.prize)||0),0), cnt=(f,s)=>FX.rows[f][s].filter(r=>parseFloat(r.prize)>0).length;
   const inn=Z.N*LG.sweep, hold=Z.N*fxHold(), paid=fxPaid(), left=inn-paid, over=paid-Z.gross-Z.net, td=(x,b)=>`<td style="text-align:right;padding:3px 8px;${b?'font-weight:700;':''}">${x}</td>`, th=x=>`<th style="text-align:right;padding:3px 8px;font-size:11px;">${x}</th>`;
   const row=(n,a,b,c,d,x)=>`<tr${x?' style="border-top:2px solid var(--bdr);"':''}><td style="padding:3px 8px 3px 0;${x?'font-weight:700;':''}">${n}</td>${td(a,x)}${td(b,x)}${td(c,x)}${td(d,x)}</tr>`;
-  let h=`Collected <strong>${m(inn)}</strong> · club keeps at most <strong>${m(hold)}</strong> · at least <strong>${m(inn-hold)}</strong> to prizes<br>Gross <strong>${m(Z.gross)}</strong> comes off first, then <strong>${m(Z.net)}</strong> goes to net. Net prizes: ${Z.nv.map(x=>'$'+x).join(', ')||'none'}.`;
+  let h=`Collected <strong>${m(inn)}</strong> · ${LEAGUE==='wed'?`club holdback <strong>${m(hold)}</strong> · <strong>${m(inn-hold)}</strong> for prizes`:`club keeps at most <strong>${m(hold)}</strong> · at least <strong>${m(inn-hold)}</strong> to prizes`}<br>Gross <strong>${m(Z.gross)}</strong> comes off first, then <strong>${m(Z.net)}</strong> goes to net. Net prizes: ${Z.nv.map(x=>'$'+x).join(', ')||'none'}.`;
   if(left<0) h+=`<br><strong style="color:#c0392b;">${m(-left)} more is paid out than was collected. Lower a prize or delete a row with ✕.</strong>`;
   else if(over>0) h+=`<br><strong style="color:#c0392b;">Prizes are ${m(over)} more than the scheme sets. Lower a prize or delete a row with ✕.</strong>`;
-  else if(left>hold) h+=`<br><strong style="color:#c0392b;">The club would keep ${m(left-hold)} more than its limit.</strong>`;
+  else if((LEAGUE!=='wed'||paid>0)&&left>(LEAGUE==='wed'?inn-Z.gross-Z.net:hold)) h+=`<br><strong style="color:#c0392b;">${LEAGUE==='wed'?`Prizes are ${m(-over)} less than the scheme sets.`:`The club would keep ${m(left-hold)} more than its limit.`}</strong>`;
   if(tot!==Z.N) h+=`<br><strong style="color:#c0392b;">The flights add up to ${Z.N} players but Total Players is ${tot}.</strong>`;
   if(Z.cut) h+='<br>Not enough money for every gross place, so the lowest places were dropped.';
-  if(fxNine()) h+='<br>9-hole week: flights come from the letter in the scores file.';
-  h+=`<div style="display:flex;flex-wrap:wrap;gap:12px 36px;margin-top:8px;"><div><div style="font-weight:700;margin-bottom:2px;">Payout summary</div><table style="border-collapse:collapse;font-size:12px;"><thead><tr><th style="text-align:left;font-size:11px;"></th>${th('Players')}${th('Prizes')}${th('Money set')}${th('Paid')}</tr></thead><tbody>${F.map(f=>row('Flight '+f+' gross',FX.counts[f],cnt(f,'g'),m(Z.by[f]),m(sum(f,'g')))).join('')}${row('Overall net',Z.N,cnt('O','n'),m(Z.net),m(sum('O','n')))}${row('Total',Z.N,FXA.reduce((t,f)=>t+cnt(f,'g')+cnt(f,'n'),0),m(Z.gross+Z.net),m(paid),1)}</tbody></table><div>Collected ${m(inn)} · club keeps <strong>${m(left)}</strong> (limit ${m(hold)})</div></div>${(FX.notes||[]).length?`<div><div style="font-weight:700;margin-bottom:2px;">Players who qualified for both</div>${FX.notes.map(x=>`<div>${x}</div>`).join('')}</div>`:''}</div>`;
+  if(fxNine()&&LEAGUE!=='wed') h+='<br>9-hole week: flights come from the letter in the scores file.';
+  h+=`<div style="display:flex;flex-wrap:wrap;gap:12px 36px;margin-top:8px;"><div><div style="font-weight:700;margin-bottom:2px;">Payout summary</div><table style="border-collapse:collapse;font-size:12px;"><thead><tr><th style="text-align:left;font-size:11px;"></th>${th('Players')}${th('Prizes')}${th('Money set')}${th('Paid')}</tr></thead><tbody>${F.map(f=>row('Flight '+f+' gross',FX.counts[f],cnt(f,'g'),m(Z.by[f]),m(sum(f,'g')))).join('')}${row('Overall net',Z.N,cnt('O','n'),m(Z.net),m(sum('O','n')))}${row('Total',Z.N,FXA.reduce((t,f)=>t+cnt(f,'g')+cnt(f,'n'),0),m(Z.gross+Z.net),m(paid),1)}</tbody></table><div>Collected ${m(inn)} · club keeps <strong>${m(left)}</strong> (${LEAGUE==='wed'?`${m(hold)} holdback, ${m(left-hold)} left over`:`limit ${m(hold)}`})</div></div>${(FX.notes||[]).length?`<div><div style="font-weight:700;margin-bottom:2px;">Players who qualified for both</div>${FX.notes.map(x=>`<div>${x}</div>`).join('')}</div>`:''}</div>`;
   el.innerHTML=h;
 }
 function s26Sheet(G,N,fmt){
@@ -7641,9 +7642,10 @@ function switchLeague(l){
 }
 function saveWedCfg(){
   const g=id=>parseFloat(document.getElementById(id).value);
-  const o={sweep:g('wc-sweep'),skPer:g('wc-sk'),pgPer:g('wc-pg')};
-  if(!isFinite(o.sweep)||!isFinite(o.skPer)||!isFinite(o.pgPer)||o.sweep<0||o.skPer<0||o.pgPer<0){ alert('Enter all three amounts.'); return; }
-  try{ localStorage.setItem('wed_cfg',JSON.stringify(o)); }catch(e){}
+  const o={sweep:g('wc-sweep'),hold:g('wc-hold'),skPer:g('wc-sk'),pgPer:g('wc-pg')};
+  if(Object.values(o).some(v=>!isFinite(v)||v<0)){ alert('Enter all four amounts.'); return; }
+  o.sweep+=o.hold; // stored as the whole Sweep amount collected
+  try{ localStorage.setItem('wed_cfg2',JSON.stringify(o)); }catch(e){}
   location.reload();
 }
 function applyLeagueUI(){
@@ -7655,12 +7657,13 @@ function applyLeagueUI(){
   const sub=document.querySelector('.hdr .sub'); if(sub) sub.textContent='9 holes · Weekly Prize Administration';
   const ib=document.querySelector('#panel-setup .ibar');
   const f=n=>{ const v=Math.round(n*100)/100; return Number.isInteger(v)?String(v):v.toFixed(2); };
-  if(ib) ib.innerHTML='<span>Sweep (score prizes): <strong>$'+f(LG.sweep)+'/player</strong></span><span>Skins: <strong>$'+f(LG.skPer)+'/player ÷ '+LG.nSk+' holes</strong></span><span>POG: <strong>$'+f(LG.pgPer)+'/player · '+LG.nPg+' holes (3,4)</strong></span>';
+  if(ib) ib.innerHTML='<span>Sweep (score prizes): <strong>$'+f(LG.sweep-LG.hold)+'/player</strong></span><span>Club: <strong>$'+f(LG.hold)+'/player</strong></span><span>Skins: <strong>$'+f(LG.skPer)+'/player ÷ '+LG.nSk+' holes</strong></span><span>POG: <strong>$'+f(LG.pgPer)+'/player · '+LG.nPg+' holes (3,4)</strong></span>';
+  const fs=document.getElementById('fmt-select'); if(fs) [...fs.options].forEach(o=>{ if(o.value==='summer26') o.textContent='Wednesday Night (flight gross, overall net)'; else if(o.value==='grossnet'||o.value==='fixed') o.remove(); });
   const card=document.getElementById('wed-cfg-card'); if(card) card.style.display='';
   const hw=document.getElementById('t-holes-wrap'); if(hw) hw.style.display='none';
   const set=(id,v)=>{ const el=document.getElementById(id); if(el) el.value=v; };
-  set('wc-sweep',LG.sweep); set('wc-sk',LG.skPer); set('wc-pg',LG.pgPer);
-  const wn=document.getElementById('wc-note'); if(wn) wn.textContent='Per hole today: skins about $'+(Math.floor(LG.skPer/LG.nSk*100)/100).toFixed(2)+' per player, POG $'+f(LG.pgPer/LG.nPg)+' per player. Changing these affects weeks you enter from now on; committed weeks keep their own amounts.';
+  set('wc-sweep',LG.sweep-LG.hold); set('wc-hold',LG.hold); set('wc-sk',LG.skPer); set('wc-pg',LG.pgPer);
+  const wn=document.getElementById('wc-note'); if(wn) wn.textContent='Per hole today: skins $'+(LG.skPer/LG.nSk).toFixed(2)+' per player, rounded down to a whole dollar for the hole, POG $'+f(LG.pgPer/LG.nPg)+' per player. Changing these affects weeks you enter from now on; committed weeks keep their own amounts.';
   document.querySelectorAll('em').forEach(e=>{ const t=e.textContent.trim();
     if(t==='holes 1,2,5-9,11-14,16,18') e.textContent='holes 1,2,5-9';
     else if(t==='holes 3,4,10,15,17') e.textContent='holes 3,4'; });
