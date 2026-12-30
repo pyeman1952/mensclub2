@@ -2235,7 +2235,7 @@ function clearEntries(){
   if(sb) sb.innerHTML='<p style="font-size:12px;color:var(--mut);margin:0;">Click Refresh Summary to see payouts for current entries.</p>';
   const st=document.getElementById('weekly-summary-total'); if(st) st.textContent='';
   window._pendingCommit=null;
-  window._loadedWeekMwList=[];
+  window._loadedWeekMwList=[]; window._editingWeek=null;
   showTab('setup');
 }
 
@@ -2899,6 +2899,7 @@ async function loadCommittedWeek(){
   refreshSkinsPotDisplayAll(); refreshPOGPotDisplayAll();
   biRestore(wk.buyins||(jsonWk&&jsonWk.buyins),document.getElementById('t-date').value);
   // Store saved mwList so buildWeeklySummary() can restore pref dropdowns on Refresh
+  window._editingWeek=weekId;
   window._loadedWeekMwList=wk.mwList||(jsonWk&&jsonWk.moneyWinners)||[];
   showTab('setup');
   const jsonNote=jsonWk?' Some fields were filled from the public results file (net/skins/pog/draws).':'';
@@ -3302,11 +3303,13 @@ async function generatePayout(previewOnly=false){
 }
 
 // ── Confirm commit (reads MW pref selects then saves) ─────────────────────────
-function confirmCommit(){
+async function confirmCommit(){
+  if(window._committing) return;
   const pc=window._pendingCommit;
   if(!pc){alert('Nothing to commit.');return;}
   if(LEAGUE!=='wed'&&!getGHToken()){ alert('This device cannot publish because it has no GitHub token.\n\nNothing was saved. To experiment, use demo mode. To run a real week, add the token under Balances first, then confirm again.'); return; }
   { const iss=biIssues(); if(iss.length&&!confirm('Check the Skins and POG buy-ins:\n\n'+iss.join('\n')+'\n\nPublish anyway?')) return; }
+  if(LEAGUE!=='wed'){ window._committing=true; try{ if(!await weekIsCurrent()) return; } finally{ window._committing=false; } }
   window._pendingCommit=null; // clear immediately to prevent double-fire
   // Re-sync from localStorage to avoid stale in-memory state
   weeksLog=LS.get('weeks',[]);
@@ -3667,7 +3670,7 @@ async function restoreFromBackup(){
 
   let sha = null;
   try {
-    const cur = await fetch(apiUrl, {headers});
+    const cur = await fetch(apiUrl, {headers,cache:'no-store'});
     if(cur.ok){ const j=await cur.json(); sha=j.sha; }
   } catch(e){}
 
@@ -3724,7 +3727,7 @@ async function publishToGitHub(weekKey, name, date, notes, cancelled, total,
     let existingData = { weeks:[], season:{}, pots:{} };
     let fetchedOk = false; // tracks whether we got a valid read from GitHub
     try {
-      const cur = await fetch(apiUrl, {headers});
+      const cur = await fetch(apiUrl, {headers,cache:'no-store'});
       if(cur.ok){
         const j = await cur.json();
         sha = j.sha;
@@ -3834,7 +3837,7 @@ async function publishToGitHub(weekKey, name, date, notes, cancelled, total,
       // Save a local backup of the full dataset so we can recover if GitHub fetch fails next time
       try { localStorage.setItem('gh_data_backup', JSON.stringify(newData));
             localStorage.setItem('gh_data_backup_at', new Date().toISOString()); } catch(e){}
-      markPublished(weekKey);
+      ghMark(newData); markPublished(weekKey);
       showGHStatus('✓ Results published to public page', false);
     } else {
       const err = await res.json();
@@ -3864,12 +3867,13 @@ async function publishPots(){
 
   try {
     showGHStatus('⏳ Fetching current public data…', false);
-    const cur = await fetch(apiUrl, {headers});
+    const cur = await fetch(apiUrl, {headers,cache:'no-store'});
     if(!cur.ok){ showGHStatus('⚠ Could not read public file: '+cur.status, true); return; }
     const j = await cur.json();
     const sha = j.sha;
     const decoded = b64decode(j.content);
     const data = JSON.parse(decoded);
+    if(!_ghBase||ghPrint(data).w!==_ghBase.w){ showGHStatus('⚠ Pots not published: GitHub has changed since you opened this page. Reload the page, then make your change again.', true); alert('GitHub has changed since you opened this page.\n\nThe pots were not published. Reload the page, check the pots, then make your change again.'); return; }
 
     // Replace only pots, keep weeks and season as-is
     const pots = { _updatedAt: new Date().toISOString() };
@@ -3881,6 +3885,7 @@ async function publishPots(){
     const body = { message:'Pots update: publish current balances', content, sha };
     const res = await fetch(apiUrl, { method:'PUT', headers, body: JSON.stringify(body) });
     if(res.ok){
+      ghMark(data);
       showGHStatus('✓ Pot balances published to public page', false);
     } else {
       const err = await res.json();
@@ -3909,7 +3914,7 @@ async function fixPublicPage(){
 
   try {
     showGHStatus('⏳ Fetching current public data…', false);
-    const cur = await fetch(apiUrl, {headers});
+    const cur = await fetch(apiUrl, {headers,cache:'no-store'});
     if(!cur.ok){ showGHStatus('⚠ Could not read public file: '+cur.status, true); return; }
     const j = await cur.json();
     const sha = j.sha;
@@ -4021,6 +4026,26 @@ function manualSyncPots(){
 }
 
 // ── Sync weeks + season from GitHub on load ───────────────────────────────────
+// ── Stale page check: has the data file on GitHub changed since this page last read or wrote it? ──
+let _ghBase=null;                          // what this page is working from: {w: weeks and pots, p: roster}
+function ghPrint(d){ const h=x=>{ const t=JSON.stringify(x===undefined?null:x); let a=5381,b=52711; for(let i=0;i<t.length;i++){ const c=t.charCodeAt(i); a=(a*33^c)>>>0; b=(b*31+c)>>>0; } return a+'.'+b+'.'+t.length; }; return {w:h([d.weeks,d.pots]),p:h(d.players)}; }
+function ghMark(d){ _ghBase=ghPrint(d); }
+// Newest copy of the data file. With a token it comes straight from GitHub; without one the public copy can lag a few minutes.
+async function ghReadLatest(){
+  const token=getGHToken(), api=`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${GH_FILE}`;
+  if(token){ try{ const r=await fetch(api,{cache:'no-store',headers:{'Authorization':`token ${token}`,'Accept':'application/vnd.github.v3+json'}}); if(r.ok) return JSON.parse(b64decode((await r.json()).content)); }catch(e){} }
+  const r=await fetch(`https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/main/${GH_FILE}?cb=${Date.now()}`,{cache:'no-store'}); return r.ok?r.json():null;
+}
+// Before a Sunday week is saved. True = this page is up to date.
+async function weekIsCurrent(){
+  let now=null; try{ now=await ghReadLatest(); }catch(e){}
+  if(!now){ alert('Could not reach GitHub to check for changes.\n\nNothing was saved or published. Your entries are still on the form. Try again in a moment.'); return false; }
+  if(_ghBase&&ghPrint(now).w===_ghBase.w) return true;
+  const loaded=window._editingWeek; await syncFromGitHub(); window._pendingCommit=null; showTab('setup');
+  alert('GitHub has changed since you opened this page, for example from another device.\n\nNothing was saved or published. The latest weeks and pots are now loaded.\n\n'+(loaded?'You were correcting an earlier week, so load that week again and redo the correction.':'Your entries are still on the form. Check them, then Preview & Commit again.'));
+  return false;
+}
+
 // A Sunday week that is on this device but not on GitHub must not count in the pots, season or accounts. It is moved to
 // its own list, not deleted, and can still be loaded and published. Kept as they are: a week published in the last hour
 // (GitHub can be slow to show it) and weeks older than the oldest one GitHub still holds.
@@ -4031,7 +4056,7 @@ function setAsideUnpublished(weeks,gh){
   const m={}; LS.get('weeks_unpub',[]).concat(out).forEach(w=>{ if(!on.has(w.id)) m[w.id]=w; });
   LS.set('weeks_unpub',Object.values(m)); return keep;
 }
-function markPublished(id){ [weeksLog].forEach(L=>L.forEach(w=>{ if(w.id===id) w.pub=Date.now(); })); LS.set('weeks',weeksLog); LS.set('weeks_unpub',LS.get('weeks_unpub',[]).filter(w=>w.id!==id)); populateWeekLoadSelect(); }
+function markPublished(id){ window._editingWeek=null; [weeksLog].forEach(L=>L.forEach(w=>{ if(w.id===id) w.pub=Date.now(); })); LS.set('weeks',weeksLog); LS.set('weeks_unpub',LS.get('weeks_unpub',[]).filter(w=>w.id!==id)); populateWeekLoadSelect(); }
 
 function syncFromGitHub(manual=false){
   const token=getGHToken();
@@ -4039,10 +4064,9 @@ function syncFromGitHub(manual=false){
   const rawUrl=`https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/main/${GH_FILE}?cb=${Date.now()}`;
   const apiUrl=`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${GH_FILE}`;
 
-  // Use raw URL (no auth needed) for reading weeks; use API only for publishing
-  fetch(rawUrl)
-    .then(r=>r.ok?r.json():null).then(dTop=>{
+  return ghReadLatest().then(dTop=>{
       if(!dTop) return;
+      ghMark(dTop);
       const data=Object.assign({},lgd(dTop),{players:dTop.players});
       try{
         // Merge GitHub weeks into local — GitHub is authoritative for published records
@@ -5181,15 +5205,17 @@ async function saveRoster(){
     const headers={'Authorization':`token ${token}`,'Accept':'application/vnd.github.v3+json','Content-Type':'application/json'};
     const apiUrl=`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${GH_FILE}`;
     // Fetch current file to get SHA and content
-    const getR=await fetch(apiUrl,{headers});
+    const getR=await fetch(apiUrl,{headers,cache:'no-store'});
     if(!getR.ok) throw new Error(`GitHub GET ${getR.status}`);
     const meta=await getR.json();
     const currentData=JSON.parse(b64decode(meta.content)); // plain atob() garbled dashes and accents
+    if(!_ghBase||ghPrint(currentData).p!==_ghBase.p){ msg.textContent='⚠ Not saved: the roster on GitHub has changed since you opened this page. Note your changes, reload the page, then make them again.'; msg.style.color='var(--red)'; return; }
     // Inject roster
     currentData.players = roster;
     const newContent=btoa(unescape(encodeURIComponent(JSON.stringify(currentData,null,2))));
     const putR=await fetch(apiUrl,{method:'PUT',headers,body:JSON.stringify({message:'Update player roster',content:newContent,sha:meta.sha})});
     if(!putR.ok){ const e=await putR.json(); throw new Error(e.message||putR.status); }
+    { const f=ghPrint(currentData); if(_ghBase) _ghBase.p=f.p; }
     msg.textContent='✓ Roster saved to GitHub.'; msg.style.color='var(--gm)';
     _rosterDirty=false;
     document.getElementById('roster-save-btn').style.display='none';
