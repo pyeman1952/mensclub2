@@ -307,6 +307,7 @@ table.pt tr:last-child td{border-bottom:1px solid var(--bdr);}
     <select id="week-load-select" style="width:100%;font-size:12px;padding:5px 7px;background:#ffffff;color:#1A1A1A;border:1px solid rgba(255,255,255,.3);border-radius:4px;" title="Select a previously committed week to load into the entry form for corrections. Re-committing is safe and will not double the leaderboard." onchange="if(this.value) loadCommittedWeek();">
       <option value="">— select week to load —</option>
     </select>
+    <div id="unpub-note" style="display:none;margin-top:6px;font-size:11px;line-height:1.45;color:#FFD98A;"></div>
   </div>
 </nav>
 
@@ -2431,17 +2432,19 @@ function populateWeekLoadSelect(){
   if(!sel) return;
   const cur=sel.value;
   while(sel.options.length>1) sel.remove(1);
-  if(!weeksLog.length){
+  const un=LEAGUE==='wed'?[]:LS.get('weeks_unpub',[]).filter(w=>!weeksLog.some(x=>x.id===w.id)), note=document.getElementById('unpub-note');
+  if(note){ note.style.display=un.length?'':'none'; note.textContent=un.length?`Not on GitHub, so not counted in the pots, season or accounts: ${un.map(w=>`${w.name||w.id} (${w.date||w.id})`).join('; ')}. If a week is real, load it, then Preview & Commit it.`:''; }
+  if(!weeksLog.length&&!un.length){
     const opt=document.createElement('option');
     opt.disabled=true; opt.textContent='No committed weeks yet';
     sel.appendChild(opt); return;
   }
-  const sorted=[...weeksLog].sort((a,b)=>new Date(b.recordedAt||b.date||0)-new Date(a.recordedAt||a.date||0));
+  const sorted=[...weeksLog,...un].sort((a,b)=>new Date(b.recordedAt||b.date||0)-new Date(a.recordedAt||a.date||0));
   sorted.forEach(w=>{
     const opt=document.createElement('option');
     opt.value=w.id;
     const d=w.date||w.id; const n=(w.name||d).replace(/—|–/g,'-');
-    opt.textContent=`${n} - ${d}`;
+    opt.textContent=`${n} - ${d}${un.includes(w)?' (not on GitHub)':''}`;
     sel.appendChild(opt);
   });
   if(cur) sel.value=cur;
@@ -2642,7 +2645,7 @@ async function loadCommittedWeek(){
   const weekId=sel?.value; // read BEFORE repopulating (rebuild resets selection)
   populateWeekLoadSelect(); // refresh list
   if(!weekId){alert('Please select a week from the dropdown first.');return;}
-  const saved=LS.get('weeks',[]);
+  const saved=LS.get('weeks',[]).concat(LS.get('weeks_unpub',[]));
   const wk=saved.find(w=>w.id===weekId);
   if(!wk){alert('Week not found in saved data.');return;}
   const label=wk.name||wk.date||weekId;
@@ -3302,6 +3305,7 @@ async function generatePayout(previewOnly=false){
 function confirmCommit(){
   const pc=window._pendingCommit;
   if(!pc){alert('Nothing to commit.');return;}
+  if(LEAGUE!=='wed'&&!getGHToken()){ alert('This device cannot publish because it has no GitHub token.\n\nNothing was saved. To experiment, use demo mode. To run a real week, add the token under Balances first, then confirm again.'); return; }
   { const iss=biIssues(); if(iss.length&&!confirm('Check the Skins and POG buy-ins:\n\n'+iss.join('\n')+'\n\nPublish anyway?')) return; }
   window._pendingCommit=null; // clear immediately to prevent double-fire
   // Re-sync from localStorage to avoid stale in-memory state
@@ -3830,6 +3834,7 @@ async function publishToGitHub(weekKey, name, date, notes, cancelled, total,
       // Save a local backup of the full dataset so we can recover if GitHub fetch fails next time
       try { localStorage.setItem('gh_data_backup', JSON.stringify(newData));
             localStorage.setItem('gh_data_backup_at', new Date().toISOString()); } catch(e){}
+      markPublished(weekKey);
       showGHStatus('✓ Results published to public page', false);
     } else {
       const err = await res.json();
@@ -4016,6 +4021,18 @@ function manualSyncPots(){
 }
 
 // ── Sync weeks + season from GitHub on load ───────────────────────────────────
+// A Sunday week that is on this device but not on GitHub must not count in the pots, season or accounts. It is moved to
+// its own list, not deleted, and can still be loaded and published. Kept as they are: a week published in the last hour
+// (GitHub can be slow to show it) and weeks older than the oldest one GitHub still holds.
+function setAsideUnpublished(weeks,gh){
+  if(LEAGUE==='wed'||!gh.length) return weeks;
+  const on=new Set(gh.map(w=>w.id)), day=w=>new Date(w.date||String(w.id).replace(/_/g,'-')).getTime(), old=Math.min(...gh.map(day).filter(x=>!isNaN(x)));
+  const keep=[], out=[]; weeks.forEach(w=>{ (on.has(w.id)||(w.pub&&Date.now()-w.pub<3600000)||day(w)<old?keep:out).push(w); });
+  const m={}; LS.get('weeks_unpub',[]).concat(out).forEach(w=>{ if(!on.has(w.id)) m[w.id]=w; });
+  LS.set('weeks_unpub',Object.values(m)); return keep;
+}
+function markPublished(id){ [weeksLog].forEach(L=>L.forEach(w=>{ if(w.id===id) w.pub=Date.now(); })); LS.set('weeks',weeksLog); LS.set('weeks_unpub',LS.get('weeks_unpub',[]).filter(w=>w.id!==id)); populateWeekLoadSelect(); }
+
 function syncFromGitHub(manual=false){
   const token=getGHToken();
   // Always try raw URL first (no token needed, works even if token missing/expired)
@@ -4037,7 +4054,7 @@ function syncFromGitHub(manual=false){
         localWeeks.forEach(w=>{ if(w.id) merged[w.id]=w; });
         // Overlay GitHub weeks (GitHub version wins for any shared id)
         ghWeeks.forEach(w=>{ if(w.id) merged[w.id]=w; });
-        weeksLog=Object.values(merged).sort((a,b)=>new Date(b.recordedAt||b.date||0)-new Date(a.recordedAt||a.date||0));
+        weeksLog=setAsideUnpublished(Object.values(merged),ghWeeks).sort((a,b)=>new Date(b.recordedAt||b.date||0)-new Date(a.recordedAt||a.date||0));
         LS.set('weeks',weeksLog);
         // Load player roster from GitHub JSON
         if(Array.isArray(data.players) && data.players.length){
