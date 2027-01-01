@@ -272,12 +272,11 @@ table.pt tr:last-child td{border-bottom:1px solid var(--bdr);}
   <div class="nav-sec">Entry</div>
   <div style="padding:2px 10px 8px;">
     <label for="fmt-select" style="display:block;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.6);margin-bottom:3px;">Format</label>
-    <select id="fmt-select" onchange="gxPickFmt(this.value)" style="width:100%;padding:8px 6px;font-size:13px;font-weight:600;border-radius:6px;border:1px solid var(--bdr);" title="Choose the type of payout to enter: Net only, Gross + Net, or Scramble.">
+    <select id="fmt-select" onchange="gxPickFmt(this.value)" style="width:100%;padding:8px 6px;font-size:13px;font-weight:600;border-radius:6px;border:1px solid var(--bdr);" title="Choose the type of payout to enter.">
       <option value="" id="fmt-ph" disabled hidden>Choose format…</option>
-      <option value="setup">Net (3 flights)</option>
-      <option value="grossnet">Gross &amp; Net</option>
+      <option value="setup">Winter 2026/2027 Net overall in each flight</option>
       <option value="summer26">2026 Summer (flight gross, overall net)</option>
-      <option value="fixed">Fixed Flights (gross/net in flight)</option>
+      <option value="fixed">Four fixed flight Gross/Net within each flight</option>
       <option value="scramble">Scramble</option>
     </select>
   </div>
@@ -320,7 +319,7 @@ table.pt tr:last-child td{border-bottom:1px solid var(--bdr);}
 
   <div id="gx-fmt-bar" style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
     <label class="flbl" for="gx-fmt" style="margin:0;">Prize format</label>
-    <select id="gx-fmt" onchange="gxSetFmt(this.value,false)" style="padding:6px 8px;border:1px solid var(--bdr);border-radius:var(--rad);font-weight:600;"><option value="net">Net only (3 flights)</option><option value="gn">Gross + Net (4 gross flights, one open net)</option><option value="s26">2026 Summer (flight gross, overall net)</option><option value="fx">Fixed Flights (gross/net in flight)</option></select>
+    <select id="gx-fmt" onchange="gxSetFmt(this.value,false)" style="padding:6px 8px;border:1px solid var(--bdr);border-radius:var(--rad);font-weight:600;"><option value="net">Winter 2026/2027 Net overall in each flight</option><option value="s26">2026 Summer (flight gross, overall net)</option><option value="fx">Four fixed flight Gross/Net within each flight</option></select>
   </div>
 
   <div class="ibar">
@@ -934,7 +933,11 @@ table.pt tr:last-child td{border-bottom:1px solid var(--bdr);}
           <option value="ace-yes">Ace Insurance: Yes</option>
           <option value="ace-no">Ace Insurance: No</option>
           <option value="bi">Skins/POG: not in both</option>
+          <option value="mem-yes">Members</option>
+          <option value="mem-no">Non-members</option>
+          <option value="mem-unset">Member: not set</option>
         </select>
+        <button onclick="rosterMemberAll()" style="padding:7px 14px;font-size:12px;font-weight:600;background:#fff;color:var(--gm);border:1px solid var(--gm);border-radius:var(--rad);cursor:pointer;" title="Marks everyone who is not set yet as a member">✓ Mark unset as members</button>
         <button onclick="applyAceList()" style="padding:7px 14px;font-size:12px;font-weight:600;background:#fff;color:var(--gm);border:1px solid var(--gm);border-radius:var(--rad);cursor:pointer;" title="Marks the players listed as YES in the Hole in One insurance file">🎯 Apply Ace list</button>
         <button onclick="addRosterRow()" style="padding:7px 14px;font-size:12px;font-weight:600;background:var(--gm);color:#fff;border:none;border-radius:var(--rad);cursor:pointer;">+ Add Player</button>
         <button onclick="saveRoster()" id="roster-save-btn" style="padding:7px 14px;font-size:12px;font-weight:600;background:var(--gold);color:#1A1A1A;border:none;border-radius:var(--rad);cursor:pointer;display:none;">💾 Save Changes</button>
@@ -945,6 +948,7 @@ table.pt tr:last-child td{border-bottom:1px solid var(--bdr);}
         <table class="gt" id="roster-table">
           <thead><tr>
             <th>Player Name</th>
+            <th>Member</th>
             <th style="min-width:140px;">Payout To</th>
             <th style="text-align:center;">Ace Insurance</th>
             <th>Skins &amp; POG</th>
@@ -1977,7 +1981,7 @@ function showTab(tab){
   ['setup','payout','season','pots','balances','flights','grossnet','scramble','players','accounting','sponsors'].forEach(t=>{
     document.getElementById(`panel-${t}`).classList.toggle('hidden',t!==tab);
   });
-  { const fs=document.getElementById('fmt-select'); if(fs) fs.value=tab==='setup'?fmtMenu():(tab==='scramble'?tab:''); }
+  { const fs=document.getElementById('fmt-select'); if(fs){ gnOpt(); fs.value=tab==='setup'?fmtMenu():(tab==='scramble'?tab:''); } }
   if(tab==='setup') { try{ gxApply(); }catch(e){} }
   if(tab==='players') renderRosterTable();
   if(tab==='accounting') renderAccounting();
@@ -2270,7 +2274,7 @@ function clearEntries(){
   if(sb) sb.innerHTML='<p style="font-size:12px;color:var(--mut);margin:0;">Click Refresh Summary to see payouts for current entries.</p>';
   const st=document.getElementById('weekly-summary-total'); if(st) st.textContent='';
   window._pendingCommit=null;
-  window._loadedWeekMwList=[]; window._editingWeek=null;
+  window._loadedWeekMwList=[]; window._editingWeek=null; gnOff();
   showTab('setup');
 }
 
@@ -2368,7 +2372,7 @@ function saveDraft(){
     amount:document.getElementById(`rd-amount-${i}`)?.value||'',
     pref:document.getElementById(`rd-pref-${i}`)?.value||'Bar'
   }));
-  d.buyins=biMeta(); d.fmt=gxMode(); if(fxOn()){ const C=fxCollect(); d.fx={grossRows:C.g,net:C.n,fx:fxMeta()}; }
+  d.buyins=biMeta(); d.fmt=gxMode(); if(_gnKeep) d.gnKeep=_gnKeep; if(fxOn()){ const C=fxCollect(); d.fx={grossRows:C.g,net:C.n,fx:fxMeta()}; }
   d.savedAt=new Date().toISOString();
   LS.set('draft_week',d);
   alert(`Draft saved at ${new Date().toLocaleTimeString()}.\n\nYou can reload this any time with Load Draft.`);
@@ -2388,7 +2392,8 @@ function loadDraft(){
   try{ recalcPools(); refreshSkinsPotDisplayAll(); refreshPOGPotDisplayAll(); }catch(e){}
   const canc=document.getElementById('t-cancelled'); if(canc) canc.checked=!!d['t-cancelled'];
   biRestore(d.buyins,d['t-date']);
-  if(d.fmt&&d.fmt!==gxMode()) gxSetFmt(d.fmt,false);
+  gnOff(); if(d.gnKeep) _gnKeep=d.gnKeep;
+  if(d.fmt&&d.fmt!==gxMode()) gxSetFmt(d.fmt,false); else gxApply();
   if(d.fmt==='fx'&&d.fx) fxRestore(d.fx);
   // Gross — restore flat G01–G15 rows
 ;
@@ -2730,9 +2735,11 @@ async function loadCommittedWeek(){
       if(fn&&wk.flightNames[f]) fn.value=wk.flightNames[f];
     });
   }
-  const _wf=wk.fmt||(jsonWk&&jsonWk.fmt)||''; // show the week in the format it was committed in
+  gnOff(); const _gr=(wk.grossRows||(jsonWk&&jsonWk.grossRows)||[]).filter(x=>x&&(x.pname||x.name));
+  const _wf=wk.fmt||(jsonWk&&jsonWk.fmt)||(LEAGUE==='sun'&&_gr.length?'gn':''); // show the week in the format it was committed in
   if(_wf==='fx'){ if(!fxOn()) gxSetFmt('fx',false); fxRestore({fx:wk.fx||(jsonWk&&jsonWk.fx),grossRows:wk.grossRows,net:wk.netData||wk.net||(jsonWk&&jsonWk.net)}); }
-  else if(fxOn()) gxSetFmt(_wf==='gn'?'gn':'net',false);
+  else if(_wf==='gn'){ _gnKeep={g:JSON.parse(JSON.stringify(_gr)),n:JSON.parse(JSON.stringify(wk.netData||wk.net||(jsonWk&&jsonWk.net)||[]))}; gxSetFmt('gn',false); }
+  else if(fxOn()) gxSetFmt('net',false); else gxApply();
   if(wk.flightRanges&&_wf!=='fx'){
     ['A','B','C','D'].forEach(f=>{
       const fr=document.getElementById(`f-${f.toLowerCase()}-range`);
@@ -2775,6 +2782,7 @@ async function loadCommittedWeek(){
   // ── Net rows ──
   // Restore net winners — 3 flights × 10 spots (NFA1-NFC10)
   const netSrc=_wf==='fx'?[]:(wk.netData||(jsonWk&&jsonWk.net)||[]);
+  ['A','B','C'].forEach(f=>{ for(let i=1;i<=10;i++) clearNetFlightRow(`NF${f}${i}`); }); // nothing left over from the week loaded before
   netSrc.forEach(row=>{
     const flt=(row.flt||'A').toUpperCase();
     const place=row.place||1;
@@ -3083,11 +3091,12 @@ async function generatePayout(previewOnly=false){
     mwMap[k][cat]+=(parseFloat(amount)||0);
     mwMap[k].total=mwMap[k].gross+mwMap[k].net+mwMap[k].skins+mwMap[k].pog+mwMap[k].draw+(mwMap[k].skill||0);
   };
+  if(_gnKeep){ grossRows.length=0; grossRows.push(..._gnKeep.g); netData.length=0; netData.push(..._gnKeep.n); }
   // Build name→flight lookup from netData
   const playerFltMap={};
   netData.concat(fxOn()?grossRows:[]).forEach(r=>{ if(r.pname&&(r.flt||r.of)) playerFltMap[mwKey(r.pname)]=r.flt||r.of; });
 
-  if(gxMode()==='gn'){ GXK.forEach((k,i)=>{ const f='ABCD'[i>>1]; const n=(document.getElementById(`gr-name-${k}`)?.value||'').trim(), sc=document.getElementById(`gr-score-${k}`)?.value||'', pr=document.getElementById(`gr-prize-${k}`)?.value||''; if(n||pr) grossRows.push({key:k,flt:f,pname:n,out:'',inV:'',score:sc,prize:pr,cb:false,place:(i%2)+1}); }); }
+  if(gxMode()==='gn'&&!_gnKeep){ GXK.forEach((k,i)=>{ const f='ABCD'[i>>1]; const n=(document.getElementById(`gr-name-${k}`)?.value||'').trim(), sc=document.getElementById(`gr-score-${k}`)?.value||'', pr=document.getElementById(`gr-prize-${k}`)?.value||''; if(n||pr) grossRows.push({key:k,flt:f,pname:n,out:'',inV:'',score:sc,prize:pr,cb:false,place:(i%2)+1}); }); }
   grossRows.forEach(r=>addMW(r.pname,'gross',r.prize));
   netData.forEach(r=>addMW(r.pname,'net',r.prize));
   skinsData.filter(r=>(r.paid||r.guest)&&r.winner).forEach(r=>addMW(r.winner,'skins',r.payout));
@@ -5092,15 +5101,19 @@ function renderRosterTable(){
     if(pref==='ace-yes') return !!r.ace;
     if(pref==='ace-no') return !r.ace;
     if(pref==='bi') return !!r.bi;
+    if(pref==='mem-yes') return r.member===true;
+    if(pref==='mem-no') return r.member===false;
+    if(pref==='mem-unset') return r.member==null;
     if(pref && r.destination !== pref) return false;
     return true;
   });
-  if(lbl) lbl.textContent = `${roster.length} members · ${roster.filter(r=>r.ace).length} with Ace Insurance`;
+  if(lbl) lbl.textContent = `${rosterCount(roster)}`;
   tbody.innerHTML = filtered.map((r,idx)=>{
     const globalIdx = roster.indexOf(r);
     const dispName = (n=>{const s=(n||'').trim();const ci=s.indexOf(',');if(ci>-1){const last=s.slice(0,ci).trim();const first=s.slice(ci+1).trim();return first?`${first} ${last}`:last;}return s;})(r.name);
     return `<tr>
       <td><span style="font-size:13px;">${dispName}</span></td>
+      <td><select aria-label="Member status for ${acEsc(dispName)}" onchange="rosterSetMember(${globalIdx},this.value)" style="font-size:12px;padding:4px 6px;width:120px;"><option value="" ${r.member==null?'selected':''}>— Not set —</option><option value="y" ${r.member===true?'selected':''}>Member</option><option value="n" ${r.member===false?'selected':''}>Non-member</option></select></td>
       <td>
         <select onchange="rosterSetDest(${globalIdx},this.value)" style="font-size:12px;padding:4px 6px;width:130px;">
           <option value="" ${!r.destination?'selected':''}>— Unset —</option>
@@ -5115,6 +5128,10 @@ function renderRosterTable(){
   }).join('');
 }
 
+function rosterCount(R){ const u=R.filter(r=>r.member==null).length; return `${R.length} players · ${R.filter(r=>r.member===true).length} members · ${R.filter(r=>r.member===false).length} non-member${R.filter(r=>r.member===false).length===1?'':'s'}${u?' · '+u+' not set':''} · ${R.filter(r=>r.ace).length} with Ace Insurance`; }
+function rosterTouched(R){ setRoster(R); _rosterDirty=true; document.getElementById('roster-save-btn').style.display='inline-block'; const l=document.getElementById('roster-count-label'); if(l) l.textContent=rosterCount(R); }
+function rosterSetMember(idx,v){ const R=getRoster(); if(!R[idx]) return; if(v) R[idx].member=v==='y'; else delete R[idx].member; rosterTouched(R); }
+function rosterMemberAll(){ const R=getRoster(), u=R.filter(r=>r.member==null); if(!u.length){ alert('Every player already has a member setting.'); return; } if(!confirm('Mark the '+u.length+' players who are not set as Members? Players already marked stay as they are. You can then change the non-members one at a time.')) return; u.forEach(r=>r.member=true); rosterTouched(R); renderRosterTable(); }
 function rosterSetDest(idx, dest){
   const roster = getRoster();
   if(!roster[idx]) return;
@@ -5159,7 +5176,7 @@ function rosterSetAce(idx, on){
     }
   } else { delete r.aceDate; }
   setRoster(roster); _rosterDirty = true;
-  const lbl=document.getElementById('roster-count-label'); if(lbl) lbl.textContent = `${roster.length} members · ${roster.filter(r=>r.ace).length} with Ace Insurance`;
+  const lbl=document.getElementById('roster-count-label'); if(lbl) lbl.textContent = `${rosterCount(roster)}`;
   document.getElementById('roster-save-btn').style.display='inline-block';
 }
 const ACE_YES_NAMES = ["Alberti, Silvio", "Allan, Keith", "Baker, Ted", "Banks, Shane", "Bennett, Randy", "Bishop, Bo", "Bohmer, Gordon", "Boudreault, Andre", "Brunger, Carl", "Butcher, Steve", "Carr-Hilton, Mitch", "Corkery, Tim", "Costello, Earl", "Cox, Jason", "Daly, Dan", "Davis, Jack", "Dawson, Rick", "De Goede, Thyssen", "Dietrich, Steve", "Erickson, Murray", "Fauteux, Dave", "Ferguson, Larry", "Follis, Craig", "Friesen, Matt", "Gonyer, Joel", "Gray, Rod", "Green, Bruce", "Green, Jim", "Guinan, Roger", "Haaf, Dan", "Haigh, Iain", "Harper, John", "Heron, Rob", "Houg, Gary", "Huisman, Jon", "Hunt, Larry", "Johns, Mandy", "Johnson, Bobby", "Koster, Gerry", "Koster, Michael", "Lychak, Dennis", "MacGregor, Gary", "Mattoon, Wade", "McLean, Ian", "McNeillie, Keith", "Mullock, Kelly", "Murray, Scott", "Nicholson, Mark", "Nickerson, Corey", "Noble, Matt", "Osborne, Jake", "Osborne, Ken", "Parsons, Scott", "Phelan, Bryan", "Pye, Dave", "Rallison, Gord", "Rallison, Jordan", "Rasmussen, Kris", "Riordan, Kevin", "Robinson, Shane", "Rondeau, Richard", "Rushton, Doug", "Schwarz, Mike", "Sheldon, Rick", "Skinner, Trent", "Slater, Brian", "Smith, Darrell", "Smith, Rick", "Stewart, Ham", "Stewart, Yvonne", "Tarbuck, Bob", "Titchener, Peter", "Traverse, Guy", "Turnbull, Mike", "Van Anrooy, Tyler", "VanVelzen, Paul", "Watton, Mike", "Webber, Carl", "Westbrook, Chris", "Woods, Dan", "Yarrow, Ben"];
@@ -6880,14 +6897,24 @@ window.addEventListener('load',()=>{ try{ npLoad(); npModeChanged(); }catch(e){}
 
 // ── Gross + Net format: top 2 gross overall, one open net flight, larger-of rule ──
 const GXK=['G01','G02','G03','G04','G05','G06','G07','G08'];
-function gxMode(){ try{ return (typeof LEAGUE!=='undefined'&&LEAGUE==='wed')?(localStorage.getItem('wed_fmt')==='net'?'net':'fx'):({gn:'gn',fx:'fx'}[localStorage.getItem('club_fmt')]||'net'); }catch(e){ return 'net'; } }
+// Gross & Net is no longer offered. Weeks played that way still open, and their gross and net winners stay as recorded.
+let _gnWeek=false, _gnKeep=null;
+function gnOpt(){ [['fmt-select','grossnet'],['gx-fmt','gn']].forEach(([id,v])=>{ const f=document.getElementById(id); if(!f) return; const o=f.querySelector(`option[value="${v}"]`); if(_gnWeek&&!o) f.insertAdjacentHTML('beforeend',`<option value="${v}">Gross &amp; Net (old weeks only)</option>`); else if(!_gnWeek&&o) o.remove(); });
+  const c=document.getElementById('gx-card'); let n=document.getElementById('gn-note'); if(_gnKeep&&c&&!n){ c.insertAdjacentHTML('beforebegin','<div id="gn-note" class="card s2" style="background:var(--gold-l);padding:10px 14px;font-size:12.5px;line-height:1.5;"></div>'); n=document.getElementById('gn-note'); }
+  if(n){ n.style.display=_gnKeep?'':'none'; if(_gnKeep) n.innerHTML='<b>This week was played as Gross &amp; Net.</b> Its '+_gnKeep.g.length+' gross and '+_gnKeep.n.length+' net results are kept exactly as recorded, even if you re-commit. You can still correct skins, POG and skill prizes.'; }
+  ['gx-card','np-box'].forEach(id=>{ const e=document.getElementById(id), k=e&&(id==='np-box'?e.closest('.card'):e); if(k){ k.style.opacity=_gnKeep?'.55':''; k.style.pointerEvents=_gnKeep?'none':''; } }); }
+function gnOff(){ _gnWeek=false; _gnKeep=null; gnOpt(); }
+function gxMode(){ if(_gnWeek) return 'gn'; try{ return (typeof LEAGUE!=='undefined'&&LEAGUE==='wed')?(localStorage.getItem('wed_fmt')==='net'?'net':'fx'):(localStorage.getItem('club_fmt')==='fx'?'fx':'net'); }catch(e){ return 'net'; } }
 function fmtMenu(){ return fx26()?'summer26':({gn:'grossnet',fx:'fixed'}[gxMode()]||'setup'); }
-function gxSetFmt(v,go){ if(v==='s26'||v==='fx') v=fxUsePlan(v); try{ if(LEAGUE==='wed') localStorage.setItem('wed_fmt',v==='net'?'net':'fx'); else localStorage.setItem('club_fmt',v==='gn'||v==='fx'?v:'net'); }catch(e){} gxApply(); npReadout(); if(v==='fx'&&_importStore.csv&&!_fxField){ try{ fxFromCSV(); }catch(e){ console.error(e); } } if(go) showTab('setup'); }
+function gxSetFmt(v,go){ if(v==='gn'){ _gnWeek=true; gxApply(); npReadout(); if(go) showTab('setup'); return; }
+  if(_gnKeep&&!confirm('This week was played as Gross & Net. Changing the format removes its recorded gross and net winners if you re-commit. Change it anyway?')){ gxApply(); return; }
+  _gnWeek=false; _gnKeep=null; if(v==='s26'||v==='fx') v=fxUsePlan(v); try{ if(LEAGUE==='wed') localStorage.setItem('wed_fmt',v==='net'?'net':'fx'); else localStorage.setItem('club_fmt',v==='fx'?v:'net'); }catch(e){} gxApply(); npReadout(); if(v==='fx'&&_importStore.csv&&!_fxField){ try{ fxFromCSV(); }catch(e){ console.error(e); } } if(go) showTab('setup'); }
 function gxPickFmt(v){ if(v==='grossnet') gxSetFmt('gn',true); else if(v==='fixed') gxSetFmt('fx',true); else if(v==='summer26') gxSetFmt('s26',true); else if(v==='setup') gxSetFmt('net',true); else if(v) showTab(v); }
 function gxGP(pool){ const g=window._gxGP; return (g&&g.n===npNum('t-total',0)&&g.raw===pool)?g.gp:Math.round(pool*0.25); }
 function gxSave(){ try{ localStorage.setItem('gx_cfg',JSON.stringify({pct:npNum('gx-pct',25),first:npNum('gx-first',60),places:npNum('gx-places',10)})); }catch(e){} }
 function gxLoad(){ try{ const o=JSON.parse(localStorage.getItem('gx_cfg')||'null'); if(o){ document.getElementById('gx-pct').value=o.pct; document.getElementById('gx-first').value=o.first; if(o.places) document.getElementById('gx-places').value=o.places; } }catch(e){} }
 function gxApply(){
+  gnOpt();
   const gn=gxMode()==='gn';
   const f=document.getElementById('gx-fmt'); if(f) f.value=fx26()?'s26':gxMode(); { const fs=document.getElementById('fmt-select'), ps=document.getElementById('panel-setup'); if(fs&&ps&&!ps.classList.contains('hidden')) fs.value=fmtMenu(); }
   const bar=document.getElementById('gx-fmt-bar'); if(bar) bar.style.display=(typeof LEAGUE!=='undefined'&&LEAGUE==='wed')?'none':'flex';
@@ -6996,7 +7023,7 @@ function gxCalc(){
   const g=document.getElementById('gx-out'); if(g) g.innerHTML=h;
   npReadout('Calculated. Edit any prize box to adjust by hand.');
 }
-(function(){ const _ri=runImport; runImport=function(){ const r=_ri.apply(this,arguments); if(gxMode()==='gn'){ try{ gxFillFromCSV(); }catch(e){ console.error(e); } } return r; }; })();
+(function(){ const _ri=runImport; runImport=function(){ if(_gnKeep){ if(!confirm('The old Gross & Net week is still open. Importing new scores closes it and starts a fresh entry. Its published results are not changed unless you commit over the same date. Continue?')) return; gnOff(); gxApply(); } const r=_ri.apply(this,arguments); if(gxMode()==='gn'){ try{ gxFillFromCSV(); }catch(e){ console.error(e); } } return r; }; })();
 window.addEventListener('load',()=>{ try{ gxLoad(); gxApply(); }catch(e){} });
 
 // ── Fixed Flights format: gross and net prizes inside each of 4 fixed handicap flights ──
@@ -7691,7 +7718,7 @@ function applyLeagueUI(){
   const ib=document.querySelector('#panel-setup .ibar');
   const f=n=>{ const v=Math.round(n*100)/100; return Number.isInteger(v)?String(v):v.toFixed(2); };
   if(ib) ib.innerHTML='<span>Sweep (score prizes): <strong>$'+f(LG.sweep-LG.hold)+'/player</strong></span><span>Club: <strong>$'+f(LG.hold)+'/player</strong></span><span>Skins: <strong>$'+f(LG.skPer)+'/player ÷ '+LG.nSk+' holes</strong></span><span>POG: <strong>$'+f(LG.pgPer)+'/player · '+LG.nPg+' holes (3,4)</strong></span>';
-  const fs=document.getElementById('fmt-select'); if(fs) [...fs.options].forEach(o=>{ if(o.value==='summer26') o.textContent='Wednesday Night (flight gross, overall net)'; else if(o.value==='grossnet'||o.value==='fixed') o.remove(); });
+  const fs=document.getElementById('fmt-select'); if(fs) [...fs.options].forEach(o=>{ if(o.value==='summer26') o.textContent='Wednesday Night (flight gross, overall net)'; else if(o.value==='setup') o.textContent='Net (3 flights)'; else if(o.value==='fixed') o.remove(); });
   const card=document.getElementById('wed-cfg-card'); if(card) card.style.display='';
   const hw=document.getElementById('t-holes-wrap'); if(hw) hw.style.display='none';
   const set=(id,v)=>{ const el=document.getElementById(id); if(el) el.value=v; };
@@ -7715,7 +7742,7 @@ const SX_TYPES=['Cash','In-kind','Both'], SX_DECAL=['Club Paid','Charged to Spon
 const SX_DELIV=['Credit to Bar','Credit to Pro Shop','Gift Card','Cash','Sponsor Provided'];
 const SX_DEF={passCost:50,decalCost:36,weeks:26,start:'',levels:[{cash:500,passes:4},{cash:750,passes:6},{cash:1000,passes:8},{cash:1500,passes:12}]};
 let sx={v:1,cur:'',seasons:{}}, sxPage='overview', sxEd=null;
-const sxF={q:'',st:'',ty:'',pay:'',sort:'name',pq:'',wk:'',fq:''};
+const sxF={lg:'',q:'',st:'',ty:'',pay:'',sort:'name',pq:'',wk:'',fq:''};
 const sxDemo=()=>typeof demoMode!=='undefined'&&demoMode;
 const sxClone=o=>JSON.parse(JSON.stringify(o));
 const sxN=v=>{ const n=Number(v); return isFinite(n)?n:0; }, sxR=v=>Math.round((v+Number.EPSILON)*100)/100;
@@ -7726,6 +7753,10 @@ const sxS=()=>sx.seasons[sx.cur]||null;
 const sxLive=S=>S.sponsors.filter(s=>!s.del), sxPz=S=>S.prizes.filter(p=>!p.del);
 const sxName=s=>s?(s.anon?'Anonymous donor':s.name):'Unknown sponsor';
 const sxGet=(S,id)=>S.sponsors.find(s=>s.id===id&&!s.del);
+const SX_LG=[['sun','Sunday'],['wed','Wednesday']], sxLg=s=>s&&s.lg==='wed'?'wed':'sun', sxDay=s=>sxLg(s)==='wed'?'Wednesday':'Sunday';
+const sxDecalOf=(S,s)=>s.decalCost===''||s.decalCost==null?sxN(S.settings.decalCost):sxN(s.decalCost);
+// The season as shown: everyone, or only the Sunday or Wednesday sponsors
+function sxShown(){ const S=sxS(); if(!S||!sxF.lg) return S; const P=S.sponsors.filter(s=>sxLg(s)===sxF.lg), ids=new Set(P.map(s=>s.id)); return Object.assign({},S,{sponsors:P,prizes:S.prizes.filter(p=>ids.has(p.sponsor))}); }
 const sxOn=s=>!!s&&(s.status==='Yes'||s.status==='Maybe');
 // ── Ledger link ──
 function sxLed(id){ const o={cash:0,passes:0,owed:0,decal:0,certs:0,n:0}; if(typeof acct==='undefined') return o;
@@ -7733,7 +7764,7 @@ function sxLed(id){ const o={cash:0,passes:0,owed:0,decal:0,certs:0,n:0}; if(typ
     if(t.k==='pay') o.cash+=e.amount; else if(t.k==='pass'){ o.passes+=sxN(t.q); o.owed+=e.amount; } else if(t.k==='decal') o.decal+=e.amount; else if(t.k==='cert') o.certs+=e.amount; });
   return o; }
 const sxPasses=s=>sxN(s.passes);
-function sxCost(S,s){ const passes=sxR(sxPasses(s)*sxN(S.settings.passCost)), decal=s.decal==='Club Paid'?sxN(S.settings.decalCost):0, funds=sxR(sxN(s.cash)-passes-decal), skill=sxPz(S).filter(p=>p.sponsor===s.id).reduce((t,p)=>t+sxPlan(p),0); return {passes,decal,funds,skill,left:funds-skill}; }
+function sxCost(S,s){ const passes=sxR(sxPasses(s)*sxN(S.settings.passCost)), decal=s.decal==='Club Paid'?sxDecalOf(S,s):0, funds=sxR(sxN(s.cash)-passes-decal), skill=sxPz(S).filter(p=>p.sponsor===s.id).reduce((t,p)=>t+sxPlan(p),0); return {passes,decal,funds,skill,left:funds-skill}; }
 const sxPer=p=>p.base===''||p.base==null?null:sxN(p.base)*(1+sxN(p.tax));
 const sxPlan=p=>{ const w=sxPer(p); return w==null?0:w*sxN(p.weeks); };
 const sxStep=p=>p.set==='Set 1'||p.set==='Set 2'?2:1;
@@ -7745,7 +7776,8 @@ function sxPay(S,s){ // what has come in against the cash pledge
   if(!cash) return ''; const g=sxLed(s.id).cash; return g>=cash-0.005?'Yes':g>0.005?'Partial':'No'; }
 function sxWarn(S,p){ const w=[], s=sxGet(S,p.sponsor), e=sxEnd(p), st=sxN(p.start); if(!s) w.push('No sponsor');
   if(!e) w.push('Schedule incomplete'); else if(e>sxN(S.settings.weeks)||(p.set==='Set 1'&&st%2===0)||(p.set==='Set 2'&&st%2===1)) w.push('Check weeks');
-  if(sxOn(s)&&p.hole&&sxPz(S).some(x=>x.id!==p.id&&sxOn(sxGet(S,x.sponsor))&&sxN(x.hole)===sxN(p.hole)&&String(x.skill).trim().toLowerCase()===String(p.skill).trim().toLowerCase()&&sxWeeks(x).some(k=>sxWeeks(p).includes(k)))) w.push('Same hole, skill and week as another prize');
+  if(sxLg(s)==='wed'&&sxN(p.hole)>9) w.push('Wednesday plays holes 1 to 9');
+  if(sxOn(s)&&p.hole&&sxPz(S).some(x=>x.id!==p.id&&sxLg(sxGet(S,x.sponsor))===sxLg(s)&&sxOn(sxGet(S,x.sponsor))&&sxN(x.hole)===sxN(p.hole)&&String(x.skill).trim().toLowerCase()===String(p.skill).trim().toLowerCase()&&sxWeeks(x).some(k=>sxWeeks(p).includes(k)))) w.push('Same hole, skill and week as another prize');
   return w; }
 function sxSums(S){ const A=sxLive(S).filter(sxOn), f=(R,g)=>sxR(R.reduce((t,s)=>t+g(s),0)), Y=A.filter(s=>s.status==='Yes'), M=A.filter(s=>s.status==='Maybe');
   const k=R=>({n:R.length,cash:f(R,s=>sxN(s.cash)),ink:f(R,s=>sxN(s.inkind)),passes:f(R,sxPasses),pass:f(R,s=>sxCost(S,s).passes),nd:R.filter(s=>s.decal==='Club Paid').length,decal:f(R,s=>sxCost(S,s).decal),funds:f(R,s=>sxCost(S,s).funds),skill:f(R,s=>sxCost(S,s).skill),left:f(R,s=>sxCost(S,s).left)});
@@ -7758,11 +7790,11 @@ const sxTag=s=>`<span class="sxt ${{Yes:'y',Maybe:'m',No:'n'}[s]||''}">${acEsc(S
 const sxOpt=(L,v,blank)=>(blank!=null?`<option value="">${acEsc(blank)}</option>`:'')+L.map(o=>{ const [a,b]=Array.isArray(o)?o:[o,o]; return `<option value="${acEsc(a)}"${String(a)===String(v==null?'':v)?' selected':''}>${acEsc(b)}</option>`; }).join('');
 const sxStatOpts=SX_STAT.map(s=>[s,SX_SLBL[s]||s]);
 function renderSponsors(){
-  const el=document.getElementById('sx-root'); if(!el) return; const S=sxS();
+  const el=document.getElementById('sx-root'); if(!el) return; const S=sxShown();
   if(!S){ el.innerHTML=sxCard('Sponsors','nothing on this device yet',`<p style="margin-bottom:10px;font-size:13px;line-height:1.5;">Load last year's sponsor file first, then start the new season from it. You can choose the tracker's <b>.html</b> file or the backup made on its Backup &amp; Export page. To start with an empty list, use the second button.</p><div class="ac-form">${sxBtn('⬆ Load sponsor file',"document.getElementById('sx-file').click()")}${sxBtn('Start an empty season','sxNewSeason()',1)}</div><div class="ac-note">The list stays on this device. It is never published to the public page or GitHub.</div>`); return; }
   const pages=[['overview','Overview'],['list','Sponsors'],['prizes','Skill prizes'],['follow','Follow-ups'],['files','Settings & files']];
-  el.innerHTML=`<div class="sxbar no-print"><label>Season <select onchange="sxSeason(this.value)">${sxOpt(Object.keys(sx.seasons).sort().reverse().map(k=>[k,k+(sx.seasons[k].hist?' (history)':'')]),sx.cur)}</select></label>${pages.map(p=>`<button type="button" class="${sxPage===p[0]?'on':''}" onclick="sxGo('${p[0]}')">${p[1]}</button>`).join('')}<button type="button" onclick="sxPrint()" title="Print this page">🖨</button></div>`+
-    (S.hist?`<div class="ac-warn">${acEsc(sx.cur)} is kept as history. Nothing in it is posted to Accounting and it cannot be changed.${Object.values(sx.seasons).some(x=>!x.hist)?'':' '+sxBtn('Start the new season from this list','sxNewSeason()',0,'style="margin-left:6px;"')}</div>`:'')+
+  el.innerHTML=`<div class="sxbar no-print"><label>Season <select onchange="sxSeason(this.value)">${sxOpt(Object.keys(sx.seasons).sort().reverse().map(k=>[k,k+(sx.seasons[k].hist?' (history)':'')]),sx.cur)}</select></label><label>Show <select onchange="sxF.lg=this.value;renderSponsors()">${sxOpt(SX_LG,sxF.lg,'Sunday and Wednesday')}</select></label>${pages.map(p=>`<button type="button" class="${sxPage===p[0]?'on':''}" onclick="sxGo('${p[0]}')">${p[1]}</button>`).join('')}<button type="button" onclick="sxPrint()" title="Print this page">🖨</button></div>`+
+    (S.hist?`<div class="ac-warn">${acEsc(sx.cur)} is a past season. You can edit it, but nothing here is posted to Accounting or changes another season.${Object.values(sx.seasons).some(x=>!x.hist)?'':' '+sxBtn('Start the new season from this list','sxNewSeason()',0,'style="margin-left:6px;"')}</div>`:'')+
     `<div id="sx-page">${({overview:sxOverview,list:sxList,prizes:sxPrizes,follow:sxFollow,files:sxFiles}[sxPage])(S)}</div>`;
 }
 function sxGo(p){ sxPage=p; renderSponsors(); const c=document.querySelector('.content'); if(c) c.scrollTop=0; }
@@ -7771,7 +7803,7 @@ function sxPrint(){ document.body.classList.add('sx-print'); window.print(); }
 window.addEventListener('afterprint',()=>document.body.classList.remove('sx-print'));
 const sxOut=S=>sxLive(S).filter(s=>s.status==='Yes'&&(S.hist?s.paid!=='Yes':(sxPay(S,s)==='No'||sxPay(S,s)==='Partial')));
 const sxDue=S=>sxLive(S).filter(s=>s.status!=='Yes'&&s.status!=='No'&&s.followup&&s.followup<=acIso(new Date()));
-const sxNoDecal=S=>S.hist?[]:sxLive(S).filter(s=>s.status==='Yes'&&(s.decal==='Club Paid'||s.decal==='Charged to Sponsor')&&!sxLed(s.id).decal);
+const sxNoDecal=S=>S.hist?[]:sxLive(S).filter(s=>s.status==='Yes'&&(s.decal==='Club Paid'||s.decal==='Charged to Sponsor')&&sxDecalOf(S,s)>0&&!sxLed(s.id).decal);
 function sxOverview(S){
   const t=sxSums(S), L=sxLive(S), c=k=>L.filter(s=>s.status===k).length, neg=v=>v<-0.005?'neg':'pos';
   let h='<div class="ac-cards">'+sxStatCard('Cash pledged',acM(t.T.cash),'confirmed and maybe')+(S.hist?'':sxStatCard('Collected',acM(t.got),'from Accounting','pos')+sxStatCard('Still to collect',acM(t.due),'confirmed sponsors',t.due>0.005?'neg':'pos'))+
@@ -7780,8 +7812,8 @@ function sxOverview(S){
   const du=sxDue(S).length, ou=sxOut(S).length, nd=sxNoDecal(S);
   h+=`<div class="ac-warn" style="background:var(--gold-l);">${ou} confirmed sponsor${ou===1?'':'s'} not fully ${S.hist?'collected or not verified':'paid'}. ${du} follow-up${du===1?'':'s'} due. ${sxBtn('Review','sxGo(\'follow\')',1,'style="padding:3px 9px;margin-left:6px;"')}</div>`;
   const r=(n,k)=>`<tr><td>${n}</td><td class="r">${acM(t.Y[k])}</td><td class="r">${acM(t.M[k])}</td><td class="r"><b>${acM(t.T[k])}</b></td></tr>`;
-  h+=sxCard('Sponsor money','pledges, not necessarily collected','<div class="ac-scroll"><table class="ac">'+acTh([['',0],['Confirmed',1],['Maybe',1],['Total',1]])+r('Cash pledged','cash')+r('In-kind value','ink')+`<tr><td>Passes: ${t.T.passes} at ${acM(S.settings.passCost)}</td><td class="r">−${acM(t.Y.pass)}</td><td class="r">−${acM(t.M.pass)}</td><td class="r"><b>−${acM(t.T.pass)}</b></td></tr><tr><td>Club-paid decals: ${t.T.nd} at ${acM(S.settings.decalCost)}</td><td class="r">−${acM(t.Y.decal)}</td><td class="r">−${acM(t.M.decal)}</td><td class="r"><b>−${acM(t.T.decal)}</b></td></tr>`+r('Available for prizes','funds')+`</table></div><div class="ac-note">Change the pass cost, decal cost and sponsor levels under <a href="#" onclick="sxGo('files');return false;">Settings &amp; files</a>.</div>`);
-  if(nd.length) h+=sxCard('Decals not in Accounting yet',nd.length+' confirmed sponsor'+(nd.length===1?'':'s'),`<p style="font-size:12px;margin-bottom:6px;">${nd.map(s=>acEsc(sxName(s))).join(', ')}</p><div class="ac-form"><label>Date bought<input type="date" id="sx-dd" value="${acIso(new Date())}"></label><label>Paid from<select id="sx-df">${sxBanks('Cash from weekly play')}</select></label>${sxBtn(`Record ${nd.length} decal${nd.length===1?'':'s'}, ${acM(nd.length*sxN(S.settings.decalCost))}`,'sxDecalAll()')}</div>`);
+  h+=sxCard('Sponsor money','pledges, not necessarily collected','<div class="ac-scroll"><table class="ac">'+acTh([['',0],['Confirmed',1],['Maybe',1],['Total',1]])+r('Cash pledged','cash')+r('In-kind value','ink')+`<tr><td>Passes: ${t.T.passes} at ${acM(S.settings.passCost)}</td><td class="r">−${acM(t.Y.pass)}</td><td class="r">−${acM(t.M.pass)}</td><td class="r"><b>−${acM(t.T.pass)}</b></td></tr><tr><td>Club-paid decals: ${t.T.nd}</td><td class="r">−${acM(t.Y.decal)}</td><td class="r">−${acM(t.M.decal)}</td><td class="r"><b>−${acM(t.T.decal)}</b></td></tr>`+r('Available for prizes','funds')+`</table></div><div class="ac-note">Change the pass cost, decal cost and sponsor levels under <a href="#" onclick="sxGo('files');return false;">Settings &amp; files</a>.</div>`);
+  if(nd.length) h+=sxCard('Decals not in Accounting yet',nd.length+' confirmed sponsor'+(nd.length===1?'':'s'),`<p style="font-size:12px;margin-bottom:6px;">${nd.map(s=>acEsc(sxName(s))+' '+acM(sxDecalOf(S,s))).join(', ')}</p><div class="ac-form"><label>Date bought<input type="date" id="sx-dd" value="${acIso(new Date())}"></label><label>Paid from<select id="sx-df">${sxBanks('Cash from weekly play')}</select></label>${sxBtn(`Record ${nd.length} decal${nd.length===1?'':'s'}, ${acM(nd.reduce((t,s)=>t+sxDecalOf(S,s),0))}`,'sxDecalAll()')}</div>`);
   const W=L.filter(s=>sxOn(s)&&sxCost(S,s).left<-0.005);
   h+=sxCard('Over budget','planned prizes cost more than the sponsor brings in',W.length?'<div class="ac-scroll"><table class="ac">'+acTh([['Sponsor'],['Available',1],['Prizes',1],['Left',1],['']])+W.map(s=>{ const k=sxCost(S,s); return `<tr><td>${acEsc(sxName(s))}</td><td class="r">${acM(k.funds)}</td><td class="r">${acM(k.skill)}</td><td class="r neg"><b>${acM(k.left)}</b></td><td>${sxBtn('Open',`sxEdit('${s.id}')`,1,'style="padding:3px 9px;"')}</td></tr>`; }).join('')+'</table></div>':'<div class="ac-note" style="margin:0;">None.</div>');
   return h; }
@@ -7790,27 +7822,27 @@ function sxRows(S){ const q=sxF.q.toLowerCase();
   R.sort((a,b)=>sxF.sort==='cash'?sxN(b.cash)-sxN(a.cash):sxF.sort==='left'?sxCost(S,a).left-sxCost(S,b).left:sxName(a).localeCompare(sxName(b)));
   const tot=R.filter(sxOn);
   return `<div class="ac-note" style="margin:0 0 6px;">${R.length} of ${sxLive(S).length} sponsors</div><div class="ac-scroll"><table class="ac">`+acTh([['Sponsor'],['Status'],['Pledged',1],[S.hist?'Collected':'Received',1],['In-kind',1],['Passes',1],['Available',1],['Prizes',1],['Left',1],['']])+R.map(s=>{ const k=sxCost(S,s), g=sxLed(s.id), p=sxPay(S,s), dim=s.status==='No'?' class="sxno"':'';
-    return `<tr${dim}><td class="sxn"><b>${acEsc(sxName(s))}</b><small>${acEsc(s.contribution||s.type||'')}</small></td><td>${S.hist?sxTag(s.status):`<select onchange="sxSetStat('${s.id}',this.value)" aria-label="Status of ${acEsc(sxName(s))}">${sxOpt(sxStatOpts,s.status)}</select>`}</td><td class="r">${acM(s.cash)}</td><td class="r ${p==='Yes'?'pos':p==='No'&&s.status==='Yes'?'neg':''}">${S.hist?acEsc(p||'—'):acM(g.cash)}</td><td class="r">${acM(s.inkind)}</td><td class="r">${S.hist?sxPasses(s):g.passes+' / '+sxPasses(s)}</td>${sxOn(s)?`<td class="r">${acM(k.funds)}</td><td class="r">${acM(k.skill)}</td><td class="r ${k.left<-0.005?'neg':''}">${acM(k.left)}</td>`:'<td class="r">—</td><td class="r">—</td><td class="r">—</td>'}<td>${sxBtn(S.hist?'View':'Open',`sxEdit('${s.id}')`,1,'style="padding:3px 9px;"')}${!S.hist&&s.status==='Yes'&&p!=='Yes'&&sxN(s.cash)?' '+sxBtn('$ Payment',`sxPayForm('${s.id}')`,0,'style="padding:3px 9px;"'):''}</td></tr>`; }).join('')+
+    return `<tr${dim}><td class="sxn"><b>${acEsc(sxName(s))}</b><small>${[sxDay(s),acEsc(s.contribution||s.type||'')].filter(Boolean).join(' · ')}</small></td><td>${`<select onchange="sxSetStat('${s.id}',this.value)" aria-label="Status of ${acEsc(sxName(s))}">${sxOpt(sxStatOpts,s.status)}</select>`}</td><td class="r">${acM(s.cash)}</td><td class="r ${p==='Yes'?'pos':p==='No'&&s.status==='Yes'?'neg':''}">${S.hist?acEsc(p||'—'):acM(g.cash)}</td><td class="r">${acM(s.inkind)}</td><td class="r">${S.hist?sxPasses(s):g.passes+' / '+sxPasses(s)}</td>${sxOn(s)?`<td class="r">${acM(k.funds)}</td><td class="r">${acM(k.skill)}</td><td class="r ${k.left<-0.005?'neg':''}">${acM(k.left)}</td>`:'<td class="r">—</td><td class="r">—</td><td class="r">—</td>'}<td>${sxBtn('Open',`sxEdit('${s.id}')`,1,'style="padding:3px 9px;"')}${!S.hist&&s.status==='Yes'&&p!=='Yes'&&sxN(s.cash)?' '+sxBtn('$ Payment',`sxPayForm('${s.id}')`,0,'style="padding:3px 9px;"'):''}</td></tr>`; }).join('')+
     (R.length?`<tr class="tot"><td colspan="2">Confirmed and maybe</td><td class="r">${acM(tot.reduce((t,s)=>t+sxN(s.cash),0))}</td><td></td><td class="r">${acM(tot.reduce((t,s)=>t+sxN(s.inkind),0))}</td><td class="r">${tot.reduce((t,s)=>t+sxPasses(s),0)}</td><td class="r">${acM(tot.reduce((t,s)=>t+sxCost(S,s).funds,0))}</td><td class="r">${acM(tot.reduce((t,s)=>t+sxCost(S,s).skill,0))}</td><td class="r">${acM(tot.reduce((t,s)=>t+sxCost(S,s).left,0))}</td><td></td></tr>`:'<tr><td colspan="10" style="color:var(--mut)">No matching sponsors.</td></tr>')+'</table></div>'; }
-function sxList(S){ return sxCard('Sponsors',S.hist?'history':'passes show given / promised',`<div class="ac-form no-print" style="margin:0 0 10px;"><label>Search<input type="text" value="${acEsc(sxF.q)}" oninput="sxF.q=this.value;sxReRows()" placeholder="Name, contact or email"></label><label>Status<select onchange="sxF.st=this.value;sxReRows()">${sxOpt(sxStatOpts,sxF.st,'All')}</select></label><label>Type<select onchange="sxF.ty=this.value;sxReRows()">${sxOpt(SX_TYPES,sxF.ty,'All')}</select></label><label>Paid<select onchange="sxF.pay=this.value;sxReRows()">${sxOpt([['Yes','Paid'],['Partial','Part paid'],['No','Not paid']],sxF.pay,'All')}</select></label><label>Sort<select onchange="sxF.sort=this.value;sxReRows()">${sxOpt([['name','Name'],['cash','Cash pledged'],['left','Left over']],sxF.sort)}</select></label>${S.hist?'':sxBtn('+ Add sponsor','sxEdit()')}</div><div id="sx-rows">${sxRows(S)}</div>`); }
-function sxReRows(){ const e=document.getElementById('sx-rows'); if(e) e.innerHTML=sxPage==='list'?sxRows(sxS()):sxPage==='prizes'?sxPRows(sxS()):sxFRows(sxS()); }
-function sxSetStat(id,v){ const S=sxS(), s=sxGet(S,id); if(!s||S.hist) return; s.status=v; s.upd=Date.now(); sxSave(); sxReRows(); }
+function sxList(S){ return sxCard('Sponsors',S.hist?'history':'passes show given / promised',`<div class="ac-form no-print" style="margin:0 0 10px;"><label>Search<input type="text" value="${acEsc(sxF.q)}" oninput="sxF.q=this.value;sxReRows()" placeholder="Name, contact or email"></label><label>Status<select onchange="sxF.st=this.value;sxReRows()">${sxOpt(sxStatOpts,sxF.st,'All')}</select></label><label>Type<select onchange="sxF.ty=this.value;sxReRows()">${sxOpt(SX_TYPES,sxF.ty,'All')}</select></label><label>Paid<select onchange="sxF.pay=this.value;sxReRows()">${sxOpt([['Yes','Paid'],['Partial','Part paid'],['No','Not paid']],sxF.pay,'All')}</select></label><label>Sort<select onchange="sxF.sort=this.value;sxReRows()">${sxOpt([['name','Name'],['cash','Cash pledged'],['left','Left over']],sxF.sort)}</select></label>${sxBtn('+ Add sponsor','sxEdit()')}</div><div id="sx-rows">${sxRows(S)}</div>`); }
+function sxReRows(){ const e=document.getElementById('sx-rows'); if(e) e.innerHTML=sxPage==='list'?sxRows(sxShown()):sxPage==='prizes'?sxPRows(sxShown()):sxFRows(sxShown()); }
+function sxSetStat(id,v){ const S=sxS(), s=sxGet(S,id); if(!s) return; s.status=v; s.upd=Date.now(); sxSave(); sxReRows(); }
 function sxPRows(S){ const q=sxF.pq.toLowerCase(), wk=sxN(sxF.wk);
   const R=sxPz(S).filter(p=>{ const s=sxGet(S,p.sponsor); return (!q||[sxName(s),p.skill,p.prize,p.hole].some(v=>String(v==null?'':v).toLowerCase().includes(q)))&&(!wk||(sxOn(s)&&sxWeeks(p).includes(wk))); }).sort((a,b)=>(sxN(a.hole)||99)-(sxN(b.hole)||99)||sxN(a.start)-sxN(b.start));
   const act=R.filter(p=>sxOn(sxGet(S,p.sponsor)));
-  return `<div class="ac-note" style="margin:0 0 6px;">${R.length} prize${R.length===1?'':'s'}${wk?' in week '+wk:''}. Planned cost ${acM(act.reduce((t,p)=>t+(wk?(sxPer(p)||0):sxPlan(p)),0))}, counting confirmed and maybe sponsors only.</div><div class="ac-scroll"><table class="ac">`+acTh([['Hole'],['Skill'],['Sponsor'],['Prize'],['Weeks'],['Cost / week',1],['Season',1],['Given as'],['']])+(R.map(p=>{ const s=sxGet(S,p.sponsor), w=sxWarn(S,p), pw=sxPer(p); return `<tr${sxOn(s)?'':' class="sxno"'}><td>${acEsc(p.hole||'—')}</td><td class="sxw">${acEsc(p.skill)}</td><td class="sxn">${acEsc(sxName(s))}${s&&s.status!=='Yes'?`<small>${acEsc(SX_SLBL[s.status]||s.status)}</small>`:''}</td><td class="sxw">${acEsc(p.prize)}${w.length?`<small class="neg">⚠ ${acEsc(w.join('. '))}</small>`:''}</td><td>${p.set==='Every Week'?'':acEsc(p.set)+', '}${acEsc(p.start||'?')}–${sxEnd(p)||'?'}</td><td class="r">${pw==null?'—':acM(pw)}</td><td class="r">${acM(sxPlan(p))}</td><td>${acEsc(p.delivery||'—')}</td><td>${S.hist?'':sxBtn('Edit',`sxPEdit('${p.id}')`,1,'style="padding:3px 9px;"')}</td></tr>`; }).join('')||'<tr><td colspan="9" style="color:var(--mut)">No prizes here yet.</td></tr>')+'</table></div>'; }
-function sxPrizes(S){ return sxCard('Skill prizes','Set 1 is odd weeks, Set 2 is even weeks',`<div class="ac-form no-print" style="margin:0 0 10px;"><label>Search<input type="text" value="${acEsc(sxF.pq)}" oninput="sxF.pq=this.value;sxReRows()" placeholder="Sponsor, hole or prize"></label><label>Week<select onchange="sxF.wk=this.value;sxReRows()">${sxOpt(Array.from({length:sxN(S.settings.weeks)},(_,i)=>i+1),sxF.wk,'All season')}</select></label>${S.hist?'':sxBtn('+ Add prize','sxPEdit()')}</div><div id="sx-rows">${sxPRows(S)}</div><div class="ac-note">On the weekly sheet, each hole's prize list offers the sponsors planned here, and "Fill from sponsor plan" fills the whole week.</div>`); }
+  return `<div class="ac-note" style="margin:0 0 6px;">${R.length} prize${R.length===1?'':'s'}${wk?' in week '+wk:''}. Planned cost ${acM(act.reduce((t,p)=>t+(wk?(sxPer(p)||0):sxPlan(p)),0))}, counting confirmed and maybe sponsors only.</div><div class="ac-scroll"><table class="ac">`+acTh([['Hole'],['Skill'],['Sponsor'],['Prize'],['Weeks'],['Cost / week',1],['Season',1],['Given as'],['']])+(R.map(p=>{ const s=sxGet(S,p.sponsor), w=sxWarn(S,p), pw=sxPer(p); return `<tr${sxOn(s)?'':' class="sxno"'}><td>${acEsc(p.hole||'—')}</td><td class="sxw">${acEsc(p.skill)}</td><td class="sxn">${acEsc(sxName(s))}${s&&s.status!=='Yes'?`<small>${acEsc(SX_SLBL[s.status]||s.status)}</small>`:''}${sxLg(s)==='wed'?'<small>Wednesday</small>':''}</td><td class="sxw">${acEsc(p.prize)}${w.length?`<small class="neg">⚠ ${acEsc(w.join('. '))}</small>`:''}</td><td>${p.set==='Every Week'?'':acEsc(p.set)+', '}${acEsc(p.start||'?')}–${sxEnd(p)||'?'}</td><td class="r">${pw==null?'—':acM(pw)}</td><td class="r">${acM(sxPlan(p))}</td><td>${acEsc(p.delivery||'—')}</td><td>${sxBtn('Edit',`sxPEdit('${p.id}')`,1,'style="padding:3px 9px;"')}</td></tr>`; }).join('')||'<tr><td colspan="9" style="color:var(--mut)">No prizes here yet.</td></tr>')+'</table></div>'; }
+function sxPrizes(S){ return sxCard('Skill prizes','Set 1 is odd weeks, Set 2 is even weeks',`<div class="ac-form no-print" style="margin:0 0 10px;"><label>Search<input type="text" value="${acEsc(sxF.pq)}" oninput="sxF.pq=this.value;sxReRows()" placeholder="Sponsor, hole or prize"></label><label>Week<select onchange="sxF.wk=this.value;sxReRows()">${sxOpt(Array.from({length:sxN(S.settings.weeks)},(_,i)=>i+1),sxF.wk,'All season')}</select></label>${sxBtn('+ Add prize','sxPEdit()')}</div><div id="sx-rows">${sxPRows(S)}</div><div class="ac-note">On the weekly sheet, each hole's prize list offers the sponsors planned here, and "Fill from sponsor plan" fills the whole week.</div>`); }
 function sxFRows(S){ const q=sxF.fq.toLowerCase(), m=s=>!q||[sxName(s),s.anon?'':s.contact,s.anon?'':s.email].some(v=>String(v||'').toLowerCase().includes(q)), td=acIso(new Date());
   const A=sxLive(S).filter(s=>s.status!=='Yes'&&s.status!=='No'&&m(s)).sort((a,b)=>(a.followup||'9999').localeCompare(b.followup||'9999')||sxName(a).localeCompare(sxName(b))), B=sxOut(S).filter(m);
-  const t=(R,pay)=>R.length?'<div class="ac-scroll"><table class="ac">'+acTh([['Sponsor'],['Contact'],['Email'],[pay?'Paid':'Status'],['Follow up'],['Notes'],['']])+R.map(s=>`<tr><td class="sxn"><b>${acEsc(sxName(s))}</b></td><td class="sxw">${acEsc(s.anon?'Private':s.contact||'—')}</td><td class="sxw">${acEsc(s.anon?'Private':s.email||'—')}</td><td>${pay?(S.hist?acEsc(s.paid||'Not recorded'):acM(sxLed(s.id).cash)+' of '+acM(s.cash)):sxTag(s.status)}</td><td class="${s.followup&&s.followup<=td&&!pay?'neg':''}">${acEsc(s.followup||'—')}</td><td class="sxw">${acEsc((pay?s.paymentNotes||s.notes:s.notes||s.outreach)||'—')}</td><td>${!S.hist&&pay?sxBtn('$ Payment',`sxPayForm('${s.id}')`,0,'style="padding:3px 9px;"')+' ':''}${sxBtn(S.hist?'View':'Open',`sxEdit('${s.id}')`,1,'style="padding:3px 9px;"')}</td></tr>`).join('')+'</table></div>':'<div class="ac-note" style="margin:0;">Nothing here.</div>';
+  const t=(R,pay)=>R.length?'<div class="ac-scroll"><table class="ac">'+acTh([['Sponsor'],['Contact'],['Email'],[pay?'Paid':'Status'],['Follow up'],['Notes'],['']])+R.map(s=>`<tr><td class="sxn"><b>${acEsc(sxName(s))}</b></td><td class="sxw">${acEsc(s.anon?'Private':s.contact||'—')}</td><td class="sxw">${acEsc(s.anon?'Private':s.email||'—')}</td><td>${pay?(S.hist?acEsc(s.paid||'Not recorded'):acM(sxLed(s.id).cash)+' of '+acM(s.cash)):sxTag(s.status)}</td><td class="${s.followup&&s.followup<=td&&!pay?'neg':''}">${acEsc(s.followup||'—')}</td><td class="sxw">${acEsc((pay?s.paymentNotes||s.notes:s.notes||s.outreach)||'—')}</td><td>${!S.hist&&pay?sxBtn('$ Payment',`sxPayForm('${s.id}')`,0,'style="padding:3px 9px;"')+' ':''}${sxBtn('Open',`sxEdit('${s.id}')`,1,'style="padding:3px 9px;"')}</td></tr>`).join('')+'</table></div>':'<div class="ac-note" style="margin:0;">Nothing here.</div>';
   return sxCard('Waiting for an answer',A.length+' sponsors',t(A,false))+sxCard(S.hist?'Payment not complete or not verified':'Confirmed but not fully paid',B.length+' sponsors',t(B,true)); }
 function sxFollow(S){ return `<div class="ac-form no-print" style="margin:0 0 12px;"><label>Search<input type="text" value="${acEsc(sxF.fq)}" oninput="sxF.fq=this.value;sxReRows()" placeholder="Name, contact or email"></label></div><div id="sx-rows">${sxFRows(S)}</div>`; }
-function sxFiles(S){ const T=S.settings, dis=S.hist?'disabled':'';
-  return sxCard('Costs and levels',S.hist?'as they were in '+acEsc(sx.cur):'used for new pledges and payments',`<div class="ac-form" style="margin:0;"><label>Pass cost ($)<input type="number" id="sx-pc" min="0" step="0.01" value="${acEsc(T.passCost)}" ${dis} style="width:100px;"></label><label>Decal cost ($)<input type="number" id="sx-dc" min="0" step="0.01" value="${acEsc(T.decalCost)}" ${dis} style="width:100px;"></label><label>Weeks in season<input type="number" id="sx-wk" min="1" max="52" step="1" value="${acEsc(T.weeks)}" ${dis} style="width:90px;"></label><label>First Sunday<input type="date" id="sx-st" value="${acEsc(T.start||'')}" ${dis}></label></div>
-   <div style="font-weight:700;font-size:12px;margin:14px 0 4px;">Sponsor levels</div><table class="ac" style="max-width:360px;"><tr><th>Sponsor pays ($)</th><th>Golf passes</th></tr>${[...T.levels,...(S.hist?[]:[{cash:'',passes:''},{cash:'',passes:''}])].map(l=>`<tr><td><input type="number" class="sx-lc" min="0" step="0.01" value="${acEsc(l.cash)}" ${dis} aria-label="Sponsor pays"></td><td><input type="number" class="sx-lp" min="0" step="1" value="${acEsc(l.passes)}" ${dis} aria-label="Passes"></td></tr>`).join('')}</table>
-   ${S.hist?'':`<div class="ac-form">${sxBtn('Save settings','sxSaveSet()')}</div><div class="ac-note">Clear a row to remove that level. Changing the pass cost updates the plan, but passes already recorded in Accounting keep the value they had.</div>`}`)+
+function sxFiles(S){ const T=S.settings, dis='';
+  return sxCard('Costs and levels',S.hist?'as they were in '+acEsc(sx.cur):'used for new pledges and payments',`<div class="ac-form" style="margin:0;"><label>Pass cost ($)<input type="number" id="sx-pc" min="0" step="0.01" value="${acEsc(T.passCost)}" ${dis} style="width:100px;"></label><label>Usual decal cost ($)<input type="number" id="sx-dc" min="0" step="0.01" value="${acEsc(T.decalCost)}" ${dis} style="width:100px;"></label><label>Weeks in season<input type="number" id="sx-wk" min="1" max="52" step="1" value="${acEsc(T.weeks)}" ${dis} style="width:90px;"></label><label>First Sunday<input type="date" id="sx-st" value="${acEsc(T.start||'')}" ${dis}></label><label>First Wednesday<input type="date" id="sx-stw" value="${acEsc(T.startW||'')}" ${dis}></label></div>
+   <div style="font-weight:700;font-size:12px;margin:14px 0 4px;">Sponsor levels</div><table class="ac" style="max-width:360px;"><tr><th>Sponsor pays ($)</th><th>Golf passes</th></tr>${[...T.levels,{cash:'',passes:''},{cash:'',passes:''}].map(l=>`<tr><td><input type="number" class="sx-lc" min="0" step="0.01" value="${acEsc(l.cash)}" ${dis} aria-label="Sponsor pays"></td><td><input type="number" class="sx-lp" min="0" step="1" value="${acEsc(l.passes)}" ${dis} aria-label="Passes"></td></tr>`).join('')}</table>
+   ${`<div class="ac-form">${sxBtn('Save settings','sxSaveSet()')}</div><div class="ac-note">The usual decal cost is used unless you type a different one in the sponsor's details. Clear a row to remove that level. Changing the pass cost updates the plan, but passes already recorded in Accounting keep the value they had.</div>`}`)+
    sxCard('Files','this list is stored on this device only',`<div class="ac-form" style="margin:0;">${sxBtn('⬇ Back up sponsors and accounting','acExport()')}${sxBtn('⬆ Load sponsor file',"document.getElementById('sx-file').click()",1)}${sxBtn('Sponsor list (Excel)','sxCsv()',1)}${sxBtn('Skill prizes (Excel)','sxCsvP()',1)}</div><div class="ac-note">To move to another device or combine two people's entries, back up on one and use <b>Merge ledger</b> in Accounting on the other. The newest change to each sponsor wins. Nothing is published, and the backup has contact details in it, so don't put it on GitHub.</div>`)+
-   sxCard('Seasons','',`<div class="ac-form" style="margin:0;">${sxBtn('Start a new season from '+acEsc(sx.cur),'sxNewSeason()',1)}</div><div class="ac-note">Copies every sponsor and prize, marks them all "To contact" and clears pledges, payments and dates. ${acEsc(sx.cur)} stays as it is.</div>`); }
+   sxCard('Seasons','',`${!S.hist&&sxPrev()?`<div class="ac-form" style="margin:0;">${sxBtn('Start '+acEsc(sx.cur)+' over from '+acEsc(sxPrev()),'sxRedo()')}</div><div class="ac-note" style="margin-bottom:12px;">Use this after correcting ${acEsc(sxPrev())}. It replaces the ${acEsc(sx.cur)} sponsors and prizes with a fresh copy, and only works until money is recorded for ${acEsc(sx.cur)}.</div>`:''}<div class="ac-form" style="margin:0;">${sxBtn('Start a new season from '+acEsc(sx.cur),'sxNewSeason()',1)}</div><div class="ac-note">Copies every sponsor and prize, marks them all "To contact" and clears pledges, payments and dates. ${acEsc(sx.cur)} stays as it is.</div>`); }
 // ── Dialogs ──
 function sxShow(title,body,foot){ const m=document.getElementById('sx-modal'); m.innerHTML=`<div class="sxd" role="dialog" aria-modal="true" aria-label="${acEsc(title)}"><div class="sxh"><b>${acEsc(title)}</b><button type="button" onclick="sxClose()" aria-label="Close">✕</button></div><div class="sxb">${body}</div><div class="sxf">${foot}</div></div>`; m.style.display='flex'; }
 function sxClose(){ const m=document.getElementById('sx-modal'); m.style.display='none'; m.innerHTML=''; sxEd=null; }
@@ -7820,24 +7852,25 @@ const sxSel=(l,k,L,v,b,x)=>`<label>${l}<select id="sxe-${k}" ${x||''}>${sxOpt(L.
 const sxTxt=(l,k,v)=>`<label class="w3">${l}<textarea id="sxe-${k}" rows="2">${acEsc(v||'')}</textarea></label>`;
 const sxV=k=>String((document.getElementById('sxe-'+k)||{}).value||'').trim();
 const sxNumOr=k=>{ const v=sxV(k); return v===''?'':Math.max(0,sxN(v)); };
-function sxEdit(id){ const S=sxS(), s=id?sxGet(S,id):{name:'',status:'Contacted',type:'',cash:'',inkind:'',passes:'',decal:'',contribution:''}; if(!s) return; sxEd={k:'s',id:id||null};
+function sxEdit(id){ const S=sxS(), s=id?sxGet(S,id):{name:'',status:'Contacted',lg:sxF.lg||'sun',type:'',cash:'',inkind:'',passes:'',decal:'',contribution:''}; if(!s) return; sxEd={k:'s',id:id||null};
   const g=id?sxLed(id):null, lv=S.settings.levels.map(l=>[l.cash+','+l.passes,acM(l.cash).replace('.00','')+' = '+l.passes+' passes']), pz=id?sxPz(S).filter(p=>p.sponsor===id):[];
   const E=id&&!S.hist?acct.entries.filter(e=>e.sx&&e.sx.s===sx.cur&&e.sx.id===id&&(e.sx.k==='pay'||e.sx.k==='dpay'||e.sx.k==='decal'||e.sx.k==='cert')):[];
-  sxShow(id?(S.hist?'':'Edit ')+sxName(s):'Add sponsor',
+  sxShow(id?'Edit '+sxName(s)+(S.hist?' ('+sx.cur+')':''):'Add sponsor',
    (id&&!S.hist?`<div class="sxmoney"><span>Received <b>${acM(g.cash)}</b> of ${acM(s.cash)}</span><span>Passes given <b>${g.passes}</b> of ${sxPasses(s)}</span><span>${sxBtn('$ Record payment',`sxPayForm('${id}')`)} ${sxBtn('🎟 Certificates received',`sxCertForm('${id}')`,1)}</span>${E.length?`<table class="ac">${E.map(e=>`<tr><td>${acShort(acDay(e.date))} ${acDay(e.date).getFullYear()}</td><td class="sxw">${acEsc((e.memo||e.note||'').split(' — ')[0])}</td><td class="r">${acM(e.amount)}</td></tr>`).join('')}</table><small>To change or delete one of these, use the Transaction Log in Accounting.</small>`:''}</div>`:'')+
-   `<fieldset class="sxg" ${S.hist?'disabled':''}>`+sxFld(s.anon?'Name (private, shown as "Anonymous donor")':'Sponsor name','name',s.name,'text','maxlength="120"','w2')+sxSel('Status','status',sxStatOpts,s.status)+
+   '<fieldset class="sxg">'+sxFld(s.anon?'Name (private, shown as "Anonymous donor")':'Sponsor name','name',s.name,'text','maxlength="120"','w2')+sxSel('Status','status',sxStatOpts,s.status)+
    `<label class="w3 sxck"><input type="checkbox" id="sxe-anon" ${s.anon?'checked':''}> Keep this sponsor anonymous everywhere, including printouts and Accounting</label>`+
-   sxSel('Type','type',SX_TYPES,s.type,'—')+`<label>Level<select id="sxe-lvl" onchange="sxLvl(this.value)">${sxOpt(lv,sxN(s.cash)?s.cash+','+s.passes:'','Custom')}</select></label>`+sxSel('Decal','decal',SX_DECAL,s.decal,'—')+
-   sxFld('Cash pledged ($)','cash',s.cash,'number','min="0" step="0.01"')+sxFld('Golf passes','passes',s.passes,'number','min="0" step="1"')+sxFld('In-kind value ($)','inkind',s.inkind,'number','min="0" step="0.01"')+
+   sxSel('Sponsors which day','lg',SX_LG,sxLg(s))+sxSel('Type','type',SX_TYPES,s.type,'—')+`<label>Level<select id="sxe-lvl" onchange="sxLvl(this.value)">${sxOpt(lv,sxN(s.cash)?s.cash+','+s.passes:'','Custom')}</select></label>`+
+   sxFld('Cash pledged ($)','cash',s.cash,'number','min="0" step="0.01"')+sxFld('Golf passes','passes',s.passes,'number','min="0" step="1"')+sxFld('In-kind value ($)','inkind',s.inkind,'number','min="0" step="0.01"')+sxSel('Decal','decal',SX_DECAL,s.decal,'—')+sxFld('Decal cost ($)','decalCost',s.decalCost,'number',`min="0" step="0.01" placeholder="usual ${acM(S.settings.decalCost)}"`)+(S.hist?sxSel('Paid','paid',[['Yes','Paid'],['Partial','Part paid'],['No','Not paid']],s.paid,'Not recorded'):'<span></span>')+
    sxTxt('What they are giving','contribution',s.contribution)+sxFld('Contact','contact',s.contact)+sxFld('Email','email',s.email,'text','','')+sxFld('Follow up on','followup',s.followup,'date')+
    sxSel('Logo received','logo',['Yes','No','N/A'],s.logo,'—')+sxSel('Logo printed','printed',['Yes','No','N/A'],s.printed,'—')+`<span></span>`+sxTxt('Contact history','outreach',s.outreach)+sxTxt('Payment notes','paymentNotes',s.paymentNotes)+sxTxt('Notes','notes',s.notes)+'</fieldset>'+
    (s.last?`<div class="ac-note">Last season: ${acEsc(s.last)}</div>`:'')+(pz.length?`<div class="ac-note"><b>Prizes:</b> ${pz.map(p=>acEsc((p.hole?'hole '+p.hole+', ':'')+p.skill+', '+p.prize)).join('; ')}</div>`:''),
-   S.hist?sxBtn('Close','sxClose()',1):(id?sxBtn('Delete',`sxDel('${id}')`,1,'style="color:#c0392b;border-color:#c0392b;margin-right:auto;"'):'')+sxBtn('Cancel','sxClose()',1)+sxBtn('Save','sxSaveS()')); }
+   (id?sxBtn('Delete',`sxDel('${id}')`,1,'style="color:#c0392b;border-color:#c0392b;margin-right:auto;"'):'')+sxBtn('Cancel','sxClose()',1)+sxBtn('Save','sxSaveS()')); }
 function sxLvl(v){ if(!v) return; const [a,b]=v.split(','); document.getElementById('sxe-cash').value=a; document.getElementById('sxe-passes').value=b; }
-function sxSaveS(){ const S=sxS(); if(!sxEd||S.hist) return; const name=sxV('name'); if(!name){ alert('Enter the sponsor name.'); return; }
+function sxSaveS(){ const S=sxS(); if(!sxEd) return; const name=sxV('name'); if(!name){ alert('Enter the sponsor name.'); return; }
   if(sxLive(S).some(x=>x.id!==sxEd.id&&x.name.toLowerCase()===name.toLowerCase())){ alert('There is already a sponsor with that name.'); return; }
   let s=sxEd.id&&sxGet(S,sxEd.id); if(!s){ s={id:'S'+acId()}; S.sponsors.push(s); }
-  Object.assign(s,{name,anon:document.getElementById('sxe-anon').checked,status:sxV('status'),type:sxV('type'),decal:sxV('decal'),cash:sxNumOr('cash'),passes:sxNumOr('passes'),inkind:sxNumOr('inkind'),upd:Date.now()});
+  Object.assign(s,{name,anon:document.getElementById('sxe-anon').checked,status:sxV('status'),lg:sxV('lg')==='wed'?'wed':'sun',decalCost:sxNumOr('decalCost'),type:sxV('type'),decal:sxV('decal'),cash:sxNumOr('cash'),passes:sxNumOr('passes'),inkind:sxNumOr('inkind'),upd:Date.now()});
+  if(S.hist) s.paid=sxV('paid');
   ['contribution','contact','email','followup','logo','printed','outreach','paymentNotes','notes'].forEach(k=>s[k]=sxV(k));
   sxSave(); sxClose(); renderSponsors(); }
 function sxDel(id){ const S=sxS(), s=sxGet(S,id); if(!s) return; if(sxLed(id).n){ alert('This sponsor has money recorded in Accounting, so it cannot be deleted. Set the status to Declined instead, or delete those entries in Accounting first.'); return; }
@@ -7849,9 +7882,10 @@ function sxDemoStop(){ if(sxDemo()){ alert('Demo mode: nothing is recorded in Ac
 function sxEarned(S,s,cash){ if(cash>=sxN(s.cash)-0.005) return sxPasses(s); let n=0; S.settings.levels.forEach(l=>{ if(cash>=sxN(l.cash)-0.005) n=Math.max(n,sxN(l.passes)); }); return Math.min(n,sxPasses(s)); }
 function sxPayForm(id){ const S=sxS(), s=sxGet(S,id); if(!s||S.hist) return; const g=sxLed(id), due=Math.max(0,sxR(sxN(s.cash)-g.cash)), B=sxBanks(); sxEd={k:'p',id};
   sxShow('Payment from '+sxName(s),(B?'':'<div class="ac-warn">Accounting has no bank account yet. In Accounting, open Balance Sheet, add one (for example "Bank account"), then come back.</div>')+
-   `<div class="sxg">`+sxFld('Date received','date',acIso(new Date()),'date')+sxFld('Amount ($)','amt',due||'','number','min="0" step="0.01" oninput="sxPayCalc()"')+`<label>Paid into<select id="sxe-bank">${B||'<option value="">(none yet)</option>'}</select></label>`+sxSel('What for','for',[['pay','Sponsorship'],['dpay','Their decal']],'pay',null,'onchange="sxPayCalc()"')+sxFld('Passes handed over now','q',Math.max(0,sxEarned(S,s,g.cash+due)-g.passes),'number','min="0" step="1" oninput="sxPayCalc(1)"')+sxFld('Value per pass ($)','val',S.settings.passCost,'number','min="0" step="0.01" oninput="sxPayCalc(1)"')+'</div><div class="ac-note" id="sx-pcalc"></div>',
+   `<div class="sxg">`+sxFld('Date received','date',acIso(new Date()),'date')+sxFld('Amount ($)','amt',due||'','number','min="0" step="0.01" oninput="sxPayCalc()"')+`<label>Paid into<select id="sxe-bank">${B||'<option value="">(none yet)</option>'}</select></label>`+sxSel('What for','for',[['pay','Sponsorship'],['dpay','Their decal']],'pay',null,'onchange="sxPayCalc(\'for\')"')+sxFld('Passes handed over now','q',Math.max(0,sxEarned(S,s,g.cash+due)-g.passes),'number','min="0" step="1" oninput="sxPayCalc(1)"')+sxFld('Value per pass ($)','val',S.settings.passCost,'number','min="0" step="0.01" oninput="sxPayCalc(1)"')+'</div><div class="ac-note" id="sx-pcalc"></div>',
    sxBtn('Cancel','sxClose()',1)+sxBtn('Record in Accounting','sxPaySave()')); sxPayCalc(1); }
-function sxPayCalc(keep){ const S=sxS(), s=sxGet(S,sxEd.id), g=sxLed(s.id), a=sxN(sxV('amt')), d=sxV('for')==='dpay'; const Q=document.getElementById('sxe-q');
+function sxPayCalc(keep){ const S=sxS(), s=sxGet(S,sxEd.id), g=sxLed(s.id), d=sxV('for')==='dpay', Q=document.getElementById('sxe-q'); if(keep==='for') document.getElementById('sxe-amt').value=d?sxDecalOf(S,s):Math.max(0,sxR(sxN(s.cash)-g.cash))||'';
+  if(keep==='for') keep=0; const a=sxN(sxV('amt'));
   if(d) Q.value=0; else if(!keep) Q.value=Math.max(0,sxEarned(S,s,g.cash+a)-g.passes);
   const q=sxN(sxV('q')), L=sxR(q*sxN(sxV('val'))), left=sxR(sxN(s.cash)-g.cash-a);
   document.getElementById('sx-pcalc').innerHTML=`${acM(a)} goes into the bank. ${q?`${q} pass${q===1?'':'es'} (${acM(L)}) ${q===1?'is':'are'} added to what the club may owe the Pro Shop. `:''}The club's net worth changes by ${acM(a-L)}.${d?'':' '+(left>0.005?acM(left)+' will still be owing.':left<-0.005?'<b class="neg">That is '+acM(-left)+' more than the pledge.</b>':'The pledge will be fully paid.')}`; }
@@ -7861,22 +7895,22 @@ function sxPaySave(){ const S=sxS(), s=sxGet(S,sxEd&&sxEd.id); if(!s||sxDemoStop
   const L=sxR(q*val), g=sxLed(s.id); if(k==='pay'&&g.cash+a>sxN(s.cash)+0.005&&!confirm('This is more than '+sxName(s)+' pledged. Record it anyway?')) return;
   if(L>a+0.005&&!confirm('The passes ('+acM(L)+') are worth more than the money received ('+acM(a)+'). Record anyway?')) return;
   const pn=q+(q===1?' pass':' passes')+' @ '+acM(val);
-  acct.entries.push({id:acId(),type:'aent',acct:bank,date,amount:a,memo:'Sponsor paid '+acM(a)+(k==='dpay'?' for decal':q?' for '+pn:'')+tag,grp,lg:'sun',sx:sxTie(s.id,k)});
-  if(q) acct.entries.push({id:acId(),type:'aent',acct:acPassAcct().id,date,amount:L,memo:'Passes owed: '+pn+tag,grp,lg:'sun',sx:sxTie(s.id,'pass',{q})});
+  acct.entries.push({id:acId(),type:'aent',acct:bank,date,amount:a,memo:'Sponsor paid '+acM(a)+(k==='dpay'?' for decal':q?' for '+pn:'')+tag,grp,lg:sxLg(s),sx:sxTie(s.id,k)});
+  if(q) acct.entries.push({id:acId(),type:'aent',acct:acPassAcct().id,date,amount:L,memo:'Passes owed: '+pn+tag,grp,lg:sxLg(s),sx:sxTie(s.id,'pass',{q})});
   acSave(); sxClose(); renderSponsors(); }
 function sxCertForm(id){ const S=sxS(), s=sxGet(S,id); if(!s||S.hist) return; sxEd={k:'c',id}; const m=/(\d+)\s*[-–x×]\s*\$(\d+(?:\.\d+)?)/.exec(s.contribution||'');
   sxShow('Certificates from '+sxName(s),`<div class="sxg">`+sxFld('Date received','date',acIso(new Date()),'date')+sxFld('How many','q',m?m[1]:S.settings.weeks,'number','min="1" step="1"')+sxFld('Face value each ($)','val',m?m[2]:'','number','min="0" step="0.01"')+'</div><div class="ac-note">They go into Certificates on hand at face value. Net worth does not change, because they are owed to winners. On the weekly sheet, choosing this sponsor\'s prize hands one out.</div>',sxBtn('Cancel','sxClose()',1)+sxBtn('Record in Accounting','sxCertSave()')); }
 function sxCertSave(){ const S=sxS(), s=sxGet(S,sxEd&&sxEd.id); if(!s||sxDemoStop()) return; const q=Math.round(sxN(sxV('q'))), v=sxN(sxV('val')), date=sxV('date')||acIso(new Date()); if(!(q>0)||!(v>0)){ alert('Enter how many certificates and the face value of one.'); return; }
   const C=acCertAccts(), grp=acId(), amt=sxR(q*v), nm=sxName(s), memo='Certificates received: '+q+' @ '+acM(v)+' — '+nm;
-  acct.entries.push({id:acId(),type:'aent',acct:C.A.id,date,amount:amt,cq:q,lot:grp,sp:nm,cv:v,memo,grp,lg:'sun',sx:sxTie(s.id,'cert')});
-  acct.entries.push({id:acId(),type:'aent',acct:C.D.id,date,amount:amt,memo,grp,lg:'sun'});
+  acct.entries.push({id:acId(),type:'aent',acct:C.A.id,date,amount:amt,cq:q,lot:grp,sp:nm,cv:v,memo,grp,lg:sxLg(s),sx:sxTie(s.id,'cert')});
+  acct.entries.push({id:acId(),type:'aent',acct:C.D.id,date,amount:amt,memo,grp,lg:sxLg(s)});
   acSave(); sxClose(); renderSponsors(); }
-function sxDecalAll(){ if(sxDemoStop()) return; const S=sxS(), R=sxNoDecal(S), c=sxN(S.settings.decalCost), date=acVal('sx-dd')||acIso(new Date()), from=acVal('sx-df'); if(!R.length||!(c>0)){ alert('Set the decal cost under Settings & files first.'); return; }
-  if(!confirm('Record '+R.length+' decal'+(R.length===1?'':'s')+' as an expense, '+acM(R.length*c)+' in total?')) return;
-  R.forEach(s=>{ const grp=acId(), note='Decal for '+sxName(s); acct.entries.push({id:acId(),type:'exp',date,amount:c,cat:'Signs',note,acct:from||'',grp,lg:'sun',sx:sxTie(s.id,'decal')}); if(from) acct.entries.push({id:acId(),type:'aent',acct:from,date,amount:-c,memo:'Expense: '+note+' (Signs)',ex:1,grp,lg:'sun'}); });
+function sxDecalAll(){ if(sxDemoStop()) return; const S=sxShown(), R=sxNoDecal(S), tot=sxR(R.reduce((t,s)=>t+sxDecalOf(S,s),0)), date=acVal('sx-dd')||acIso(new Date()), from=acVal('sx-df'); if(!R.length) return;
+  if(!confirm('Record '+R.length+' decal'+(R.length===1?'':'s')+' as an expense, '+acM(tot)+' in total?')) return;
+  R.forEach(s=>{ const c=sxDecalOf(S,s), grp=acId(), note='Decal for '+sxName(s); acct.entries.push({id:acId(),type:'exp',date,amount:c,cat:'Signs',note,acct:from||'',grp,lg:sxLg(s),sx:sxTie(s.id,'decal')}); if(from) acct.entries.push({id:acId(),type:'aent',acct:from,date,amount:-c,memo:'Expense: '+note+' (Signs)',ex:1,grp,lg:sxLg(s)}); });
   acSave(); renderSponsors(); }
-function sxPEdit(id){ const S=sxS(), p=id?sxPz(S).find(x=>x.id===id):{sponsor:'',skill:'Long Putt',hole:'',set:'Every Week',weeks:S.settings.weeks,start:1,prize:'',base:'',tax:0,delivery:''}; if(!p||S.hist) return; sxEd={k:'z',id:id||null};
-  const sp=sxLive(S).map(s=>[s.id,sxName(s)+(s.status==='No'?' (declined)':'')]).sort((a,b)=>a[1].localeCompare(b[1]));
+function sxPEdit(id){ const S=sxS(), p=id?sxPz(S).find(x=>x.id===id):{sponsor:'',skill:'Long Putt',hole:'',set:'Every Week',weeks:S.settings.weeks,start:1,prize:'',base:'',tax:0,delivery:''}; if(!p) return; sxEd={k:'z',id:id||null};
+  const sp=sxLive(S).filter(s=>!sxF.lg||sxLg(s)===sxF.lg||s.id===p.sponsor).map(s=>[s.id,sxName(s)+(sxLg(s)==='wed'?' (Wednesday)':'')+(s.status==='No'?' (declined)':'')]).sort((a,b)=>a[1].localeCompare(b[1]));
   sxShow(id?'Edit prize':'Add prize',`<div class="sxg">`+sxSel('Sponsor','sponsor',sp,p.sponsor,'— choose —')+sxSel('Hole','hole',Array.from({length:18},(_,i)=>i+1),p.hole,'No hole (draw)')+sxFld('Skill','skill',p.skill)+sxFld('Prize','prize',p.prize,'text','','w2')+sxSel('Given as','delivery',SX_DELIV,p.delivery,'—')+sxSel('Weeks it runs','set',[['Every Week','Every week'],['Set 1','Set 1 (odd weeks)'],['Set 2','Set 2 (even weeks)']],p.set)+sxFld('Starting week','start',p.start,'number','min="1" max="52" step="1"')+sxFld('Number of weeks','weeks',p.weeks,'number','min="1" max="52" step="1"')+sxFld('Cost to the club each week ($)','base',p.base,'number','min="0" step="0.01" placeholder="blank if donated"')+sxSel('Sales tax','tax',[[0,'None'],[0.12,'12%']],p.tax||0)+'</div>'+sxTxt('Notes','pnotes',p.notes),
    (id?sxBtn('Delete',`sxPDel('${id}')`,1,'style="color:#c0392b;border-color:#c0392b;margin-right:auto;"'):'')+sxBtn('Cancel','sxClose()',1)+sxBtn('Save','sxPSave()')); }
 function sxPSave(){ const S=sxS(); if(!sxEd) return; const sponsor=sxV('sponsor'), skill=sxV('skill'), prize=sxV('prize'), weeks=Math.round(sxN(sxV('weeks'))), start=Math.round(sxN(sxV('start'))); if(!sxGet(S,sponsor)||!skill||!prize){ alert('Choose the sponsor and enter the skill and the prize.'); return; } if(weeks<1||start<1){ alert('Enter the starting week and the number of weeks.'); return; }
@@ -7886,16 +7920,25 @@ function sxPDel(id){ const p=sxS().prizes.find(x=>x.id===id); if(!p||!confirm('D
 function sxSaveSet(){ const S=sxS(), g=id=>document.getElementById(id).value, pc=g('sx-pc'), dc=g('sx-dc'), wk=Math.round(sxN(g('sx-wk'))); if(pc===''||dc===''||sxN(pc)<0||sxN(dc)<0||wk<1||wk>52){ alert('Enter the pass cost, decal cost and weeks (1 to 52).'); return; }
   const c=[...document.querySelectorAll('.sx-lc')], p=[...document.querySelectorAll('.sx-lp')], L=c.map((x,i)=>({cash:sxN(x.value),passes:Math.round(sxN(p[i].value))})).filter(l=>l.cash>0).sort((a,b)=>a.cash-b.cash);
   const st=g('sx-st'); if(st&&acDay(st).getDay()!==0){ alert('The first Sunday of the season has to be a Sunday.'); return; }
-  S.settings={passCost:sxN(pc),decalCost:sxN(dc),weeks:wk,start:st,levels:L,upd:Date.now()}; sxSave(); sxSyncPassForm(); renderSponsors(); alert('Settings saved.'); }
+  const sw=g('sx-stw'); if(sw&&acDay(sw).getDay()!==3){ alert('The first Wednesday of the season has to be a Wednesday.'); return; }
+  S.settings={startW:sw,passCost:sxN(pc),decalCost:sxN(dc),weeks:wk,start:st,levels:L,upd:Date.now()}; sxSave(); sxSyncPassForm(); renderSponsors(); alert('Settings saved.'); }
 // The Sponsor Passes form in Accounting uses the same cost and levels
 function sxSyncPassForm(){ sxFillBtn(); const k=Object.keys(sx.seasons).filter(x=>!sx.seasons[x].hist).sort().pop(), T=k&&sx.seasons[k].settings; if(!T) return; const v=document.getElementById('ac-ps-val'), l=document.getElementById('ac-ps-lvl'); if(v) v.value=T.passCost; if(l) l.innerHTML='<option value="">Custom</option>'+T.levels.map(x=>`<option value="${x.cash},${x.passes}">$${x.cash} = ${x.passes} passes</option>`).join(''); }
 // ── Seasons and files ──
 function sxNewSeason(){ const S=sxS(), g=S?String(sxN(sx.cur)+1||''):String(new Date().getFullYear()); const k=(prompt('Name of the new season:',g)||'').trim(); if(!k) return; if(sx.seasons[k]){ alert('There is already a '+k+' season.'); return; }
-  const from=S&&!S.hist?S.settings:null, N={settings:Object.assign(sxClone(from||SX_DEF),{upd:Date.now(),start:''}),sponsors:[],prizes:[]};
-  if(S){ if(!from){ N.settings.decalCost=S.settings.decalCost; N.settings.weeks=S.settings.weeks; }
-    sxLive(S).forEach(s=>N.sponsors.push({id:s.id,name:s.name,anon:!!s.anon,status:'To contact',type:s.type||'',cash:'',passes:'',inkind:'',decal:s.decal||'',contribution:'',contact:s.contact||'',email:s.email||'',followup:'',logo:s.logo||'',printed:'',outreach:'',paymentNotes:'',notes:'',last:[SX_SLBL[s.status]||s.status,s.contribution||(sxN(s.cash)?acM(s.cash):''),s.notes].filter(Boolean).join('. '),upd:Date.now()}));
-    sxPz(S).forEach(p=>N.prizes.push(Object.assign(sxClone(p),{notes:'',upd:Date.now()}))); }
+  const from=S&&!S.hist?S.settings:null, N={settings:Object.assign(sxClone(from||SX_DEF),{upd:Date.now(),start:'',startW:''}),sponsors:[],prizes:[]};
+  if(S){ if(!from){ N.settings.decalCost=S.settings.decalCost; N.settings.weeks=S.settings.weeks; } sxCopy(S,N); }
   sx.seasons[k]=N; sx.cur=k; sxPage=S?'overview':'list'; sxSave(); sxSyncPassForm(); renderSponsors(); }
+function sxCopy(S,N){ sxLive(S).forEach(s=>N.sponsors.push({id:s.id,name:s.name,anon:!!s.anon,status:'To contact',lg:sxLg(s),decalCost:'',type:s.type||'',cash:'',passes:'',inkind:'',decal:s.decal||'',contribution:'',contact:s.contact||'',email:s.email||'',followup:'',logo:s.logo||'',printed:'',outreach:'',paymentNotes:'',notes:'',last:[SX_SLBL[s.status]||s.status,s.contribution||(sxN(s.cash)?acM(s.cash):''),s.notes].filter(Boolean).join('. '),upd:Date.now()}));
+    sxPz(S).forEach(p=>N.prizes.push(Object.assign(sxClone(p),{notes:'',upd:Date.now()}))); }
+const sxPrev=()=>Object.keys(sx.seasons).filter(k=>k<sx.cur).sort().pop();
+function sxRedo(){ const S=sxS(), pk=sxPrev(); if(!S||S.hist||!pk) return;
+  if(acct.entries.some(e=>e.sx&&e.sx.s===sx.cur)){ alert(sx.cur+' already has sponsor money recorded in Accounting, so it cannot be started over.'); return; }
+  const P=sx.seasons[pk], ch=sxLive(S).filter(s=>s.status!=='To contact'||sxN(s.cash)||sxN(s.inkind)||s.contribution||s.outreach||s.notes||s.followup||s.paymentNotes||!P.sponsors.some(x=>x.id===s.id)).length;
+  if(!confirm('Replace the '+sx.cur+' sponsors and prizes with a fresh copy of '+pk+'? '+(ch?ch+' sponsor'+(ch===1?' has':'s have')+' something entered in '+sx.cur+' and that will be lost.':'No pledges or notes have been entered in '+sx.cur+' yet.')+' The '+sx.cur+' costs, levels and dates stay as they are.')) return;
+  const N={settings:S.settings,sponsors:[],prizes:[]}; sxCopy(P,N);
+  ['sponsors','prizes'].forEach(w=>S[w].forEach(o=>{ if(!N[w].some(x=>x.id===o.id)) N[w].push(Object.assign({},o,{del:1,upd:Date.now()})); })); // so another device's copy does not bring them back
+  sx.seasons[sx.cur]=N; sxSave(); renderSponsors(); alert(sx.cur+' now has '+sxLive(N).length+' sponsors and '+sxPz(N).length+' prizes from '+pk+'.'); }
 // Reads the sponsorship tracker (its .html file or its .json backup) as a history season
 function sxFromTracker(d){ const T=d.settings||{}, lv={}; d.sponsors.forEach(s=>{ const c=sxN(s.cash); if(c&&sxN(s.passes)){ lv[c]=lv[c]||{}; lv[c][s.passes]=(lv[c][s.passes]||0)+1; } });
   const levels=Object.keys(lv).map(c=>({cash:Number(c),passes:Number(Object.entries(lv[c]).sort((a,b)=>b[1]-a[1])[0][0])})).sort((a,b)=>a.cash-b.cash);
@@ -7905,32 +7948,32 @@ function sxLoadFile(input){ const f=input.files&&input.files[0]; if(!f) return; 
     if(d&&d.sponsorData&&sxValid(d.sponsorData)) d=d.sponsorData;
     if(sxValid(d)){ const r=sxMerge(d); sxSave(); sxSyncPassForm(); renderSponsors(); alert(`Sponsor list merged: ${r} change${r===1?'':'s'}. Payments are in Accounting, so use Merge ledger there too.`); }
     else if(d&&Array.isArray(d.sponsors)&&Array.isArray(d.prizes)&&d.sponsors.every(s=>s&&s.id&&typeof s.name==='string')){ const x=sxFromTracker(d), old=sx.seasons[x.k]; if(old&&!old.hist){ alert(x.k+' is already in use as a working season, so this file was not loaded.'); return; }
-      if(old&&!confirm('Replace the '+x.k+' history on this device with this file?')) return; sx.seasons[x.k]=x.S; if(!sx.cur||sx.seasons[sx.cur].hist) sx.cur=x.k; sxSave(); renderSponsors(); const an=x.S.sponsors.filter(s=>s.anon).length; alert(`Loaded ${x.S.sponsors.length} sponsors and ${x.S.prizes.length} prizes as ${x.k} history.${an?' '+an+' asked to stay anonymous and will show as "Anonymous donor".':''}`); }
+      if(old&&!confirm('Replace the '+x.k+' list on this device with this file? Any changes you have made to '+x.k+' here will be lost.')) return; sx.seasons[x.k]=x.S; if(!sx.cur||sx.seasons[sx.cur].hist) sx.cur=x.k; sxSave(); renderSponsors(); const an=x.S.sponsors.filter(s=>s.anon).length; alert(`Loaded ${x.S.sponsors.length} sponsors and ${x.S.prizes.length} prizes as ${x.k} history.${an?' '+an+' asked to stay anonymous and will show as "Anonymous donor".':''}`); }
     else throw new Error('this is not a sponsor file'); }catch(e){ alert('Could not load that file: '+e.message); } input.value=''; }; rd.readAsText(f); }
 // Newest change to each sponsor or prize wins; nothing is lost that only one side has
-function sxMerge(d){ let n=0; Object.keys(d.seasons).forEach(k=>{ const B=d.seasons[k], A=sx.seasons[k]; if(!A){ sx.seasons[k]=sxClone(B); n+=B.sponsors.length; return; } if(A.hist&&B.hist) return; if(A.hist!==B.hist&&(A.hist||B.hist)){ return; }
+function sxMerge(d){ let n=0; Object.keys(d.seasons).forEach(k=>{ const B=d.seasons[k], A=sx.seasons[k]; if(!A){ sx.seasons[k]=sxClone(B); n+=B.sponsors.length; return; } if(!A.hist!==!B.hist) return;
     if(sxN(B.settings.upd)>sxN(A.settings.upd)){ A.settings=sxClone(B.settings); n++; }
     ['sponsors','prizes'].forEach(w=>B[w].forEach(b=>{ const i=A[w].findIndex(a=>a.id===b.id); if(i<0){ A[w].push(sxClone(b)); n++; } else if(sxN(b.upd)>sxN(A[w][i].upd)){ A[w][i]=sxClone(b); n++; } })); });
   if(!sx.seasons[sx.cur]) sx.cur=sx.seasons[d.cur]?d.cur:Object.keys(sx.seasons).sort().pop(); return n; }
 function sxDown(name,rows){ const c=v=>{ let t=String(v==null?'':v); if(typeof v==='string'&&/^[=+@\-]/.test(t)) t="'"+t; return '"'+t.replace(/"/g,'""')+'"'; }; const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(c).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'})); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),1500); }
-function sxCsv(){ const S=sxS(); sxDown('Sponsors '+sx.cur+'.csv',[['Sponsor','Status','Type','Giving','Cash pledged','Received','In-kind','Passes','Available','Prizes','Left','Decal','Contact','Email','Follow up','Logo','Printed','Contact history','Payment notes','Notes']].concat(sxLive(S).map(s=>{ const k=sxCost(S,s), h=x=>s.anon?'':x||''; return [sxName(s),SX_SLBL[s.status]||s.status,s.type||'',s.contribution||'',sxN(s.cash),S.hist?(s.paid||''):sxLed(s.id).cash,sxN(s.inkind),sxPasses(s),sxOn(s)?k.funds:'',sxOn(s)?sxR(k.skill):'',sxOn(s)?sxR(k.left):'',s.decal||'',h(s.contact),h(s.email),s.followup||'',s.logo||'',s.printed||'',h(s.outreach),h(s.paymentNotes),h(s.notes)]; }))); }
-function sxCsvP(){ const S=sxS(); sxDown('Skill prizes '+sx.cur+'.csv',[['Hole','Skill','Sponsor','Prize','Set','Start week','End week','Weeks','Cost per week','Season cost','Given as','Check']].concat(sxPz(S).map(p=>[p.hole,p.skill,sxName(sxGet(S,p.sponsor)),p.prize,p.set,p.start,sxEnd(p)||'',p.weeks,sxPer(p)==null?'':sxR(sxPer(p)),sxR(sxPlan(p)),p.delivery||'',sxWarn(S,p).join('; ')]))); }
+function sxCsv(){ const S=sxShown(); sxDown('Sponsors '+sx.cur+'.csv',[['Sponsor','Day','Status','Type','Giving','Cash pledged','Received','In-kind','Passes','Available','Prizes','Left','Decal','Decal cost','Contact','Email','Follow up','Logo','Printed','Contact history','Payment notes','Notes']].concat(sxLive(S).map(s=>{ const k=sxCost(S,s), h=x=>s.anon?'':x||''; return [sxName(s),sxDay(s),SX_SLBL[s.status]||s.status,s.type||'',s.contribution||'',sxN(s.cash),S.hist?(s.paid||''):sxLed(s.id).cash,sxN(s.inkind),sxPasses(s),sxOn(s)?k.funds:'',sxOn(s)?sxR(k.skill):'',sxOn(s)?sxR(k.left):'',s.decal||'',s.decal&&s.decal!=='No Decal'?sxDecalOf(S,s):'',h(s.contact),h(s.email),s.followup||'',s.logo||'',s.printed||'',h(s.outreach),h(s.paymentNotes),h(s.notes)]; }))); }
+function sxCsvP(){ const S=sxShown(); sxDown('Skill prizes '+sx.cur+'.csv',[['Hole','Skill','Sponsor','Day','Prize','Set','Start week','End week','Weeks','Cost per week','Season cost','Given as','Check']].concat(sxPz(S).map(p=>[p.hole,p.skill,sxName(sxGet(S,p.sponsor)),sxDay(sxGet(S,p.sponsor)),p.prize,p.set,p.start,sxEnd(p)||'',p.weeks,sxPer(p)==null?'':sxR(sxPer(p)),sxR(sxPlan(p)),p.delivery||'',sxWarn(S,p).join('; ')]))); }
 // ── Weekly sheet ──
 function sxLiveSeason(){ const k=Object.keys(sx.seasons).filter(x=>!sx.seasons[x].hist).sort().pop(); return k?[k,sx.seasons[k]]:null; }
 const sxPText=(S,p)=>`${p.skill}, Sponsored by ${sxName(sxGet(S,p.sponsor))} — ${p.prize}`;
-function sxHolePz(h){ const L=LEAGUE==='sun'&&sxLiveSeason(); return L?sxPz(L[1]).filter(p=>sxN(p.hole)===Number(h)&&(sxGet(L[1],p.sponsor)||{}).status==='Yes'):[]; }
+function sxHolePz(h){ const L=sxLiveSeason(); return L?sxPz(L[1]).filter(p=>{ const s=sxGet(L[1],p.sponsor); return sxN(p.hole)===Number(h)&&s&&s.status==='Yes'&&sxLg(s)===LEAGUE; }):[]; }
 function sxHoleOpts(h){ let L,R; try{ L=sxLiveSeason(); R=sxHolePz(h); }catch(e){ return ''; } return R.length?`<optgroup label="${acEsc(L[0])} sponsors">`+R.map(p=>{ const t=acEsc(sxPText(L[1],p)); return `<option value="${t}" data-sx="${acEsc(p.id)}">${t}${p.set==='Every Week'?'':' ('+p.set+')'}</option>`; }).join('')+'</optgroup>':''; }
 // Choosing a sponsor's prize also picks its certificate, or fills the dollars when the prize itself is money
 function sxFreshen(sel,h){ const o=sel.querySelector('optgroup'), v=sel.value; if(o) o.remove(); sel.insertAdjacentHTML('beforeend',sxHoleOpts(h)); if(v&&![...sel.options].some(x=>x.value===v)) sel.insertAdjacentHTML('beforeend',`<option value="${acEsc(v)}">${acEsc(v)}</option>`); sel.value=v; }
-function sxFillBtn(){ const b=document.getElementById('sx-fill'); if(b) b.style.display=LEAGUE==='sun'&&sxLiveSeason()?'':'none'; }
+function sxFillBtn(){ const b=document.getElementById('sx-fill'); if(b) b.style.display=sxLiveSeason()?'':'none'; }
 function sxPicked(uid,pid){ const L=sxLiveSeason(), p=L&&L[1].prizes.find(x=>x.id===pid); if(!p) return; const cash=document.getElementById('sp-cash-'+uid), cs=document.getElementById('sp-cert-'+uid);
   const tied=acct.entries.filter(e=>e.cq>0&&e.sx&&e.sx.k==='cert'&&e.sx.s===L[0]&&e.sx.id===p.sponsor).map(e=>e.lot), lot=p.delivery==='Gift Card'||p.delivery===''?certLotsLive().find(x=>tied.includes(x.id)&&x.left>0):null;
   if(lot&&cs){ setSkillCert(uid,{lot:lot.id,sp:lot.sp,value:lot.value}); const t=sxPText(L[1],p); onSkillCert(uid); setSkillPrize(uid,t); return; }
   if(cs&&cs.value){ setSkillCert(uid,null); onSkillCert(uid); }
   const m=/^\$(\d+(?:\.\d+)?)\s*(cash|to bar|to pro ?shop)\b/i.exec(p.prize.trim()); if(m&&cash&&!cash.value) cash.value=m[1]; }
-function sxWeekNo(){ const L=sxLiveSeason(), d=(document.getElementById('t-date')||{}).value; if(!L||!L[1].settings.start||!d) return null; const w=Math.round((acDay(d)-acDay(L[1].settings.start))/6048e5)+1; return w>=1&&w<=sxN(L[1].settings.weeks)?w:null; }
+function sxWeekNo(){ const L=sxLiveSeason(), d=(document.getElementById('t-date')||{}).value; const st=L&&L[1].settings[LEAGUE==='wed'?'startW':'start']; if(!st||!d) return null; const w=Math.round((acDay(d)-acDay(st))/6048e5)+1; return w>=1&&w<=sxN(L[1].settings.weeks)?w:null; }
 function sxFill(){ const L=sxLiveSeason(); if(!L){ alert('Start the new season in the Sponsors tab first.'); return; } const w=parseInt(prompt('Fill the prizes planned for which week of the season?',sxWeekNo()||''),10); if(!(w>=1)) return;
-  const R=sxPz(L[1]).filter(p=>p.hole&&(sxGet(L[1],p.sponsor)||{}).status==='Yes'&&sxWeeks(p).includes(w)); if(!R.length){ alert('No confirmed sponsor prizes are planned for week '+w+'.'); return; }
+  const R=sxPz(L[1]).filter(p=>{ const s=sxGet(L[1],p.sponsor); return p.hole&&p.hole<=LG.nh&&s&&s.status==='Yes'&&sxLg(s)===LEAGUE&&sxWeeks(p).includes(w); }); if(!R.length){ alert('No confirmed '+LG.name+' sponsor prizes are planned for week '+w+'.'); return; }
   let n=0, kept=0; R.forEach(p=>{ const t=sxPText(L[1],p), rows=()=>[...document.querySelectorAll(`#skill-tbody tr[data-hole="${p.hole}"]`)].map(r=>r.id.replace('sk-row-','')); if(rows().some(u=>getSkillPrize(u)===t)){ kept++; return; }
     const empty=u=>!getSkillPrize(u)&&!((document.getElementById('sp-cert-'+u)||{}).value); let u=rows().find(empty); if(!u){ addSkillRow(p.hole,false); u=rows().filter(empty).pop(); } if(!u) return; setSkillPrize(u,t); sxPicked(u,p.id); n++; });
   alert(`Week ${w}: ${n} prize${n===1?'':'s'} filled in${kept?', '+kept+' already there':''}. Winners and anything you had typed were left alone.`); }
