@@ -187,6 +187,7 @@ table.gt td{padding:7px 8px;border-bottom:1px solid #F0F0F0;}
 /* Turkey badge */
 .turkey-badge{font-size:16px;margin-left:6px;vertical-align:middle;}
 </style>
+<style>@media(max-width:720px){.tabs{display:flex!important;flex-wrap:wrap;} .tabs .tab{flex:1 1 30%;white-space:normal;}}</style>
 </head>
 <body>
 
@@ -210,6 +211,7 @@ table.gt td{padding:7px 8px;border-bottom:1px solid #F0F0F0;}
   <button class="tab" data-tab="pots">Pot History</button>
   <button class="tab" data-tab="flightreport">Flight Report</button>
   <button class="tab" data-tab="stats">Player Stats</button>
+  <button class="tab" data-tab="schedule">🏗️ Schedule</button>
 </div>
 
 <div class="content">
@@ -244,6 +246,15 @@ table.gt td{padding:7px 8px;border-bottom:1px solid #F0F0F0;}
   <!-- Pots tab -->
   <div id="tab-pots" class="hidden">
     <div id="pots-content"><div class="loading"><div class="spinner"></div>Loading pot history…</div></div>
+  </div>
+
+  <!-- Schedule tab: placeholder until the season schedule is ready to publish -->
+  <div id="tab-schedule" class="hidden">
+    <div class="card"><h2>2027 Season Schedule</h2><div class="cb" style="text-align:center;padding:44px 20px;">
+      <div style="font-size:64px;line-height:1.1;" role="img" aria-label="Under construction">🏗️</div>
+      <div style="font-size:19px;font-weight:700;margin:14px 0 6px;">We're still building this</div>
+      <div style="font-size:14px;color:var(--mut);line-height:1.5;">The dates and events for 2027 will be posted here once they are settled.</div>
+    </div></div>
   </div>
 
   <!-- Player Stats tab -->
@@ -678,7 +689,7 @@ document.querySelectorAll('.tab').forEach(btn=>{
   btn.addEventListener('click',()=>{
     document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
     btn.classList.add('active');
-    ['results','leaderboard','pots','flightreport','stats'].forEach(t=>{
+    ['results','leaderboard','pots','flightreport','stats','schedule'].forEach(t=>{
       document.getElementById(`tab-${t}`).classList.toggle('hidden',`tab-${t}`!==`tab-${btn.dataset.tab}`);
     });
     if(btn.dataset.tab==='leaderboard'){
@@ -820,7 +831,7 @@ function renderFlightReport(){
 
 // Fix tab data attr
 document.querySelectorAll('.tab').forEach((btn,i)=>{
-  btn.dataset.tab=['results','leaderboard','pots','flightreport','stats'][i];
+  btn.dataset.tab=['results','leaderboard','pots','flightreport','stats','schedule'][i];
 });
 
 // ── Player Stats ──────────────────────────────────────────────────────────────
