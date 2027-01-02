@@ -284,6 +284,7 @@ table.pt tr:last-child td{border-bottom:1px solid var(--bdr);}
   <hr class="sdiv">
   <div class="nav-sec">Admin</div>
   <button class="tbtn" data-tab="accounting" title="Money in, winnings out, the 50/50, what we owe the Bar and Pro Shop, and cash/cheque payouts.">💰 Accounting</button>
+  <button class="tbtn" data-tab="schedule" title="The season's fixtures: dates, events, rules and payout formats.">📅 Schedule</button>
   <button class="tbtn" data-tab="sponsors" title="Who sponsors, what they pledged and paid, and which skill prizes they cover.">🤝 Sponsors</button>
   <button class="tbtn" data-tab="players" title="Member roster — payout destination preference (Proshop or Bar) for each player. Auto-fills the payout screen on import.">👤 Players &amp; Prefs</button>
   <button class="tbtn" data-tab="balances" title="Set the current carry-over balances for each skins and POG hole at the start of the season or after a correction.">Edit POG &amp; Skins Balances</button>
@@ -317,9 +318,10 @@ table.pt tr:last-child td{border-bottom:1px solid var(--bdr);}
 <!-- ══ SETUP ══════════════════════════════════════════════════════ -->
 <div id="panel-setup" class="panel">
 
+  <div id="sch-hint" style="display:none;"></div>
   <div id="gx-fmt-bar" style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
     <label class="flbl" for="gx-fmt" style="margin:0;">Prize format</label>
-    <select id="gx-fmt" onchange="gxSetFmt(this.value,false)" style="padding:6px 8px;border:1px solid var(--bdr);border-radius:var(--rad);font-weight:600;"><option value="net">Winter 2026/2027 Net overall in each flight</option><option value="s26">2026 Summer (flight gross, overall net)</option><option value="fx">Four fixed flight Gross/Net within each flight</option></select>
+    <select id="gx-fmt" onchange="_fmtPicked=true;gxSetFmt(this.value,false)" style="padding:6px 8px;border:1px solid var(--bdr);border-radius:var(--rad);font-weight:600;"><option value="net">Winter 2026/2027 Net overall in each flight</option><option value="s26">2026 Summer (flight gross, overall net)</option><option value="fx">Four fixed flight Gross/Net within each flight</option></select>
   </div>
 
   <div class="ibar">
@@ -690,26 +692,26 @@ table.pt tr:last-child td{border-bottom:1px solid var(--bdr);}
 <!-- ══ ACCOUNTING ═════════════════════════════════════════════════ -->
 <div id="panel-accounting" class="panel hidden">
 <style>
-:is(#panel-accounting,#panel-sponsors,#sx-modal) .ac-card{margin-bottom:14px;}
-:is(#panel-accounting,#panel-sponsors,#sx-modal) .ac-scroll{overflow-x:auto;}
-:is(#panel-accounting,#panel-sponsors,#sx-modal) table.ac{width:100%;border-collapse:collapse;font-size:12px;}
-:is(#panel-accounting,#panel-sponsors,#sx-modal) table.ac th{background:var(--gl,#e8f1ea);text-align:left;padding:5px 7px;font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);white-space:nowrap;}
-:is(#panel-accounting,#panel-sponsors,#sx-modal) table.ac td{padding:5px 7px;border-top:1px solid var(--bdr,#ddd);white-space:nowrap;}
-:is(#panel-accounting,#panel-sponsors,#sx-modal) table.ac .r{text-align:right;font-variant-numeric:tabular-nums;}
-:is(#panel-accounting,#panel-sponsors,#sx-modal) table.ac tr.tot td{font-weight:700;background:#f7f7f2;}
-:is(#panel-accounting,#panel-sponsors,#sx-modal) .ac-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:14px;}
-:is(#panel-accounting,#panel-sponsors,#sx-modal) .ac-stat{border:1px solid var(--bdr,#ddd);border-radius:var(--rad,6px);padding:9px 11px;background:var(--wh,#fff);}
-:is(#panel-accounting,#panel-sponsors,#sx-modal) .ac-stat b{display:block;font-size:19px;margin-top:2px;font-variant-numeric:tabular-nums;}
-:is(#panel-accounting,#panel-sponsors,#sx-modal) .ac-stat span{font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);}
-:is(#panel-accounting,#panel-sponsors,#sx-modal) .ac-warn{background:#FFF4CC;border:1px solid #E6C84A;color:#5A4500;border-radius:6px;padding:7px 10px;font-size:12px;margin-bottom:12px;}
-:is(#panel-accounting,#panel-sponsors,#sx-modal) .ac-form{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;margin-top:10px;}
-:is(#panel-accounting,#panel-sponsors,#sx-modal) .ac-form label{display:flex;flex-direction:column;font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);gap:2px;}
-:is(#panel-accounting,#panel-sponsors,#sx-modal) .ac-form input,:is(#panel-accounting,#panel-sponsors,#sx-modal) .ac-form select{font-size:13px;padding:6px 7px;min-width:0;}
-:is(#panel-accounting,#panel-sponsors,#sx-modal) .ac-btn{padding:7px 12px;font-size:12px;font-weight:600;background:var(--gm,#2E6B3A);color:#fff;border:none;border-radius:var(--rad,6px);cursor:pointer;}
-:is(#panel-accounting,#panel-sponsors,#sx-modal) .ac-btn.alt{background:#fff;color:var(--gm,#2E6B3A);border:1px solid var(--gm,#2E6B3A);}
-:is(#panel-accounting,#panel-sponsors,#sx-modal) .ac-x{background:none;border:none;color:#c0392b;cursor:pointer;font-size:14px;}
-:is(#panel-accounting,#panel-sponsors,#sx-modal) .ac-note{font-size:11px;color:var(--mut);margin-top:6px;}
-:is(#panel-accounting,#panel-sponsors,#sx-modal) .neg{color:#c0392b;} :is(#panel-accounting,#panel-sponsors,#sx-modal) .pos{color:var(--gm,#2E6B3A);}
+:is(#panel-accounting,#panel-sponsors,#panel-schedule,#sx-modal) .ac-card{margin-bottom:14px;}
+:is(#panel-accounting,#panel-sponsors,#panel-schedule,#sx-modal) .ac-scroll{overflow-x:auto;}
+:is(#panel-accounting,#panel-sponsors,#panel-schedule,#sx-modal) table.ac{width:100%;border-collapse:collapse;font-size:12px;}
+:is(#panel-accounting,#panel-sponsors,#panel-schedule,#sx-modal) table.ac th{background:var(--gl,#e8f1ea);text-align:left;padding:5px 7px;font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);white-space:nowrap;}
+:is(#panel-accounting,#panel-sponsors,#panel-schedule,#sx-modal) table.ac td{padding:5px 7px;border-top:1px solid var(--bdr,#ddd);white-space:nowrap;}
+:is(#panel-accounting,#panel-sponsors,#panel-schedule,#sx-modal) table.ac .r{text-align:right;font-variant-numeric:tabular-nums;}
+:is(#panel-accounting,#panel-sponsors,#panel-schedule,#sx-modal) table.ac tr.tot td{font-weight:700;background:#f7f7f2;}
+:is(#panel-accounting,#panel-sponsors,#panel-schedule,#sx-modal) .ac-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:14px;}
+:is(#panel-accounting,#panel-sponsors,#panel-schedule,#sx-modal) .ac-stat{border:1px solid var(--bdr,#ddd);border-radius:var(--rad,6px);padding:9px 11px;background:var(--wh,#fff);}
+:is(#panel-accounting,#panel-sponsors,#panel-schedule,#sx-modal) .ac-stat b{display:block;font-size:19px;margin-top:2px;font-variant-numeric:tabular-nums;}
+:is(#panel-accounting,#panel-sponsors,#panel-schedule,#sx-modal) .ac-stat span{font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);}
+:is(#panel-accounting,#panel-sponsors,#panel-schedule,#sx-modal) .ac-warn{background:#FFF4CC;border:1px solid #E6C84A;color:#5A4500;border-radius:6px;padding:7px 10px;font-size:12px;margin-bottom:12px;}
+:is(#panel-accounting,#panel-sponsors,#panel-schedule,#sx-modal) .ac-form{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;margin-top:10px;}
+:is(#panel-accounting,#panel-sponsors,#panel-schedule,#sx-modal) .ac-form label{display:flex;flex-direction:column;font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);gap:2px;}
+:is(#panel-accounting,#panel-sponsors,#panel-schedule,#sx-modal) .ac-form input,:is(#panel-accounting,#panel-sponsors,#panel-schedule,#sx-modal) .ac-form select{font-size:13px;padding:6px 7px;min-width:0;}
+:is(#panel-accounting,#panel-sponsors,#panel-schedule,#sx-modal) .ac-btn{padding:7px 12px;font-size:12px;font-weight:600;background:var(--gm,#2E6B3A);color:#fff;border:none;border-radius:var(--rad,6px);cursor:pointer;}
+:is(#panel-accounting,#panel-sponsors,#panel-schedule,#sx-modal) .ac-btn.alt{background:#fff;color:var(--gm,#2E6B3A);border:1px solid var(--gm,#2E6B3A);}
+:is(#panel-accounting,#panel-sponsors,#panel-schedule,#sx-modal) .ac-x{background:none;border:none;color:#c0392b;cursor:pointer;font-size:14px;}
+:is(#panel-accounting,#panel-sponsors,#panel-schedule,#sx-modal) .ac-note{font-size:11px;color:var(--mut);margin-top:6px;}
+:is(#panel-accounting,#panel-sponsors,#panel-schedule,#sx-modal) .neg{color:#c0392b;} :is(#panel-accounting,#panel-sponsors,#panel-schedule,#sx-modal) .pos{color:var(--gm,#2E6B3A);}
 </style>
 
 <div id="ac-warn"></div>
@@ -869,6 +871,26 @@ table.pt tr:last-child td{border-bottom:1px solid var(--bdr);}
 </div>
 
 <!-- ══ SPONSORS ════════════════════════════════════════════ -->
+<div id="panel-schedule" class="panel hidden">
+<style>
+#panel-schedule input[type=date]{font:inherit;padding:6px 8px;border:1px solid var(--bdr);border-radius:var(--rad);background:#fff;}
+#panel-schedule .sxbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px;}
+#panel-schedule .sxbar button{padding:8px 13px;font-size:13px;font-weight:600;border:1px solid var(--bdr);background:#fff;border-radius:20px;cursor:pointer;color:var(--gd);}
+#panel-schedule .sxbar button.on{background:var(--gd);color:#fff;border-color:var(--gd);}
+#panel-schedule .sxbar label{font-size:12px;font-weight:600;margin-right:6px;display:flex;align-items:center;gap:6px;} #panel-schedule .sxbar select{font-size:13px;padding:7px;width:auto;}
+#panel-schedule .ac-stat small{display:block;font-size:10px;color:var(--mut);margin-top:2px;}
+#panel-schedule .sxstat{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;margin-bottom:12px;}
+#panel-schedule .sxstat button{text-align:left;background:#fff;border:1px solid var(--bdr);border-radius:var(--rad);padding:8px 11px;font-size:12px;cursor:pointer;color:var(--txt);} #panel-schedule .sxstat b{display:block;font-size:19px;color:var(--gm);}
+#panel-schedule .sxn{white-space:normal!important;min-width:150px;} #panel-schedule .sxn small,#panel-schedule .sxw small{display:block;color:var(--mut);font-size:10.5px;} #panel-schedule .sxw small.neg{color:#c0392b;}
+#panel-schedule .sxw{white-space:normal!important;min-width:110px;max-width:260px;overflow-wrap:anywhere;}
+#panel-schedule tr.sxno{color:#767d83;background:#f1f2f3;} #panel-schedule td select{font-size:12px;padding:4px 5px;width:auto;}
+@media print{ body.sch-print .panel:not(#panel-schedule),body.sch-print #demo-banner{display:none!important;} body:not(.sch-print) #panel-schedule{display:none!important;} body.sch-print #panel-schedule .ac-btn{display:none;} body.sch-print #panel-schedule table.ac{font-size:9px;} body.sch-print #panel-schedule td select{border:0;appearance:none;-webkit-appearance:none;padding:0;} body.sch-print #panel-schedule .ac-scroll{overflow:visible;} body.sch-print .shell{margin:0!important;} body.sch-print #panel-schedule .card{overflow:visible;} body.sch-print #panel-schedule tr{break-inside:avoid;} }
+#panel-schedule .ac-cards a{color:inherit;}
+#sch-hint{background:#EEF5F0;border:1px solid #B2CBB9;border-radius:6px;padding:8px 12px;margin-bottom:10px;font-size:13px;line-height:1.6;}
+@media print{#sch-hint{display:none!important;}}
+</style>
+<div id="sch-root"></div><input type="file" id="sch-file" accept=".xlsx" style="display:none" onchange="schLoad(this)">
+</div>
 <div id="panel-sponsors" class="panel hidden">
 <style>
 #panel-sponsors input[type=date]{font:inherit;padding:6px 8px;border:1px solid var(--bdr);border-radius:var(--rad);background:#fff;}
@@ -1978,7 +2000,7 @@ function refreshHistPanel(){
 // ── Tab switching ─────────────────────────────────────────────────────────────
 function showTab(tab){
   if(tab==='change-pin'){showPinModal();return;}
-  ['setup','payout','season','pots','balances','flights','grossnet','scramble','players','accounting','sponsors'].forEach(t=>{
+  ['setup','payout','season','pots','balances','flights','grossnet','scramble','players','accounting','sponsors','schedule'].forEach(t=>{
     document.getElementById(`panel-${t}`).classList.toggle('hidden',t!==tab);
   });
   { const fs=document.getElementById('fmt-select'); if(fs){ gnOpt(); fs.value=tab==='setup'?fmtMenu():(tab==='scramble'?tab:''); } }
@@ -1986,6 +2008,7 @@ function showTab(tab){
   if(tab==='players') renderRosterTable();
   if(tab==='accounting') renderAccounting();
   if(tab==='sponsors') renderSponsors();
+  if(tab==='schedule') renderSchedule();
   document.querySelectorAll('.tbtn[data-tab]').forEach(b=>{
     b.classList.toggle('active',b.dataset.tab===tab);
   });
@@ -6684,7 +6707,7 @@ function acDel(id){
 }
 function acExport(){
   acct.lastExport=new Date().toISOString(); acSave();
-  const blob=new Blob([JSON.stringify({version:1,exportedAt:acct.lastExport,entries:acct.entries,fifty:acct.fifty,accounts:acct.accounts,sponsorData:sx.cur?sx:undefined},null,2)],{type:'application/json'});
+  const blob=new Blob([JSON.stringify({version:1,exportedAt:acct.lastExport,entries:acct.entries,fifty:acct.fifty,accounts:acct.accounts,sponsorData:sx.cur?sx:undefined,scheduleData:sch.cur?sch:undefined},null,2)],{type:'application/json'});
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='accounting-ledger-'+acIso(new Date())+'.json';
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),1500); renderAccounting();
 }
@@ -6696,7 +6719,7 @@ function acImport(input,replace){
       const inAcc=Array.isArray(d.accounts)?d.accounts:[];
       if(replace){
         if(!confirm(`REPLACE the ledger on this device with ${d.entries.length} entries from this file? Anything only on this device is lost.`)) return;
-        acct.entries=d.entries; acct.fifty=d.fifty||{}; acct.accounts=inAcc; acSave(); if(sxValid(d.sponsorData)){ sx=d.sponsorData; sxSave(); sxSyncPassForm(); } renderAccounting(); return;
+        acct.entries=d.entries; acct.fifty=d.fifty||{}; acct.accounts=inAcc; acSave(); if(sxValid(d.sponsorData)){ sx=d.sponsorData; sxSave(); sxSyncPassForm(); } if(schValid(d.scheduleData)){ sch=d.scheduleData; schSave(); schHint(); } renderAccounting(); return;
       }
       // MERGE: add what this device does not already have; never remove anything.
       const ek=e=>JSON.stringify([e.type,e.player||e.party||'',e.date||'',Number(e.amount)||0,e.method||'',e.ref||'',e.weekId||'',e.note||e.memo||'',e.acct||'']);
@@ -6714,8 +6737,8 @@ function acImport(input,replace){
         acct.entries.push(e); haveId.add(e.id); haveKey.add(ek(e)); add++;
       });
       Object.keys(d.fifty||{}).forEach(k=>{ if(!(k in acct.fifty)) acct.fifty[k]=d.fifty[k]; });
-      acSave(); let sn=0; if(sxValid(d.sponsorData)){ sn=sxMerge(d.sponsorData); sxSave(); sxSyncPassForm(); } renderAccounting();
-      alert(`Merged: ${add} new entries and ${addAcc} new accounts added; ${dup} already here and skipped.${sn?` Sponsor list: ${sn} change(s) brought in.`:''}\n\nNote: a payment deleted on one device will come back if it still exists on the other.`);
+      acSave(); let sn=0; if(sxValid(d.sponsorData)){ sn=sxMerge(d.sponsorData); sxSave(); sxSyncPassForm(); } let hn=0; if(schValid(d.scheduleData)){ hn=schMerge(d.scheduleData); schSave(); schHint(); } renderAccounting();
+      alert(`Merged: ${add} new entries and ${addAcc} new accounts added; ${dup} already here and skipped.${sn?` Sponsor list: ${sn} change(s) brought in.`:''}${hn?` Schedule: ${hn} change(s) brought in.`:''}\n\nNote: a payment deleted on one device will come back if it still exists on the other.`);
     }catch(e){ alert('Could not import: '+e.message); } input.value=''; };
   rd.readAsText(f);
 }
@@ -7971,13 +7994,133 @@ function sxPicked(uid,pid){ const L=sxLiveSeason(), p=L&&L[1].prizes.find(x=>x.i
   if(lot&&cs){ setSkillCert(uid,{lot:lot.id,sp:lot.sp,value:lot.value}); const t=sxPText(L[1],p); onSkillCert(uid); setSkillPrize(uid,t); return; }
   if(cs&&cs.value){ setSkillCert(uid,null); onSkillCert(uid); }
   const m=/^\$(\d+(?:\.\d+)?)\s*(cash|to bar|to pro ?shop)\b/i.exec(p.prize.trim()); if(m&&cash&&!cash.value) cash.value=m[1]; }
-function sxWeekNo(){ const L=sxLiveSeason(), d=(document.getElementById('t-date')||{}).value; const st=L&&L[1].settings[LEAGUE==='wed'?'startW':'start']; if(!st||!d) return null; const w=Math.round((acDay(d)-acDay(st))/6048e5)+1; return w>=1&&w<=sxN(L[1].settings.weeks)?w:null; }
+function sxWeekNo(){ const L=sxLiveSeason(), d=(document.getElementById('t-date')||{}).value; const st=L&&L[1].settings[LEAGUE==='wed'?'startW':'start']; if(!st&&d){ const f=schFor(d); return f&&f.sec!=='win'&&sxN(f.wk)?sxN(f.wk):null; } if(!st||!d) return null; const w=Math.round((acDay(d)-acDay(st))/6048e5)+1; return w>=1&&w<=sxN(L[1].settings.weeks)?w:null; }
 function sxFill(){ const L=sxLiveSeason(); if(!L){ alert('Start the new season in the Sponsors tab first.'); return; } const w=parseInt(prompt('Fill the prizes planned for which week of the season?',sxWeekNo()||''),10); if(!(w>=1)) return;
   const R=sxPz(L[1]).filter(p=>{ const s=sxGet(L[1],p.sponsor); return p.hole&&p.hole<=LG.nh&&s&&s.status==='Yes'&&sxLg(s)===LEAGUE&&sxWeeks(p).includes(w); }); if(!R.length){ alert('No confirmed '+LG.name+' sponsor prizes are planned for week '+w+'.'); return; }
   let n=0, kept=0; R.forEach(p=>{ const t=sxPText(L[1],p), rows=()=>[...document.querySelectorAll(`#skill-tbody tr[data-hole="${p.hole}"]`)].map(r=>r.id.replace('sk-row-','')); if(rows().some(u=>getSkillPrize(u)===t)){ kept++; return; }
     const empty=u=>!getSkillPrize(u)&&!((document.getElementById('sp-cert-'+u)||{}).value); let u=rows().find(empty); if(!u){ addSkillRow(p.hole,false); u=rows().filter(empty).pop(); } if(!u) return; setSkillPrize(u,t); sxPicked(u,p.id); n++; });
   alert(`Week ${w}: ${n} prize${n===1?'':'s'} filled in${kept?', '+kept+' already there':''}. Winners and anything you had typed were left alone.`); }
 sxSyncPassForm();
+// ══ SCHEDULE ═════════════════════════════════════════════════════════════════
+// The season's fixtures, loaded once from the Excel schedule and then changed here.
+// Kept on this device (and in the sponsor/accounting backup). Nothing here is published.
+const SCH_KEY='club_schedule_v1', SCH_SEC=[['sum','Summer Sundays'],['wed','Wednesday nights'],['win','Winter Sundays']];
+const SCH_PAY=[['s26','2026 Summer (flight gross, overall net)'],['net','Winter 2026/2027 Net overall in each flight'],['fx','Four fixed flight Gross/Net within each flight'],['scr','Scramble'],['wed','Wednesday Night'],['new','Needs a payout format'],['none','No payout']];
+let sch={v:1,cur:'',yrs:{}}; const schF={sec:'',show:'',q:''};
+const schValid=d=>!!(d&&d.yrs&&typeof d.yrs==='object'&&Object.keys(d.yrs).length&&Object.values(d.yrs).every(Y=>Y&&Array.isArray(Y.fx)&&Y.fx.every(f=>f&&f.id&&typeof f.name==='string'&&/^\d{4}-\d\d-\d\d$/.test(f.date))));
+(function(){ try{ const d=JSON.parse(localStorage.getItem(SCH_KEY)||'null'); if(schValid(d)){ sch=d; if(!sch.yrs[sch.cur]) sch.cur=Object.keys(sch.yrs).sort().pop(); } }catch(e){} })();
+function schSave(){ if(sxDemo()) return; try{ localStorage.setItem(SCH_KEY,JSON.stringify(sch)); }catch(e){ alert('Could not save the schedule on this device: '+e.message); } }
+const schY=()=>sch.yrs[sch.cur]||null, schLive=Y=>Y.fx.filter(f=>!f.del).sort((a,b)=>a.date.localeCompare(b.date)||a.sec.localeCompare(b.sec));
+const schAdd=(iso,n)=>{ const d=new Date(iso+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); };
+const schDow=iso=>new Date(iso+'T00:00:00Z').getUTCDay(), schGap=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
+const schLong=(iso,y)=>new Date(iso+'T00:00:00Z').toLocaleDateString('en-CA',Object.assign({weekday:'short',month:'short',day:'numeric',timeZone:'UTC'},y?{year:'numeric'}:{}));
+const schWk=f=>f.wk===''||f.wk==null?'':/^\d+$/.test(String(f.wk))?'Week '+f.wk:String(f.wk);
+const schPayName=v=>(SCH_PAY.find(p=>p[0]===v)||['','Needs a payout format'])[1];
+const schNoRules=f=>!f.off&&!String(f.rules||'').trim(), schNoPay=f=>!f.off&&(f.pay==='new'||!f.pay);
+// The fixture for a date on the Sunday or the Wednesday side
+function schFor(date,lg){ if(!date) return null; lg=lg||LEAGUE; for(const k of Object.keys(sch.yrs).sort().reverse()){ const f=schLive(sch.yrs[k]).find(f=>f.date===date&&!f.off&&(lg==='wed')===(f.sec==='wed')); if(f) return f; } return null; }
+function schProblems(Y){ const L=schLive(Y), on=L.filter(f=>!f.off), w=[]; const n={}; on.forEach(f=>n[f.date]=(n[f.date]||0)+1);
+  const two=Object.keys(n).filter(d=>n[d]>1); if(two.length) w.push('More than one fixture on '+two.map(d=>schLong(d)).join(', '));
+  const odd=on.filter(f=>f.sec==='wed'?schDow(f.date)!==3:![0,6].includes(schDow(f.date))); if(odd.length) w.push('Unusual day of the week: '+odd.map(f=>f.name+', '+schLong(f.date)).join('; '));
+  const S=L.filter(f=>f.sec!=='wed').map(f=>f.date); if(S.length){ const miss=[]; let d=S[0]; while(schDow(d)) d=schAdd(d,1); for(;d<=S[S.length-1];d=schAdd(d,7)) if(!S.includes(d)) miss.push(schLong(d)); if(miss.length) w.push('No Sunday fixture on '+miss.join(', ')); }
+  return w; }
+// ── Page ──
+function renderSchedule(){ const el=document.getElementById('sch-root'); if(!el) return; const Y=schY();
+  if(!Y){ el.innerHTML=sxCard('Schedule','nothing on this device yet',`<p style="font-size:13px;line-height:1.5;margin-bottom:10px;">Load the Excel season schedule. After that, make changes here, not in Excel.</p>${sxBtn('⬆ Load Excel schedule',"document.getElementById('sch-file').click()")}<div class="ac-note">The schedule stays on this device while it is a draft. Members cannot see it.</div>`); return; }
+  const L=schLive(Y), td=acIso(new Date()), nx=s=>L.find(f=>!f.off&&f.date>=td&&(f.sec==='wed')===(s==='wed')), card=(t,f)=>sxStatCard(t,f?schLong(f.date):'None',f?acEsc([schWk(f),f.name].filter(Boolean).join(', ')):'');
+  const nr=L.filter(schNoRules).length, np=L.filter(schNoPay).length, ex=sxR(L.filter(f=>!f.off).reduce((t,f)=>t+sxN(f.extra),0)), W=schProblems(Y), yrs=Object.keys(sch.yrs).sort().reverse();
+  el.innerHTML=`<div class="sxbar no-print">${yrs.length>1?`<label>Season <select onchange="sch.cur=this.value;schSave();renderSchedule()">${sxOpt(yrs,sch.cur)}</select></label>`:`<b style="font-size:16px;margin-right:6px;">${acEsc(sch.cur)} schedule</b>`}${[['','All'],...SCH_SEC].map(([k,t])=>`<button type="button" class="${schF.sec===k?'on':''}" onclick="schF.sec='${k}';renderSchedule()">${t}</button>`).join('')}<button type="button" onclick="schPrint()" title="Print this list">🖨</button></div>
+  <div class="ac-cards">${card('Next Sunday side',nx('sun'))}${card('Next Wednesday',nx('wed'))}${sxStatCard('No rules yet',nr,nr?'<a href="#" onclick="schF.sec=\'\';schF.show=\'rules\';renderSchedule();return false;">show them</a>':'all done',nr?'neg':'pos')}${sxStatCard('Need a payout format',np,np?'<a href="#" onclick="schF.sec=\'\';schF.show=\'pay\';renderSchedule();return false;">show them</a>':'all done',np?'neg':'pos')}${sxStatCard('Extra prize money',acM(ex),'from general revenue')}</div>
+  ${W.length?`<div class="ac-warn">${W.map(acEsc).join('<br>')}</div>`:''}
+  ${sxCard('Fixtures','draft, on this device only',`<div class="ac-form no-print" style="margin:0 0 10px;"><label>Search<input type="text" value="${acEsc(schF.q)}" oninput="schF.q=this.value;schReRows()" placeholder="Event, rules or notes"></label><label>Show<select onchange="schF.show=this.value;schReRows()">${sxOpt([['next','Still to come'],['rules','No rules yet'],['pay','Needs a payout format'],['special','Special events'],['off','Cancelled']],schF.show,'Everything')}</select></label>${sxBtn('+ Add fixture','schEdit()')}${sxBtn('Season dates and week numbers','schDates()',1)}</div><div id="sch-rows">${schRows(Y)}</div>`)}
+  ${sxCard('Files','',`<div class="ac-form no-print" style="margin:0;">${sxBtn('⬇ Back up everything','acExport()')}${sxBtn('Schedule list (Excel)','schCsv()',1)}${sxBtn('⬆ Load Excel schedule',"document.getElementById('sch-file').click()",1)}</div><div class="ac-note">The backup holds the schedule, sponsors and accounting. To move them to another device, use <b>Merge ledger</b> in Accounting there. Loading an Excel schedule again replaces the changes you have made here for that year.</div>`)}`; }
+function schRows(Y){ const q=schF.q.toLowerCase(), td=acIso(new Date()); const R=schLive(Y).filter(f=>(!schF.sec||f.sec===schF.sec)&&(!q||[f.name,f.rules,f.notes].some(v=>String(v||'').toLowerCase().includes(q)))&&({next:f.date>=td,rules:schNoRules(f),pay:schNoPay(f),special:!/^regular draw$/i.test(f.name),off:!!f.off}[schF.show]!==false)); let m='';
+  return `<div class="ac-note" style="margin:0 0 6px;">${R.length} of ${schLive(Y).length} fixtures</div><div class="ac-scroll"><table class="ac">`+acTh([['Date'],['Week'],['Event and rules'],['Payout format'],['Extra',1],['Notes / sponsor'],['']])+(R.map(f=>{ const mm=new Date(f.date+'T00:00:00Z').toLocaleDateString('en-CA',{month:'long',year:'numeric',timeZone:'UTC'}), h=mm!==m?`<tr class="tot"><td colspan="7">${mm}</td></tr>`:''; m=mm;
+    return h+`<tr class="${f.off||f.date<td?'sxno':''}"><td>${schLong(f.date)}</td><td>${acEsc(f.wk)}</td><td class="sxn"><b${f.off?' style="text-decoration:line-through;"':''}>${acEsc(f.name)}</b>${f.off?' <span class="sxt n">Cancelled</span>':''}${f.sec==='wed'?' <span class="sxt">Wed</span>':''}<small${schNoRules(f)?' class="neg"':''}>${acEsc(f.rules||(f.off?'':'No rules yet'))}</small></td><td class="sxw">${f.off?'—':schNoPay(f)?'<span class="neg">Needs a payout format</span>':acEsc(schPayName(f.pay).replace(/ \(.*/,''))}</td><td class="r">${sxN(f.extra)?acM(f.extra):'—'}</td><td class="sxw">${acEsc(f.notes||'')}</td><td>${sxBtn('Edit',`schEdit('${f.id}')`,1,'style="padding:3px 9px;"')}</td></tr>`; }).join('')||'<tr><td colspan="7" style="color:var(--mut)">Nothing matches.</td></tr>')+'</table></div>'; }
+function schReRows(){ const e=document.getElementById('sch-rows'); if(e) e.innerHTML=schRows(schY()); }
+function schPrint(){ document.body.classList.add('sch-print'); window.print(); }
+window.addEventListener('afterprint',()=>document.body.classList.remove('sch-print'));
+// ── Edit one fixture ──
+const schNames=Y=>[...new Set([...schLive(Y).map(f=>f.name),...(Y.ev||[]).map(e=>e.n)])].filter(n=>n&&!/^(cancelled|no fixture)$/i.test(n)).sort();
+function schEdit(id){ const Y=schY(), f=id?Y.fx.find(x=>x.id===id&&!x.del):{sec:schF.sec||(LEAGUE==='wed'?'wed':'sum'),wk:'',date:'',name:'',rules:'',pay:'new',extra:'',notes:''}; if(!f) return; sxEd={k:'f',id:id||null};
+  const same=id?schLive(Y).filter(x=>x.id!==id&&x.name===f.name&&x.sec===f.sec).length:0;
+  sxShow(id?'Edit '+f.name:'Add fixture','<div class="sxg">'+sxFld('Date','date',f.date,'date')+sxFld('Week number (or a word, such as Extra)','wk',f.wk,'text','maxlength="12"')+sxSel('Part of the season','sec',SCH_SEC,f.sec)+
+   `<label class="w3">Event<input type="text" id="sxe-name" list="sch-names" maxlength="90" value="${acEsc(f.name)}" onchange="schNamed(this.value)"><datalist id="sch-names">${schNames(Y).map(n=>`<option value="${acEsc(n)}">`).join('')}</datalist></label>`+
+   `<label class="w3">Format and rules<textarea id="sxe-rules" rows="4" placeholder="How it is played, teams, tees, handicap allowance, trophy">${acEsc(f.rules||'')}</textarea></label>`+
+   sxSel('Payout format','pay',SCH_PAY,f.pay||'new')+sxFld('Extra prize money from general revenue ($)','extra',f.extra,'number','min="0" step="0.01"')+'<span></span>'+sxTxt('Notes / sponsor','notes',f.notes)+
+   `<label class="w3 sxck"><input type="checkbox" id="sxe-off" ${f.off?'checked':''}> Cancelled</label>`+
+   (same?`<label class="w3 sxck"><input type="checkbox" id="sxe-all"> Use these rules, payout format and extra money for the other ${same} "${acEsc(f.name)}" date${same===1?'':'s'} too</label>`:'')+'</div>',
+   (id?sxBtn('Delete',`schDel('${id}')`,1,'style="color:#c0392b;border-color:#c0392b;margin-right:auto;"'):'')+sxBtn('Cancel','sxClose()',1)+sxBtn('Save','schSaveF()')); }
+// A known event brings its own rules, as long as nothing has been typed yet
+function schNamed(n){ const Y=schY(), r=document.getElementById('sxe-rules'), s=schLive(Y).find(f=>f.name===n&&f.id!==sxEd.id&&f.sec===sxV('sec'))||schLive(Y).find(f=>f.name===n&&f.id!==sxEd.id), e=(Y.ev||[]).find(e=>e.n===n);
+  if(!sxEd.id||!r.value.trim()){ r.value=(s&&s.rules)||(e&&e.r)||r.value; if(s) document.getElementById('sxe-pay').value=s.pay||'new'; } }
+function schSaveF(){ const Y=schY(); if(!sxEd||!Y) return; const name=sxV('name'), date=sxV('date'), sec=sxV('sec'), off=document.getElementById('sxe-off').checked; if(!name||!date){ alert('Enter the event and the date.'); return; }
+  const was=sxEd.id&&Y.fx.find(x=>x.id===sxEd.id), clash=off?null:schLive(Y).find(x=>x.id!==sxEd.id&&!x.off&&x.date===date&&(x.sec==='wed')===(sec==='wed'));
+  if(clash&&(!was||was.date!==date||was.off)&&!confirm(clash.name+' is already on '+schLong(date)+'. Keep both?')) return;
+  const all=document.getElementById('sxe-all'), v={rules:sxV('rules'),pay:sxV('pay'),extra:sxNumOr('extra')}, now=Date.now();
+  if(all&&all.checked) schLive(Y).filter(x=>x.id!==sxEd.id&&x.name===was.name&&x.sec===was.sec).forEach(x=>Object.assign(x,v,{upd:now}));
+  let f=was; if(!f){ f={id:'f'+acId()}; Y.fx.push(f); }
+  Object.assign(f,{sec,wk:sxV('wk'),date,name,off:off?1:0,notes:sxV('notes'),upd:now},v); schSave(); sxClose(); renderSchedule(); schHint(); }
+function schDel(id){ const f=schY().fx.find(x=>x.id===id); if(!f||!confirm('Delete '+f.name+' on '+schLong(f.date)+'? To show members it was called off, tick Cancelled instead.')) return; f.del=1; f.upd=Date.now(); schSave(); sxClose(); renderSchedule(); schHint(); }
+// ── Season dates: week 1 and winter numbering ──
+const schFirst=(Y,sec)=>{ const a=schLive(Y).filter(f=>f.sec===sec); return (a.find(f=>String(f.wk)==='1')||a[0]||{}).date||''; };
+function schLastWeek(){ let b=null; (LEAGUE==='sun'?weeksLog:[]).forEach(w=>{ const m=/(\d+)/.exec(w.name||''), d=parseDateToISO(w.date||w.id||''); if(m&&d&&(!b||d>b.d)) b={d,n:Number(m[1])}; }); return b; }
+function schWinter(Y){ const s=schFirst(Y,'sum'); return schLive(Y).filter(f=>f.sec==='win'&&(!s||f.date<s)); }
+function schNextNo(Y){ const E=schWinter(Y), l=schLastWeek(); if(!E.length) return null; const first=E[0]; if(l&&l.d<E[E.length-1].date&&schGap(l.d,first.date)<200){ const i=E.findIndex(f=>f.date>l.d); if(i>=0) return {i,date:E[i].date,n:l.n+1}; } return {i:0,date:first.date,n:sxN(first.wk)||1}; }
+function schDates(fresh){ const Y=schY(), s0=schFirst(Y,'sum'), w0=schFirst(Y,'wed'), N=schNextNo(Y); let s=s0, w=w0;
+  if(fresh&&s0){ s=s0.slice(0,4)+'-04-01'; while(schDow(s)) s=schAdd(s,1); w=w0?schAdd(s,3):''; } // the first Sunday in April, and the Wednesday after it
+  sxEd={k:'dt',N}; sxShow('Season dates and week numbers','<div class="sxg">'+(s0?sxFld('Summer Sundays: Week 1','sum',s,'date','onchange="schWedToo()"'):'')+(w0?sxFld('Wednesday nights: Week 1','wed',w,'date'):'')+(N?sxFld('Winter: week number for '+schLong(N.date),'win',N.n,'number','min="1" max="60" step="1"'):'')+`</div><div class="ac-note" style="line-height:1.5;">${s0?`At the moment summer Week 1 is ${schLong(s0)}${w0?' and Wednesday Week 1 is '+schLong(w0):''}. `:''}Changing a Week 1 date moves every fixture in that part of the season by the same number of weeks. Winter Sundays are added or removed at each end so there are no gaps.${N?' Winter weeks after '+schLong(N.date)+' count up from the number above, and next winter starts again at 1.':''}</div>`,
+   sxBtn(fresh?'Skip':'Cancel','sxClose()',1)+sxBtn('Save','schSaveDates()')); }
+function schWedToo(){ const s=sxV('sum'), w=document.getElementById('sxe-wed'); if(s&&w) w.value=schAdd(s,3); }
+function schSaveDates(){ const Y=schY(), now=Date.now(), s0=schFirst(Y,'sum'), w0=schFirst(Y,'wed'), s=sxV('sum'), w=sxV('wed'), N=sxEd.N, n=Math.round(sxN(sxV('win')));
+  if(s0&&(!s||schDow(s)!==0)){ alert('Summer Week 1 has to be a Sunday.'); return; } if(w0&&(!w||schDow(w)!==3)){ alert('Wednesday Week 1 has to be a Wednesday.'); return; } if(N&&!(n>=1)){ alert('Enter the winter week number.'); return; }
+  const move=(sec,d)=>{ if(d) schLive(Y).filter(f=>f.sec===sec).forEach(f=>{ f.date=schAdd(f.date,d); f.upd=now; }); }; const ds=s0?schGap(s0,s):0;
+  if(ds){ const A=schLive(Y), win=A.filter(f=>f.sec==='win'), e1=schAdd(A.filter(f=>f.sec==='sum').map(f=>f.date).sort().pop(),ds), early=win.filter(f=>f.date<s0), late=win.filter(f=>f.date>s0);
+    const gone=[...early.filter(f=>f.date>=s),...late.filter(f=>f.date<=e1)], lost=gone.filter(f=>!/^regular draw$/i.test(f.name)||f.notes);
+    if(lost.length&&!confirm('These winter fixtures fall inside the new summer dates and will be removed: '+lost.map(f=>f.name+', '+schLong(f.date)).join('; ')+'. Continue?')) return;
+    gone.forEach(f=>{ f.del=1; f.upd=now; }); const mk=(date,like)=>Y.fx.push({id:'f'+acId()+date.replace(/-/g,''),sec:'win',wk:'',date,name:'Regular Draw',rules:like?like.rules:'',pay:like?like.pay:'net',extra:'',notes:'',upd:now});
+    if(early.length) for(let d=schAdd(early[early.length-1].date,7);d<s;d=schAdd(d,7)) mk(d,early[0]);
+    if(late.length){ let d=schAdd(e1,1); while(schDow(d)) d=schAdd(d,1); for(;d<late[0].date;d=schAdd(d,7)) mk(d,late[0]); } }
+  move('sum',ds); if(w0) move('wed',schGap(w0,w));
+  const S=schFirst(Y,'sum'), num=(R,k)=>R.forEach((f,i)=>{ const v=String(k+i); if(String(f.wk)!==v){ f.wk=v; f.upd=now; } });
+  if(N) num(schWinter(Y).filter(f=>f.date>=N.date),n); if(S&&ds) num(schLive(Y).filter(f=>f.sec==='win'&&f.date>S),1);
+  schSave(); sxClose(); renderSchedule(); schHint(); }
+// ── Reading the Excel file ──
+async function schUnzip(buf){ const v=new DataView(buf), u=new Uint8Array(buf), out={}; let e=u.length-22; while(e>=0&&v.getUint32(e,true)!==0x06054b50) e--; if(e<0) throw new Error('this is not an Excel (.xlsx) file');
+  let p=v.getUint32(e+16,true); const n=v.getUint16(e+10,true), td=new TextDecoder();
+  for(let i=0;i<n;i++){ const m=v.getUint16(p+10,true), c=v.getUint32(p+20,true), nl=v.getUint16(p+28,true), o=v.getUint32(p+42,true), name=td.decode(u.subarray(p+46,p+46+nl)); p+=46+nl+v.getUint16(p+30,true)+v.getUint16(p+32,true);
+    if(!/^xl\/(workbook|sharedStrings|worksheets\/[^/]+|_rels\/workbook)\.xml(\.rels)?$/.test(name)) continue; const a=o+30+v.getUint16(o+26,true)+v.getUint16(o+28,true), raw=u.subarray(a,a+c);
+    if(m===0) out[name]=td.decode(raw); else if(typeof DecompressionStream==='undefined') throw new Error('this browser is too old to open Excel files'); else out[name]=await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text(); }
+  return out; }
+function schSheets(z){ const X=t=>new DOMParser().parseFromString(t,'application/xml'), T=(n,t)=>[...n.getElementsByTagName(t)], S=z['xl/sharedStrings.xml']?T(X(z['xl/sharedStrings.xml']),'si').map(s=>T(s,'t').map(t=>t.textContent).join('')):[], rel={};
+  T(X(z['xl/_rels/workbook.xml.rels']),'Relationship').forEach(r=>rel[r.getAttribute('Id')]=r.getAttribute('Target').replace(/^\/?(xl\/)?/,'xl/')); const o={};
+  T(X(z['xl/workbook.xml']),'sheet').forEach(s=>{ const t=z[rel[s.getAttribute('r:id')]]; if(!t) return; const c={}; T(X(t),'c').forEach(x=>{ const v=x.getElementsByTagName('v')[0], k=x.getAttribute('t'); const val=k==='inlineStr'?T(x,'t').map(t=>t.textContent).join(''):v?(k==='s'?S[+v.textContent]:k==='str'?v.textContent:Number(v.textContent)):''; if(val!==''&&val!=null) c[x.getAttribute('r')]=val; }); o[s.getAttribute('name')]=c; }); return o; }
+function schFromBook(B){ const iso=n=>new Date(Date.UTC(1899,11,30)+Math.round(n)*864e5).toISOString().slice(0,10), str=v=>v==null?'':String(v).trim(), fx=[], year=str((B['Season Settings']||{}).C5);
+  [['Summer Schedule','sum'],['Wednesday Schedule','wed'],['Winter Golf','win']].forEach(([n,sec])=>{ const s=B[n]; if(!s) throw new Error('the "'+n+'" sheet is missing');
+    for(let r=5;r<=120;r++){ const d=s['B'+r], name=str(s['C'+r]); if(typeof d!=='number'||!name||/^no fixture$/i.test(name)) continue; const off=/^cancelled$/i.test(name), rules=off?'':str(s['D'+r]), reg=/^regular draw/i.test(name)||/^regular play with additional prize money/i.test(rules);
+      fx.push({id:sec+r,sec,wk:str(s['A'+r]),date:iso(d),name,rules,pay:sec==='wed'?'wed':/scramble/i.test(name)&&sec==='sum'?'scr':reg?(sec==='win'?'net':'s26'):'new',extra:'',notes:str(s['E'+r]),off:off?1:0,upd:1}); } });
+  if(!fx.length) throw new Error('no fixtures were found. Open it in Excel, save it, and try again'); const D=B['Drop-down Lists']||{}, ev=[]; for(let r=5;r<=104;r++) if(str(D['G'+r])) ev.push({n:str(D['G'+r]),r:str(D['H'+r])});
+  return {k:/^\d{4}$/.test(year)?year:fx[0].date.slice(0,4),Y:{fx,ev}}; }
+async function schLoad(input){ const f=input.files&&input.files[0]; if(!f) return; try{ const R=schFromBook(schSheets(await schUnzip(await f.arrayBuffer()))); input.value='';
+    if(sch.yrs[R.k]&&!confirm('Replace the '+R.k+' schedule on this device with this file? Any changes you made here will be lost.')) return;
+    sch.yrs[R.k]=R.Y; sch.cur=R.k; schF.sec=schF.show=schF.q=''; schSave(); renderSchedule(); schHint(); schDates(true); }catch(e){ input.value=''; alert('Could not load that file: '+e.message+'.'); } }
+function schMerge(d){ let n=0; Object.keys(d.yrs).forEach(k=>{ const B=d.yrs[k], A=sch.yrs[k]; if(!A){ sch.yrs[k]=sxClone(B); n+=B.fx.length; return; } B.fx.forEach(b=>{ const i=A.fx.findIndex(a=>a.id===b.id); if(i<0){ A.fx.push(sxClone(b)); n++; } else if(sxN(b.upd)>sxN(A.fx[i].upd)){ A.fx[i]=sxClone(b); n++; } }); });
+  if(!sch.yrs[sch.cur]) sch.cur=sch.yrs[d.cur]?d.cur:Object.keys(sch.yrs).sort().pop(); return n; }
+function schCsv(){ sxDown('Schedule '+sch.cur+'.csv',[['Date','Day','Week','Season','Event','Rules','Payout format','Extra prize money','Notes','Status']].concat(schLive(schY()).map(f=>[f.date,schLong(f.date).slice(0,3),f.wk,(SCH_SEC.find(s=>s[0]===f.sec)||[])[1],f.name,f.rules||'',schPayName(f.pay),sxN(f.extra)||'',f.notes||'',f.off?'Cancelled':'']))); }
+// ── Weekly sheet: week number, name and format come from the schedule ──
+let _schFill=null, _fmtPicked=false;
+const schMode=f=>({s26:'s26',net:'net',fx:'fx',wed:'s26'}[f.pay]||''), schNow=()=>fx26()||(LEAGUE==='wed'&&fxOn())?'s26':gxMode();
+function schApply(setFmt){ const d=document.getElementById('t-date').value, f=schFor(d), W=document.getElementById('t-week'), N=document.getElementById('t-name');
+  [[W,'w',f?String(f.wk||''):''],[N,'n',f?f.name:'']].forEach(([e,k,v])=>{ if(!e.value.trim()||(_schFill&&e.value===_schFill[k])) e.value=v; }); _schFill=f?{w:String(f.wk||''),n:f.name}:null;
+  const m=f&&schMode(f); if(setFmt&&m&&m!==schNow()&&!_fmtPicked&&!window._editingWeek&&!_gnKeep) gxSetFmt(m,false); schHint(); }
+function schHint(){ const e=document.getElementById('sch-hint'); if(!e) return; const d=(document.getElementById('t-date')||{}).value, f=schFor(d); if(!f){ e.style.display='none'; return; } const m=schMode(f), ok=m&&m===schNow();
+  e.style.display=''; e.innerHTML=`<b>Schedule:</b> ${acEsc([schWk(f),f.name].filter(Boolean).join(', '))}${f.rules?'. '+acEsc(f.rules.replace(/\.$/,'')):''}. `+(ok?'':m?`It is set to pay out as <b>${acEsc(schPayName(f.pay).replace(/ \(.*/,''))}</b>. <button type="button" class="ac-btn" style="padding:3px 9px;font-size:12px;" onclick="schUse()">Switch to it</button> `:f.pay==='scr'?'This is a scramble: choose <b>Scramble</b> in the Format menu. ':f.pay==='none'?'No payout is planned. ':'<b>This event does not have a payout format yet.</b> ')+(sxN(f.extra)?`<b>${acM(f.extra)} extra prize money</b> is planned from general revenue. It is not added to the prizes automatically yet.`:''); }
+function schUse(){ const f=schFor(document.getElementById('t-date').value), m=f&&schMode(f); if(!m) return; _fmtPicked=false; gxSetFmt(m,false); if(schNow()===m&&_importStore.csv&&!window._editingWeek) runImport(); schHint(); }
+(function(){ const d=document.getElementById('t-date'); if(d) d.addEventListener('change',()=>schApply(!_importStore.csv));
+  const ri=runImport; runImport=function(){ let t=null; try{ const c=_importStore.csv&&parseScoresCSV(_importStore.csv); if(c&&c.date) t=c.date; }catch(e){} if(t&&!_gnKeep){ document.getElementById('t-date').value=[t.getFullYear(),String(t.getMonth()+1).padStart(2,'0'),String(t.getDate()).padStart(2,'0')].join('-'); schApply(true); } const r=ri.apply(this,arguments); schHint(); return r; };
+  const ga=gxApply; gxApply=function(){ const r=ga.apply(this,arguments); schHint(); return r; };
+  const ce=clearEntries; clearEntries=function(){ const r=ce.apply(this,arguments); if(!document.getElementById('t-date').value){ _schFill=null; _fmtPicked=false; } schHint(); return r; };
+  const gp=gxPickFmt; gxPickFmt=function(){ _fmtPicked=true; return gp.apply(this,arguments); }; })();
 </script>
 <div id="sx-modal"></div>
 <div id="ac-sum-modal" style="display:none;position:fixed;inset:0;background:#fff;color:#111;z-index:9999;overflow:auto;padding:16px;">
